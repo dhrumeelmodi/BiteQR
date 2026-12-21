@@ -43,7 +43,7 @@
         document.body.style.overflow = 'hidden';
 
         // Restart CSS animations cleanly when restored from bfcache
-        var animated = splash.querySelectorAll('.splash-logo-card, .splash-wordmark, .splash-tagline, .splash-progress-track, .splash-progress-bar, .splash-chip, .splash-ripple');
+        var animated = splash.querySelectorAll('.splash-logo-card, .splash-wordmark, .splash-tagline, .splash-progress-track, .splash-progress-bar, .splash-food-pills, .splash-ripple, .splash-steam, .splash-motif');
         for (var i = 0; i < animated.length; i++) {
             animated[i].style.animation = 'none';
         }

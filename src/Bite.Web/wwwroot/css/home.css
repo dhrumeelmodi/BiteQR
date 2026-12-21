@@ -139,6 +139,121 @@
     background: #10b981;
     animation: splashFloat 6s ease-in-out infinite alternate-reverse;
 }
+.splash-orb-warm {
+    width: 260px;
+    height: 260px;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #f59e0b;
+    opacity: 0.16;
+    filter: blur(70px);
+    animation: splashWarmGlow 3.2s ease-in-out infinite alternate;
+}
+
+/* Subtle floating food-order motifs around the edges */
+.splash-motifs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+.splash-motif {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
+    color: rgba(204, 251, 241, 0.56);
+    font-size: 1.35rem;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    animation: splashDrift 4.8s ease-in-out infinite alternate;
+}
+.motif-1 { top: 12%; left: 9%; transform: rotate(-10deg); animation-delay: 0s; }
+.motif-2 { top: 16%; right: 11%; transform: rotate(12deg); animation-delay: 0.5s; color: rgba(253, 230, 138, 0.58); }
+.motif-3 { bottom: 16%; left: 10%; transform: rotate(8deg); animation-delay: 0.9s; color: rgba(253, 230, 138, 0.52); }
+.motif-4 { bottom: 14%; right: 9%; transform: rotate(-9deg); animation-delay: 0.3s; }
+.motif-5 { top: 48%; left: 6%; width: 50px; height: 50px; font-size: 1.15rem; transform: rotate(-6deg); animation-delay: 1.1s; }
+.motif-6 { top: 46%; right: 6%; width: 50px; height: 50px; font-size: 1.15rem; transform: rotate(10deg); animation-delay: 0.7s; color: rgba(253, 230, 138, 0.55); }
+.motif-7 { top: 28%; left: 22%; width: 48px; height: 48px; font-size: 1.1rem; transform: rotate(7deg); animation-delay: 0.4s; }
+.motif-8 { bottom: 26%; left: 24%; width: 44px; height: 44px; font-size: 1rem; transform: rotate(-14deg); animation-delay: 1.3s; color: rgba(252, 165, 165, 0.55); }
+.motif-9 { top: 26%; right: 22%; width: 46px; height: 46px; font-size: 1.05rem; transform: rotate(-8deg); animation-delay: 0.8s; }
+.motif-10 { bottom: 28%; right: 23%; width: 44px; height: 44px; font-size: 1rem; transform: rotate(12deg); animation-delay: 1.2s; color: rgba(253, 230, 138, 0.50); }
+
+/* Delicate rising steam wisps above the logo card */
+.splash-steam {
+    position: absolute;
+    bottom: 94%;
+    width: 6px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(253, 230, 138, 0.55) 60%, rgba(255, 255, 255, 0) 100%);
+    filter: blur(1px);
+    opacity: 0;
+    animation: splashSteam 2s ease-in-out infinite;
+    pointer-events: none;
+}
+.splash-steam-1 { left: 38%; animation-delay: 0.2s; }
+.splash-steam-2 { left: 50%; height: 28px; animation-delay: 0.7s; }
+.splash-steam-3 { left: 62%; animation-delay: 1.1s; }
+
+/* Mini food-order journey strip under the progress bar */
+.splash-food-pills {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.55rem;
+    animation: splashRiseIn 0.6s 0.42s ease both;
+}
+.splash-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: rgba(240, 253, 250, 0.92);
+}
+.splash-pill i {
+    color: #fde68a;
+    font-size: 0.7rem;
+}
+.splash-pill-dot {
+    color: rgba(204, 251, 241, 0.45);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 575.98px) {
+    .splash-motif {
+        width: 44px;
+        height: 44px;
+        font-size: 1.05rem;
+        border-radius: 14px;
+        opacity: 0.85;
+    }
+    .motif-1 { top: 10%; left: 6%; }
+    .motif-2 { top: 15%; right: 6%; }
+    .motif-3 { bottom: 11%; left: 6%; }
+    .motif-4 { bottom: 13%; right: 6%; }
+    .motif-5 { top: 34%; left: 3%; width: 38px; height: 38px; font-size: 0.92rem; }
+    .motif-6 { top: 34%; right: 3%; width: 38px; height: 38px; font-size: 0.92rem; }
+    .splash-food-pills { gap: 0.35rem; }
+    .splash-pill { font-size: 0.66rem; padding: 0.24rem 0.58rem; }
+    .splash-pill-dot { display: none; }
+}
 
 .splash-skip-btn {
     position: absolute;
@@ -282,10 +397,26 @@
     0% { transform: translate(0, 0); }
     100% { transform: translate(22px, 18px); }
 }
+@keyframes splashWarmGlow {
+    0% { opacity: 0.11; transform: translate(-50%, -50%) scale(0.92); }
+    100% { opacity: 0.22; transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes splashDrift {
+    0% { transform: translateY(0) rotate(-6deg); }
+    100% { transform: translateY(-10px) rotate(6deg); }
+}
+@keyframes splashSteam {
+    0% { opacity: 0; transform: translateY(8px) scaleX(0.9); }
+    45% { opacity: 0.65; transform: translateY(-4px) scaleX(1.1); }
+    100% { opacity: 0; transform: translateY(-18px) scaleX(0.85); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .splash-orb, .splash-ripple, .splash-logo-card, .splash-wordmark, .splash-tagline, .splash-chip {
+    .splash-orb, .splash-ripple, .splash-logo-card, .splash-wordmark, .splash-tagline, .splash-chip, .splash-motif, .splash-steam, .splash-food-pills {
         animation: none !important;
+    }
+    .splash-steam {
+        display: none !important;
     }
     .splash-progress-bar {
         width: 100% !important;
