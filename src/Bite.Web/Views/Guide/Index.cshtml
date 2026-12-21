@@ -18,7 +18,8 @@
             <h2 class="h4 fw-bold mb-2">How @brand.Name's QR Ordering Works</h2>
             <p class="text-muted mb-0">
                 No technical background needed! This guide explains in simple everyday language how guests order straight from their table,
-                how your team handles incoming orders together, how to customize your menu settings, and the difference between Owner and Staff accounts.
+                how your team handles incoming orders together, how to set up branding &amp; address details with PIN auto-fill,
+                how to check system health with one tap, and the difference between Owner and Staff accounts.
             </p>
         </div>
         <div class="col-lg-4 text-lg-end d-print-none">
@@ -97,7 +98,7 @@
 </section>
 
 <!-- SuperAdmin vs Admin Comparison -->
-<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="roles superadmin admin owner staff permissions difference access audit logs branding">
+<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="roles superadmin admin owner staff permissions difference access audit logs branding api health">
     <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-user-shield text-teal me-2" aria-hidden="true"></i>Owner (SuperAdmin) vs Staff (Admin) Access</h2>
     <p class="small text-muted mb-3">Every account has one of two roles so daily staff can run service smoothly while protecting important business settings.</p>
     <div class="table-responsive">
@@ -111,7 +112,7 @@
             </thead>
             <tbody>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables, Categories, Menu Items &amp; Reports</td>
+                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables, Categories, Menu Items, Reports &amp; API Health Check</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                 </tr>
@@ -121,7 +122,7 @@
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Yes</span></td>
                 </tr>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Edit Restaurant Branding, Logo, GST, Pure Veg Mode &amp; Prep Time Toggle</td>
+                    <td class="mobile-card-title fw-semibold">Edit Restaurant Logo, Tagline, GST, Address (with PIN Auto-Fill), Dietary Mode &amp; Prep Time Toggle</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-light text-muted border rounded-pill px-2 py-1">View Only</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
                 </tr>
@@ -131,7 +132,7 @@
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
                 </tr>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Audit Logs (Who Changed What &amp; When) &amp; Developer Guide</td>
+                    <td class="mobile-card-title fw-semibold">Audit Logs (Who Changed What &amp; When), Error Logs &amp; Developer Guide</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1">No Access</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
                 </tr>
@@ -142,15 +143,15 @@
 
 <!-- Quick Everyday Guides -->
 <div class="row g-3 mb-4">
-    <div class="col-md-6 guide-searchable" data-keywords="morning shift checklist start day tables sold out refresh live orders">
+    <div class="col-md-6 guide-searchable" data-keywords="morning shift checklist start day tables sold out sync now live orders api health">
         <div class="card border-0 p-4 h-100">
             <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sun text-warning me-2" aria-hidden="true"></i>Daily Opening Checklist</h2>
             <ol class="small d-flex flex-column gap-2 mb-0 ps-3">
                 <li>Sign in to the Admin Console on your phone, tablet, or counter PC.</li>
+                <li>Tap <strong>API Health</strong> (top-right next to <strong>Live</strong>) and run <strong>Check All APIs</strong> if you want a quick green light on the system and database.</li>
                 <li>Check <strong>Food Menu Items</strong> and mark any out-of-stock dishes as <strong>Sold Out</strong>.</li>
                 <li>Make sure every dining table has its matching printed QR card standing clearly visible.</li>
-                <li>Keep <strong>Live Orders</strong> open during service — new orders refresh automatically every 5 seconds.</li>
-                <li>When multiple staff update orders at once, tap the sticky <strong>Refresh</strong> button at the top anytime.</li>
+                <li>Keep <strong>Live Orders</strong> open during service — new orders sync automatically every 5 seconds, and you can tap <strong>Sync Now</strong> anytime.</li>
             </ol>
         </div>
     </div>
@@ -169,25 +170,26 @@
         </div>
     </div>
 
-    <div class="col-md-6 guide-searchable" data-keywords="pure veg non veg vegan dietary mode prep time minutes hide show menu profile rupee">
+    <div class="col-md-6 guide-searchable" data-keywords="pure veg non veg vegan dietary mode prep time minutes hide show menu profile rupee bite pincode city state">
         <div class="card border-0 p-4 h-100">
-            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sliders text-teal me-2" aria-hidden="true"></i>Customizing Your Menu Experience</h2>
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sliders text-teal me-2" aria-hidden="true"></i>Branding, Address &amp; Menu Settings</h2>
             <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2">
-                <li><strong>Pure Veg Mode:</strong> In <strong>My Profile → Menu Dietary Mode</strong>, choose <em>Pure Veg Only</em> to automatically hide Non-Veg &amp; Egg dishes, options, and filter buttons everywhere.</li>
-                <li><strong>Prep Time Toggle:</strong> Use the <strong>Show Prep Time (mins) to Customers</strong> switch in <strong>My Profile</strong> to show or hide cooking times across all dishes at once.</li>
-                <li><strong>Logo &amp; Brand Name:</strong> Upload your restaurant logo (JPG/PNG/WEBP, up to <strong>15 MB</strong>) and update your name, tagline, GST, tax %, and address anytime — all prices default to <strong>₹ (Rupees)</strong>.</li>
+                <li><strong>Fixed App Name:</strong> The application name is always locked to <strong>Bite</strong>. Customize your logo (JPG/PNG/WEBP, up to <strong>15 MB</strong>), tagline, phone, email, GST number, and tax % in <strong>My Profile</strong>.</li>
+                <li><strong>Smart PIN Auto-Fill &amp; Suggestions:</strong> Type a 6-digit Indian PIN code (like <code>380001</code> or <code>382420</code>) to auto-fill <strong>City</strong> and <strong>State</strong>. Start typing in City or State for live suggestions — all three boxes stay fully editable.</li>
+                <li><strong>Pure Veg Mode:</strong> In <strong>Menu Dietary Mode</strong>, choose <em>Pure Veg Only</em> to automatically hide Non-Veg &amp; Egg dishes and filters everywhere.</li>
+                <li><strong>Prep Time Toggle:</strong> Switch <strong>Show Prep Time (mins) to Customers</strong> OFF to hide cooking times across every dish at once.</li>
                 <li><strong>Live Cart Stepper:</strong> Customers can add, increase, or reduce item counts directly on every menu card using the <strong>[ − qty + ]</strong> button.</li>
             </ul>
         </div>
     </div>
 
-    <div class="col-md-6 guide-searchable" data-keywords="remove delete table safe history keep data soft delete forgot password email otp">
+    <div class="col-md-6 guide-searchable" data-keywords="remove delete table safe history keep data soft delete forgot password email otp api health error logs splash">
         <div class="card border-0 p-4 h-100">
-            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-shield-heart text-teal me-2" aria-hidden="true"></i>Safe Removal &amp; Account Help</h2>
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-shield-heart text-teal me-2" aria-hidden="true"></i>Health Check, Safety &amp; Account Help</h2>
             <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2">
+                <li><strong>One-Tap API Health Check:</strong> Tap <strong>API Health</strong> beside the green <strong>Live</strong> badge (shows <em>Health</em> or icon on narrow phones) to test every app API individually or run <strong>Check All APIs</strong>. It never deletes or alters your data.</li>
+                <li><strong>Automatic Error Tracking:</strong> If any unexpected technical error happens, the system automatically logs full details in the database (<code>ErrorLogs</code>) so support can diagnose it quickly.</li>
                 <li><strong>Nothing Is Permanently Erased:</strong> Removing a dish, category, table, or staff account simply hides it from active use so past bills and sales totals stay 100% accurate.</li>
-                <li><strong>Deleting Tables:</strong> You can delete a table from <strong>Tables &amp; QR Codes</strong> only when it has no active orders. Its old QR code stops working automatically.</li>
-                <li><strong>Categories:</strong> A category can be removed once all dishes inside it are moved or removed.</li>
                 <li><strong>Forgot Password:</strong> Click <strong>Forgot password?</strong> on the sign-in screen to receive a 6-digit verification code by email.</li>
             </ul>
         </div>
@@ -195,7 +197,7 @@
 </div>
 
 <!-- Friendly FAQ -->
-<section class="card border-0 p-4 guide-searchable" data-keywords="faq questions help problem qr not working pure veg prep time otp sms report excel pdf mobile">
+<section class="card border-0 p-4 guide-searchable" data-keywords="faq questions help problem qr not working pure veg prep time otp sms report excel pdf mobile api health pincode splash">
     <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-circle-question text-teal me-2" aria-hidden="true"></i>Common Questions</h2>
     <div class="accordion" id="userFaq">
         <div class="accordion-item">
@@ -207,20 +209,28 @@
             <div id="uf2" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Open <strong>Tables &amp; QR Codes</strong> and tap <strong>Regen</strong> on that table. The old card stops working immediately so nobody can place prank orders from outside, and you can print a new card right away.</div></div>
         </div>
         <div class="accordion-item">
-            <h3 class="accordion-header" id="uf3h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf3">We are a strictly Pure Veg cafe — can we hide Non-Veg everywhere?</button></h3>
-            <div id="uf3" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! As a <strong>SuperAdmin</strong>, go to <strong>My Profile → Restaurant Branding → Menu Dietary Mode</strong>, select <strong>Pure Veg Only</strong>, and save. Non-Veg &amp; Egg filters and items are hidden from the customer menu immediately.</div></div>
+            <h3 class="accordion-header" id="uf3h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf3">How do I check if the system and database are working properly?</button></h3>
+            <div id="uf3" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tap the <strong>API Health</strong> button at the top-right (next to <strong>Live</strong>) from any Admin page. Tap <strong>Check All APIs</strong> to see green <em>Healthy</em> badges and response speed (ms) across all endpoints — or test a single API using its <strong>Check Health</strong> button. On mobile phones, every API displays as an easy-to-read card with zero sideways scrolling.</div></div>
         </div>
         <div class="accordion-item">
-            <h3 class="accordion-header" id="uf4h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf4">Can I hide preparation times from the customer menu?</button></h3>
-            <div id="uf4" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! In <strong>My Profile → Restaurant Branding</strong>, turn OFF <strong>Show Prep Time (mins) to Customers</strong> and save. It hides the minutes label across every dish on the menu at once.</div></div>
+            <h3 class="accordion-header" id="uf4h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf4">Does PIN code auto-fill still let me edit City and State manually?</button></h3>
+            <div id="uf4" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! Entering a 6-digit PIN (e.g., <code>380001</code>) fills City and State automatically, and if an exact PIN is missing from the public India Post database (like <code>382420</code>), it checks nearby PINs in the same area and tells you clearly. All three boxes always remain editable.</div></div>
         </div>
         <div class="accordion-item">
-            <h3 class="accordion-header" id="uf5h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf5">How do I save today's sales summary for accounting?</button></h3>
-            <div id="uf5" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Open <strong>Reports &amp; Exports</strong>, pick any of the 10 reports (Daily Order, Monthly Revenue, Best-Selling Dishes, etc.), choose your dates, and tap <strong>Excel</strong>, <strong>PDF</strong>, or <strong>CSV</strong>.</div></div>
+            <h3 class="accordion-header" id="uf5h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf5">Why does the Bite welcome splash appear whenever I refresh the home page?</button></h3>
+            <div id="uf5" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">The welcome intro screen is designed to play on every visit or refresh of the home page (<code>/</code>). Guests can tap anywhere or press <strong>Skip</strong> to jump straight in immediately.</div></div>
         </div>
         <div class="accordion-item">
-            <h3 class="accordion-header" id="uf6h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf6">How do I find the Sign Out button on a mobile phone?</button></h3>
-            <div id="uf6" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tap the <strong>menu icon (☰)</strong> at the top-left or <strong>More</strong> at the bottom-right. The <strong>Sign Out</strong> button stays pinned at the very bottom of the side drawer, and the middle menu scrolls smoothly above it.</div></div>
+            <h3 class="accordion-header" id="uf6h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf6">We are a strictly Pure Veg cafe — can we hide Non-Veg everywhere?</button></h3>
+            <div id="uf6" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! As a <strong>SuperAdmin</strong>, go to <strong>My Profile → Restaurant Branding → Menu Dietary Mode</strong>, select <strong>Pure Veg Only</strong>, and save. Non-Veg &amp; Egg filters and items are hidden from the customer menu immediately.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf7h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf7">How do I save today's sales summary for accounting?</button></h3>
+            <div id="uf7" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Open <strong>Reports &amp; Exports</strong>, pick any of the 10 reports (Daily Order, Monthly Revenue, Best-Selling Dishes, etc.), choose your dates, and tap <strong>Excel</strong>, <strong>PDF</strong>, or <strong>CSV</strong>.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf8h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf8">How do I find the Sign Out button on a mobile phone?</button></h3>
+            <div id="uf8" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tap the <strong>menu icon (☰)</strong> at the top-left or <strong>More</strong> at the bottom-right. The <strong>Sign Out</strong> button stays pinned at the very bottom of the side drawer, and the middle menu scrolls smoothly above it.</div></div>
         </div>
     </div>
 </section>
