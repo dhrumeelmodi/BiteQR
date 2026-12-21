@@ -171,6 +171,7 @@ app.UseStaticFiles(new StaticFileOptions
         if (path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase)
             || path.Contains("/glass-", StringComparison.OrdinalIgnoreCase)
+            || path.Contains("/bite-", StringComparison.OrdinalIgnoreCase)
             || path.EndsWith("/site.css", StringComparison.OrdinalIgnoreCase)
             || path.EndsWith("/app-ajax.js", StringComparison.OrdinalIgnoreCase))
         {
