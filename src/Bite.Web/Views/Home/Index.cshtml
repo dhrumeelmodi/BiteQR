@@ -1,0 +1,156 @@
+@inject Bite.Web.Services.IBrandingService Branding
+@{
+    ViewData["Title"] = "Welcome";
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/home.css" />
+}
+
+<!-- Premium Welcome Splash Screen (shown ONLY on /) -->
+<div id="bite-splash" class="bite-splash" role="dialog" aria-modal="true" aria-label="Welcome to @brand.Name">
+    <div class="splash-orb splash-orb-1" aria-hidden="true"></div>
+    <div class="splash-orb splash-orb-2" aria-hidden="true"></div>
+    <div class="splash-grid" aria-hidden="true"></div>
+
+    <button type="button" id="bite-splash-skip" class="splash-skip-btn" aria-label="Skip intro">Skip</button>
+
+    <div class="splash-center">
+        <div class="splash-logo-stage">
+            <span class="splash-ripple" aria-hidden="true"></span>
+            <span class="splash-ripple splash-ripple-delay" aria-hidden="true"></span>
+            <div class="splash-logo-card">
+                <img src="@logoPath" alt="@brand.Name logo" width="64" height="64" class="splash-logo-img" />
+            </div>
+        </div>
+        <div class="splash-wordmark">@brand.Name</div>
+        <div class="splash-tagline">@(brand.Tagline ?? "Freshly Crafted • Served at Your Table")</div>
+        <div class="splash-progress-track" aria-hidden="true">
+            <div class="splash-progress-bar"></div>
+        </div>
+        <div class="splash-chip">
+            <i class="fa-solid fa-qrcode me-1" aria-hidden="true"></i>Contactless Table Dining
+        </div>
+    </div>
+</div>
+
+<section class="hero-band py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="hero-pill d-inline-flex align-items-center gap-2 mb-3">
+                    <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
+                    <span>Contactless Dining &bull; Zero App Install</span>
+                </div>
+                <h1 class="hero-heading fw-bold mb-3">
+                    Scan Your Table QR.<br />
+                    <span class="text-teal">Order Fresh, Fast &amp; Securely.</span>
+                </h1>
+                <p class="hero-lead mb-4">
+                    Welcome to <strong>@brand.Name</strong>. Point your smartphone camera at the QR card on your table
+                    to browse chef-crafted dishes, customize your cart, and send your order straight to our kitchen.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                    <a href="/Admin/Login" class="btn btn-teal btn-lg px-4">
+                        <i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>Open Admin Console
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-teal btn-lg px-4">
+                        <i class="fa-solid fa-circle-play me-2" aria-hidden="true"></i>How It Works
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 small text-muted fw-semibold">
+                    <span><i class="fa-solid fa-lock text-teal me-1" aria-hidden="true"></i>Signed QR Tokens</span>
+                    <span><i class="fa-solid fa-mobile-screen-button text-teal me-1" aria-hidden="true"></i>Instant Direct Ordering</span>
+                    <span><i class="fa-solid fa-bolt text-teal me-1" aria-hidden="true"></i>Live Kitchen Alerts</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-showcase card border-0 p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="/assets/images/restaurant-logo.svg" alt="" width="36" height="36" class="brand-logo-frame" />
+                            <div>
+                                <div class="fw-bold small lh-sm">Signature Dishes</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Table Ordering Preview</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Live Menu</span>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="showcase-item d-flex align-items-center gap-3">
+                            <img src="/assets/images/food-starter.svg" alt="Paneer Tikka Platter" class="showcase-thumb" />
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-truncate">Paneer Tikka Platter</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Starters &bull; ~15 mins</div>
+                            </div>
+                            <span class="fw-bold text-teal small tabular-nums">₹280</span>
+                        </div>
+                        <div class="showcase-item d-flex align-items-center gap-3">
+                            <img src="/assets/images/food-main.svg" alt="Butter Paneer Masala" class="showcase-thumb" />
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-truncate">Butter Paneer Masala</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Main Course &bull; Popular</div>
+                            </div>
+                            <span class="fw-bold text-teal small tabular-nums">₹360</span>
+                        </div>
+                        <div class="showcase-item d-flex align-items-center gap-3">
+                            <img src="/assets/images/food-drink.svg" alt="Mango Kesaria Lassi" class="showcase-thumb" />
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-truncate">Mango Kesaria Lassi</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Beverages &bull; Chilled</div>
+                            </div>
+                            <span class="fw-bold text-teal small tabular-nums">₹165</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="container py-5">
+    <div class="text-center mx-auto mb-4" style="max-width:600px;">
+        <div class="text-teal small fw-bold text-uppercase mb-1" style="letter-spacing:0.08em;">Simple 3-Step Flow</div>
+        <h2 class="h3 fw-bold mb-2">From Table Scan to Hot Plates</h2>
+        <p class="text-muted mb-0">Built for speed on mobile browsers—with enterprise-grade security protecting every table and order.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="step-card card h-100 p-4 border-0">
+                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></div>
+                <div class="small fw-bold text-teal mb-1">Step 01</div>
+                <h3 class="h5 fw-bold mb-2">Scan Table QR</h3>
+                <p class="small text-muted mb-0">Open your camera and tap the table link. Your verified table number is locked automatically without typing a code.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card card h-100 p-4 border-0">
+                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i></div>
+                <div class="small fw-bold text-teal mb-1">Step 02</div>
+                <h3 class="h5 fw-bold mb-2">Pick Dishes &amp; Cart</h3>
+                <p class="small text-muted mb-0">
+                    @(brand.DietaryMode == RestaurantDietaryMode.PureVeg
+                        ? "Browse our 100% Pure Veg menu, search dishes instantly, and review live subtotal, GST, and grand total."
+                        : brand.DietaryMode == RestaurantDietaryMode.VegAndVegan
+                            ? "Filter by Veg or Vegan, search dishes instantly, and review live subtotal, GST, and grand total."
+                            : "Filter by Veg, Non-Veg, or Vegan, search dishes instantly, and review live subtotal, GST, and grand total.")
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card card h-100 p-4 border-0">
+                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                <div class="small fw-bold text-teal mb-1">Step 03</div>
+                <h3 class="h5 fw-bold mb-2">Place Order &amp; Enjoy</h3>
+                <p class="small text-muted mb-0">Enter your name and mobile number to confirm your order instantly and alert our kitchen in real time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/home-splash.js"></script>
+}

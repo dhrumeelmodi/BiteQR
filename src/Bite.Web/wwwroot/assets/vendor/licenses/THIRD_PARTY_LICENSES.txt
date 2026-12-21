@@ -1,0 +1,14 @@
+THIRD-PARTY OFFLINE FRONTEND LICENSES
+=====================================
+
+All frontend libraries are bundled locally under wwwroot/assets/ so the application
+operates without external CDNs at runtime.
+
+1. Bootstrap v5.1.0 - MIT License (https://getbootstrap.com/)
+2. jQuery v3.7.1 - MIT License (https://jquery.org/license)
+3. jQuery Validation Plugin - MIT License (https://jqueryvalidation.org/)
+4. jQuery Validation Unobtrusive - Apache License 2.0
+5. Chart.js v2.9.4 - MIT License (https://www.chartjs.org/)
+6. Font Awesome Free v6.5.2 - Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT
+7. Plus Jakarta Sans - SIL Open Font License 1.1 (see PlusJakartaSans-OFL.txt)
+

@@ -1,0 +1,273 @@
+(function ($) {
+    'use strict';
+
+    var activeFilter = 'active';
+    var knownOrderIds = null;
+    var newlyArrivedIds = {};
+    var lastRenderSignature = '';
+    var allOrdersCache = [];
+    var isSyncing = false;
+    var pollTimer = null;
+    var lastSyncAt = null;
+    var FAST_POLL_MS = 2000;
+
+    function nextButtons(order) {
+        var s = Number(order.status);
+        var btns = [];
+        if (s === 1) btns.push({ next: 2, label: 'Accept', cls: 'btn-primary' });
+        if (s === 2) btns.push({ next: 3, label: 'Start Preparing', cls: 'btn-teal' });
+        if (s === 3) btns.push({ next: 4, label: 'Mark Ready', cls: 'btn-teal' });
+        if (s === 4) btns.push({ next: 5, label: 'Complete', cls: 'btn-success' });
+        if (s >= 1 && s <= 4) btns.push({ next: 6, label: 'Cancel', cls: 'btn-outline-danger' });
+        return btns.map(function (b) {
+            return '<button type="button" class="btn btn-sm ' + b.cls + ' btn-transition" data-id="' + order.orderId + '" data-cur="' + s + '" data-next="' + b.next + '">' + b.label + '</button>';
+        }).join(' ');
+    }
+
+    function updateCounts(orders) {
+        var counts = { all: orders.length, active: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        orders.forEach(function (o) {
+            var s = Number(o.status);
+            if (counts[s] !== undefined) counts[s]++;
+            if (s >= 1 && s <= 4) counts.active++;
+        });
+        Object.keys(counts).forEach(function (k) {
+            $('#cnt-' + k).text(counts[k]);
+        });
+    }
+
+    function filterOrders(orders) {
+        var q = ($('#order-search').val() || '').trim().toLowerCase();
+        return orders.filter(function (o) {
+            var s = Number(o.status);
+            var statusMatch = activeFilter === 'all'
+                || (activeFilter === 'active' && s >= 1 && s <= 4)
+                || String(s) === activeFilter;
+            if (!statusMatch) return false;
+            if (!q) return true;
+            var hay = ((o.orderNumber || '') + ' ' + (o.tableNumber || '') + ' ' + (o.customerName || '') + ' ' + (o.customerMobile || '')).toLowerCase();
+            return hay.indexOf(q) !== -1;
+        }).sort(function (a, b) {
+            // Strictly latest incoming orders first
+            return Number(b.orderId) - Number(a.orderId);
+        });
+    }
+
+    function renderOrders(filtered) {
+        var sig = activeFilter + '|' + ($('#order-search').val() || '') + '|' +
+            filtered.map(function (o) {
+                return o.orderId + ':' + o.status + ':' + (newlyArrivedIds[o.orderId] ? 1 : 0);
+            }).join(',');
+
+        if (sig === lastRenderSignature) return;
+        lastRenderSignature = sig;
+
+        if (!filtered.length) {
+            $('#orders-container').empty();
+            var emptyMsg = activeFilter === 'active'
+                ? 'No active orders right now — new orders appear automatically.'
+                : 'No orders match this filter.';
+            $('#orders-empty-text').text(emptyMsg);
+            $('#orders-empty').removeClass('d-none');
+            return;
+        }
+        $('#orders-empty').addClass('d-none');
+
+        var html = filtered.map(function (o) {
+            var isNew = !!newlyArrivedIds[o.orderId];
+            var lines = (o.items || []).map(function (i) {
+                return '<li class="d-flex justify-content-between small py-1 border-bottom">' +
+                       '<span><strong>' + i.quantity + '&times;</strong> ' + AppAjax.escapeHtml(i.itemName) + '</span>' +
+                       '<span class="fw-semibold tabular-nums">' + AppAjax.formatCurrency(i.lineTotal) + '</span></li>';
+            }).join('');
+
+            var notesHtml = o.specialInstructions
+                ? '<div class="small text-dark bg-warning bg-opacity-10 border border-warning rounded-2 px-2 py-1 mb-2"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>' + AppAjax.escapeHtml(o.specialInstructions) + '</div>'
+                : '';
+
+            return '<div class="col-12 col-xl-6">' +
+                '<div class="card border-0 p-3 p-md-4 h-100 order-card order-status-' + o.status + (isNew ? ' order-card-new' : '') + '">' +
+                '<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">' +
+                '<div>' +
+                '<div class="d-flex flex-wrap align-items-center gap-2 mb-1">' +
+                '<span class="order-table-chip"><i class="fa-solid fa-chair" aria-hidden="true"></i>Table ' + AppAjax.escapeHtml(o.tableNumber) + '</span>' +
+                '<span class="fw-bold text-dark">' + AppAjax.escapeHtml(o.orderNumber) + '</span>' +
+                (isNew ? '<span class="order-new-badge">NEW</span>' : '') +
+                '</div>' +
+                '<div class="small text-muted"><i class="fa-solid fa-user me-1" aria-hidden="true"></i>' + AppAjax.escapeHtml(o.customerName) + ' &bull; ' + AppAjax.escapeHtml(o.customerMobile) + '</div>' +
+                '<div class="small text-muted"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>' + AppAjax.formatUtcDateTime(o.orderedAt) + '</div>' +
+                '</div>' +
+                AppAjax.renderStatusPill(o.status) +
+                '</div>' +
+                notesHtml +
+                '<ul class="list-unstyled order-items-box mb-3">' + lines + '</ul>' +
+                '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto pt-2 border-top">' +
+                '<div><span class="small text-muted d-block">Grand Total</span><strong class="fs-5 text-dark tabular-nums">' + AppAjax.formatCurrency(o.grandTotal) + '</strong></div>' +
+                '<div class="d-flex flex-wrap gap-1">' + nextButtons(o) + ' <a href="/Orders/Details/' + o.orderId + '" class="btn btn-sm btn-outline-secondary">Details</a></div>' +
+                '</div></div></div>';
+        }).join('');
+
+        $('#orders-container').html(html);
+    }
+
+    function updateSyncLabel(isError) {
+        var $badge = $('#live-sync-status');
+        $badge.toggleClass('sync-error', !!isError);
+        if (isError) {
+            $('#live-sync-label').text('Reconnecting live feed...');
+            return;
+        }
+        if (!lastSyncAt) {
+            $('#live-sync-label').text('Live • Syncing automatically');
+            return;
+        }
+        var secs = Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000));
+        $('#live-sync-label').text(secs <= 1 ? 'Live • Updated just now' : 'Live • Updated ' + secs + 's ago');
+    }
+
+    function scheduleNextPoll() {
+        if (pollTimer) window.clearTimeout(pollTimer);
+        if (document.hidden) return;
+        pollTimer = window.setTimeout(function () {
+            loadOrders(true);
+        }, FAST_POLL_MS);
+    }
+
+    function loadOrders(silent) {
+        if (isSyncing) return;
+        isSyncing = true;
+
+        var payload = {
+            status: null,
+            searchTerm: null,
+            pageNumber: 1,
+            pageSize: 100
+        };
+
+        AppAjax.postJson('/Orders/List', payload, { silent: silent })
+            .done(function (res) {
+                if (!res || !res.success || !res.data) {
+                    updateSyncLabel(true);
+                    return;
+                }
+                lastSyncAt = Date.now();
+                updateSyncLabel(false);
+
+                var items = res.data.items || [];
+                allOrdersCache = items;
+
+                if (knownOrderIds !== null) {
+                    var freshOrders = [];
+                    items.forEach(function (o) {
+                        if (!knownOrderIds[o.orderId]) {
+                            freshOrders.push(o);
+                            newlyArrivedIds[o.orderId] = true;
+                            window.setTimeout(function () {
+                                delete newlyArrivedIds[o.orderId];
+                                lastRenderSignature = '';
+                                renderOrders(filterOrders(allOrdersCache));
+                            }, 12000);
+                        }
+                    });
+                    if (freshOrders.length > 0) {
+                        var newest = freshOrders[0];
+                        var msg = freshOrders.length === 1
+                            ? 'New order for Table ' + newest.tableNumber + ' (' + newest.orderNumber + ')'
+                            : freshOrders.length + ' new orders just arrived!';
+                        AppAjax.showAlert(msg, 'success', { title: 'Live Order Arrived' });
+                    }
+                }
+
+                knownOrderIds = {};
+                items.forEach(function (o) { knownOrderIds[o.orderId] = true; });
+
+                updateCounts(items);
+                renderOrders(filterOrders(items));
+            })
+            .fail(function () {
+                updateSyncLabel(true);
+            })
+            .always(function () {
+                isSyncing = false;
+                scheduleNextPoll();
+            });
+    }
+
+    $(function () {
+        loadOrders(false);
+
+        window.setInterval(function () {
+            if (!document.hidden && lastSyncAt) updateSyncLabel(false);
+        }, 1000);
+
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) loadOrders(true);
+        });
+
+        $('#btn-refresh-orders').on('click', function () {
+            var $icon = $(this).find('i').addClass('fa-spin');
+            lastRenderSignature = '';
+            loadOrders(false);
+            window.setTimeout(function () { $icon.removeClass('fa-spin'); }, 650);
+        });
+
+        $(document).on('click', '.order-chip', function () {
+            var $chip = $(this);
+            activeFilter = String($chip.data('filter'));
+            $('.order-chip').removeClass('active').attr('aria-selected', 'false');
+            $chip.addClass('active').attr('aria-selected', 'true');
+            renderOrders(filterOrders(allOrdersCache));
+        });
+
+        $('#order-search').on('input', function () {
+            renderOrders(filterOrders(allOrdersCache));
+        });
+
+        $(document).on('click', '.btn-transition', function () {
+            var $b = $(this);
+            var orderId = Number($b.data('id'));
+            var cur = Number($b.data('cur'));
+            var next = Number($b.data('next'));
+
+            function perform(remarks) {
+                $b.prop('disabled', true);
+                AppAjax.postJson('/Orders/UpdateStatus', {
+                    orderId: orderId,
+                    currentStatus: cur,
+                    newStatus: next,
+                    remarks: remarks
+                }).done(function (res) {
+                    if (res && res.success) {
+                        AppAjax.showAlert(res.message, 'success');
+                        lastRenderSignature = '';
+                        loadOrders(true);
+                    } else {
+                        AppAjax.showAlert((res && res.message) || 'Could not update order.', 'danger');
+                    }
+                }).fail(function (xhr) {
+                    AppAjax.showAlert((xhr.responseJSON && xhr.responseJSON.message) || 'Status update failed — refreshing live list.', 'warning');
+                    lastRenderSignature = '';
+                    loadOrders(true);
+                }).always(function () {
+                    $b.prop('disabled', false);
+                });
+            }
+
+            if (next === 6) {
+                AppAjax.prompt({
+                    title: 'Cancel Order',
+                    message: 'Add an optional reason for cancelling this order.',
+                    placeholder: 'e.g. Guest requested cancellation',
+                    confirmText: 'Cancel Order',
+                    cancelText: 'Keep Order',
+                    destructive: true
+                }).then(function (reason) {
+                    if (reason === null) return;
+                    perform((reason || '').trim() || 'Cancelled by admin');
+                });
+            } else {
+                perform(null);
+            }
+        });
+    });
+})(jQuery);

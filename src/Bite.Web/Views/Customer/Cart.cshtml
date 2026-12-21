@@ -1,0 +1,117 @@
+@model CartSummaryViewModel
+@{
+    ViewData["Title"] = "Your Cart";
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/customer/cart.css" />
+}
+
+<section class="container py-4 @(Model.Items.Count > 0 ? "has-mobile-cta" : "")">
+    <div class="order-flow-mini mb-4" aria-label="Order progress">
+        <span class="order-flow-chip done"><i class="fa-solid fa-check" aria-hidden="true"></i>Menu</span>
+        <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+        <span class="order-flow-chip active">2. Cart</span>
+        <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+        <span class="order-flow-chip">3. Checkout</span>
+        <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
+        <span class="order-flow-chip">4. Confirmed</span>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="h4 fw-bold mb-0">Your Order Cart</h1>
+            <p class="small text-muted mb-0">@Model.RestaurantName &bull; Table <strong class="text-teal">@Model.TableNumber</strong></p>
+        </div>
+        <a href="/Customer/Menu" class="btn btn-outline-teal btn-sm">
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Add More Dishes
+        </a>
+    </div>
+
+    <div id="cart-empty" class="card border-0 p-5 text-center @(Model.Items.Count == 0 ? "" : "d-none")">
+        <div class="text-muted mb-3"><i class="fa-solid fa-bag-shopping fa-3x opacity-50" aria-hidden="true"></i></div>
+        <h2 class="h5 fw-bold">Your cart is empty</h2>
+        <p class="text-muted mb-3 small">Explore our freshly prepared dishes and add items to place an order.</p>
+        <div><a href="/Customer/Menu" class="btn btn-teal px-4">Browse Menu</a></div>
+    </div>
+
+    <div id="cart-content" class="row g-4 @(Model.Items.Count == 0 ? "d-none" : "")">
+        <div class="col-lg-8">
+            <div class="card border-0 p-3 p-md-4">
+                <div id="cart-items-container" class="d-flex flex-column gap-3">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-row d-flex align-items-center gap-3 pb-3 border-bottom" data-id="@item.FoodItemId">
+                            <img src="@(item.ImagePath ?? "/assets/images/food-main.svg")" alt="@item.ItemName" class="cart-thumb rounded-3 border" />
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold text-truncate">@item.ItemName</div>
+                                <div class="small text-muted tabular-nums">@Model.CurrencySymbol@item.UnitPrice.ToString("N2") each</div>
+                            </div>
+                            <div class="qty-control d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm btn-qty" data-id="@item.FoodItemId" data-delta="-1" aria-label="Decrease quantity of @item.ItemName">
+                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                </button>
+                                <span class="fw-bold px-1 item-qty tabular-nums">@item.Quantity</span>
+                                <button type="button" class="btn btn-outline-teal btn-sm btn-qty" data-id="@item.FoodItemId" data-delta="1" aria-label="Increase quantity of @item.ItemName">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="text-end" style="min-width:96px;">
+                                <div class="fw-bold item-line-total tabular-nums">@Model.CurrencySymbol@item.LineTotal.ToString("N2")</div>
+                                <button type="button" class="btn btn-link text-danger btn-sm p-0 text-decoration-none btn-remove" data-id="@item.FoodItemId">Remove</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="pt-3 text-end">
+                    <button type="button" id="btn-clear-cart" class="btn btn-outline-danger btn-sm">
+                        <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 p-4 summary-sticky">
+                <h2 class="h6 fw-bold mb-3 pb-2 border-bottom">Bill Summary</h2>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Subtotal</span>
+                    <span id="summary-subtotal" class="fw-semibold tabular-nums">@Model.CurrencySymbol@Model.Subtotal.ToString("N2")</span>
+                </div>
+                <div id="summary-tax-row" class="d-flex justify-content-between mb-2 small @(Model.TaxRatePercent > 0 ? "" : "d-none")">
+                    <span class="text-muted">GST / Tax (<span id="summary-tax-rate">@Model.TaxRatePercent.ToString("0.##")</span>%)</span>
+                    <span id="summary-tax" class="fw-semibold tabular-nums">@Model.CurrencySymbol@Model.TaxAmount.ToString("N2")</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between mb-4 fs-5 fw-bold">
+                    <span>Grand Total</span>
+                    <span id="summary-total" class="text-teal tabular-nums">@Model.CurrencySymbol@Model.GrandTotal.ToString("N2")</span>
+                </div>
+                <a href="/Customer/Checkout" class="btn btn-teal btn-lg w-100 d-none d-lg-block">
+                    Proceed to Checkout <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+                <div class="text-center small text-muted mt-3">
+                    <i class="fa-solid fa-lock text-teal me-1" aria-hidden="true"></i>Prices verified securely on server
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="mobile-sticky-cta d-lg-none" id="mobile-cart-cta">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="small text-muted fw-semibold lh-1">Total Payable</div>
+                    <div class="h5 fw-bold text-teal mb-0 tabular-nums" id="mobile-summary-total">@Model.CurrencySymbol@Model.GrandTotal.ToString("N2")</div>
+                </div>
+                <a href="/Customer/Checkout" class="btn btn-teal px-4 flex-shrink-0">
+                    Checkout <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="/js/customer/cart.js"></script>
+}

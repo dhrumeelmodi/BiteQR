@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Tables & QR Codes";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/tables.css" />
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0 small">Manage dining tables, generate secure QR codes, download or print table standees, and view order history.</p>
+    <button type="button" class="btn btn-teal btn-sm mobile-full-btn" id="btn-new-table">
+        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add Table
+    </button>
+</div>
+
+<div id="tables-grid" class="row g-3"></div>
+
+<!-- Add / Edit Table Modal -->
+<div class="modal fade" id="tableModal" tabindex="-1" aria-labelledby="tableModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="table-form" autocomplete="off">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 fw-bold" id="tableModalLabel">Add Dining Table</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="table-id" value="0" autocomplete="off" />
+                    <div class="mb-3">
+                        <label for="table-number" class="form-label fw-semibold">Table Number <span class="text-danger">*</span></label>
+                        <input id="table-number" type="text" class="form-control" maxlength="20" required autocomplete="off" placeholder="T07" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="table-label" class="form-label fw-semibold">Table Label <span class="text-danger">*</span></label>
+                        <input id="table-label" type="text" class="form-control" maxlength="80" required autocomplete="off" placeholder="Patio Booth 7" />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="table-capacity" class="form-label fw-semibold">Capacity</label>
+                            <input id="table-capacity" type="number" class="form-control" min="1" max="100" value="4" required autocomplete="off" />
+                        </div>
+                        <div class="col-6">
+                            <label for="table-zone" class="form-label fw-semibold">Floor / Zone</label>
+                            <input id="table-zone" type="text" class="form-control" maxlength="60" autocomplete="off" placeholder="Ground Floor" />
+                        </div>
+                    </div>
+                    <div class="form-check form-switch mt-3 d-none" id="table-active-wrap">
+                        <input class="form-check-input" type="checkbox" id="table-active" checked autocomplete="off" />
+                        <label class="form-check-label" for="table-active">Table Active</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal">Save Table</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Table History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="historyModalLabel">Table Order History</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="history-body"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/tables.js"></script>
+}
+

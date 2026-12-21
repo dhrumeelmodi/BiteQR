@@ -1,0 +1,21 @@
+.checkout-otp-box {
+    letter-spacing: 0.45em;
+    font-size: 1.75rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 0.85rem;
+    border-radius: 0.85rem;
+    background: #f8fafb;
+}
+.otp-shield-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: #e9f6f4;
+    border: 2px solid #b3e1dc;
+    color: #0b6e66;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+}

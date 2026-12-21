@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "Admin Team Management";
+    Layout = "_AdminLayout";
+    var isSuperAdmin = (bool)(ViewData["IsSuperAdmin"] ?? false);
+    var currentUserId = ViewData["CurrentAdminUserId"] ?? 0;
+}
+
+<div id="admins-config" data-super-admin="@(isSuperAdmin ? "true" : "false")" data-current-user-id="@currentUserId"></div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="small text-muted mb-0">Manage administrator accounts, roles, account lockouts, and access status for this restaurant.</p>
+    @if (isSuperAdmin)
+    {
+        <button type="button" class="btn btn-teal btn-sm mobile-full-btn" id="btn-new-admin">
+            <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Add Admin
+        </button>
+    }
+</div>
+
+<div class="card border-0 p-3 table-card-shell">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 mobile-cards">
+            <thead>
+                <tr>
+                    <th>Admin</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    @if (isSuperAdmin)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody id="admins-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+@if (isSuperAdmin)
+{
+    <div class="modal fade" id="adminModal" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="admin-form" autocomplete="off">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5 fw-bold" id="adminModalLabel">Add Admin</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="adm-id" value="0" autocomplete="off" />
+                        <div class="mb-3" id="adm-username-wrap">
+                            <label for="adm-username" class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                            <input id="adm-username" type="text" class="form-control" maxlength="80" autocomplete="off" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="adm-fullname" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input id="adm-fullname" type="text" class="form-control" maxlength="120" required autocomplete="off" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="adm-email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                            <input id="adm-email" type="email" class="form-control" maxlength="150" required autocomplete="off" />
+                        </div>
+                        <div class="mb-3" id="adm-password-wrap">
+                            <label for="adm-password" class="form-label fw-semibold">Initial Password <span class="text-danger">*</span></label>
+                            <input id="adm-password" type="password" class="form-control" minlength="8" autocomplete="off" />
+                            <div class="form-text">Min 8 chars with upper, lower, digit &amp; symbol.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adm-role" class="form-label fw-semibold">Role</label>
+                            <select id="adm-role" class="form-select">
+                                <option value="Admin">Admin</option>
+                                <option value="SuperAdmin">SuperAdmin</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch d-none" id="adm-active-wrap">
+                            <input class="form-check-input" type="checkbox" id="adm-active" checked autocomplete="off" />
+                            <label class="form-check-label" for="adm-active">Account Active</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-teal">Save Admin</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="/js/admin/admins.js"></script>
+}
+

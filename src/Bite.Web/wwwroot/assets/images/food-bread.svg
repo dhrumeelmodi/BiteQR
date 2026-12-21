@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Breads and rice illustration">
+  <rect width="400" height="260" fill="#fefce8"/>
+  <circle cx="200" cy="135" r="88" fill="#ffffff" stroke="#e5e7eb" stroke-width="6"/>
+  <ellipse cx="200" cy="142" rx="64" ry="42" fill="#fde047"/>
+  <ellipse cx="200" cy="134" rx="54" ry="34" fill="#fef9c3"/>
+  <circle cx="180" cy="132" r="5" fill="#d97706"/>
+  <circle cx="212" cy="124" r="5" fill="#16a34a"/>
+  <circle cx="224" cy="142" r="5" fill="#dc2626"/>
+  <circle cx="192" cy="148" r="4" fill="#16a34a"/>
+  <circle cx="202" cy="116" r="4" fill="#d97706"/>
+</svg>
+

@@ -1,0 +1,223 @@
+@{
+    ViewData["Title"] = "Developer System Design";
+    Layout = "_AdminLayout";
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/guide.css" />
+}
+
+<section class="guide-hero card border-0 p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge bg-dark text-white rounded-pill px-3 py-2 mb-2 fw-semibold">
+                <i class="fa-solid fa-code me-1" aria-hidden="true"></i>Engineering Reference &bull; .NET 10 + MySQL 8.0
+            </span>
+            <h2 class="h4 fw-bold mb-2">System Design &amp; Architecture Blueprint</h2>
+            <p class="text-muted mb-0">
+                Up-to-date technical reference covering Clean Architecture layers, direct-order flow, RBAC (<code>SuperAdmin</code> vs <code>Admin</code>),
+                security controls, API v1 endpoints, all 9 MySQL migrations, soft-delete enforcement, mobile-first offline UI engines, and LAN/dev setup.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end d-print-none">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                <button type="button" class="btn btn-teal btn-sm" id="btn-print-dev-guide">
+                    <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Spec
+                </button>
+                <a href="/Guide/Index" class="btn btn-outline-teal btn-sm">
+                    <i class="fa-solid fa-book-open-reader me-1" aria-hidden="true"></i>User Guide
+                </a>
+            </div>
+            <div class="mt-3">
+                <label for="dev-search" class="visually-hidden">Search developer docs</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass text-muted" aria-hidden="true"></i></span>
+                    <input id="dev-search" type="search" class="form-control" placeholder="Search APIs, SPs, security, UI..." autocomplete="off" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Request Pipeline -->
+<section class="card border-0 p-4 mb-4 dev-searchable" data-keywords="pipeline request flow architecture mvc commonapiservice api securedatabaseexecutor mysql">
+    <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-diagram-project text-teal me-2" aria-hidden="true"></i>End-to-End Request Pipeline</h2>
+    <div class="arch-flow d-flex flex-wrap align-items-center justify-content-center gap-2 p-3 bg-light border rounded-3 mb-3 small fw-semibold">
+        <span class="arch-node">Browser (jQuery AJAX + GlassAlert + GlassSelect)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node">Bite.Web (MVC + Antiforgery + NoCache + CSP)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node">CommonApiService (IHttpClientFactory + HMAC-SHA512 + opt. AES-GCM)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node">Bite.API (JWT HS512 + RateLimit + ServiceAuth)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node">Application Services (SOLID + Validation)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node">SecureDatabaseExecutor (SP Only)</span>
+        <i class="fa-solid fa-arrow-right text-teal" aria-hidden="true"></i>
+        <span class="arch-node bg-teal text-white border-0">MySQL 8.0 (FirstTestDB)</span>
+    </div>
+    <div class="row g-3 small">
+        <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Dependency Graph</strong><div class="text-muted mt-1"><code>Shared</code> &larr; <code>Domain</code> &larr; <code>Application</code> &larr; <code>Infrastructure</code> &larr; <code>API</code> / <code>Web</code>. Zero EF Core, zero inline SQL.</div></div></div>
+        <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Zero Hardcodes Rule</strong><div class="text-muted mt-1">All URLs reside in <code>appsettings.json</code> / <code>launchSettings.json</code>. Brand, logo, GST, dietary mode &amp; prep-time visibility come from MySQL <code>Restaurants</code> via cached <code>IBrandingService</code>.</div></div></div>
+        <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Zero Query Strings Rule</strong><div class="text-muted mt-1">All API endpoints use <code>POST</code> JSON bodies or clean route segments (<code>/m/{token}</code>, <code>/Customer/OrderConfirmation/{orderNumber}</code>). API middleware rejects query strings with HTTP 400.</div></div></div>
+    </div>
+</section>
+
+<!-- Tabs -->
+<ul class="nav nav-pills guide-tabs mb-3 flex-nowrap overflow-auto pb-1 d-print-none" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#dev-security" type="button" role="tab">Security &amp; RBAC</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-api" type="button" role="tab">API v1 Catalog</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-db" type="button" role="tab">DB &amp; Migrations (01–09)</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-ui" type="button" role="tab">Mobile UI Engines</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-ext" type="button" role="tab">Config, LAN &amp; Tests</button></li>
+</ul>
+
+<div class="tab-content mb-4">
+    <!-- Security & RBAC -->
+    <div class="tab-pane fade show active" id="dev-security" role="tabpanel">
+        <div class="card border-0 p-4 dev-searchable" data-keywords="security rbac superadmin admin jwt hmac sha512 aes gcm pbkdf2 email otp replay nonce csrf csp nocache rate limit">
+            <h3 class="h6 fw-bold mb-2">Cryptographic &amp; Application Security Controls</h3>
+            <div class="table-responsive mb-4">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead><tr><th>Layer</th><th>Control</th><th>Implementation</th></tr></thead>
+                    <tbody>
+                        <tr><td>Admin Passwords</td><td>PBKDF2-HMAC-SHA512 (210k iter, constant-time verify)</td><td><code>PasswordHasher.cs</code></td></tr>
+                        <tr><td>Admin Auth</td><td>JWT Bearer HS512 (64-byte CSPRNG key) + rotated hashed refresh tokens + lockout</td><td><code>JwtTokenService.cs</code>, <code>AuthService.cs</code></td></tr>
+                        <tr><td>MVC &rarr; API</td><td>HMAC-SHA512 over <code>METHOD|PATH|TS|NONCE|SHA256(BODY)</code> + replay window</td><td><code>CommonApiService.cs</code>, <code>ServiceRequestAuthMiddleware</code></td></tr>
+                        <tr><td>Payload Crypto</td><td>Optional AES-256-GCM envelope + graceful key-rotation handling in QR decrypt</td><td><code>AesGcmProtector.cs</code>, <code>CryptoServices.cs</code></td></tr>
+                        <tr><td>Table QR Tokens</td><td>HMAC-SHA512 signed <code>r.t.v.nonce</code> + DB SHA-512 hash + version revocation</td><td><code>QrTokenService.cs</code>, <code>TableQrCodes</code></td></tr>
+                        <tr><td>Direct Customer Orders</td><td>No SMS OTP; validated server-side + authoritative DB price/tax tx + rate limit (<code>orders</code>: 12/min)</td><td><code>OrderService.cs</code>, <code>OrdersController</code></td></tr>
+                        <tr><td>Admin Email OTP</td><td>CSPRNG 6-digit, HMAC-SHA512 hash-only, expiry + rate limit (Forgot Password only)</td><td><code>AdminPasswordResetService.cs</code></td></tr>
+                        <tr><td>Browser Safety</td><td>Global antiforgery header, strict CSP <code>'self'</code>, <code>no-store</code> on pages, <code>no-cache</code> on custom JS/CSS, <code>autocomplete="off"</code></td><td><code>WebMiddlewares.cs</code>, <code>Program.cs</code></td></tr>
+                        <tr><td>File Uploads</td><td>Allowlist extension, magic-byte check, random filename, configurable max size (<strong>15 MB</strong> default; Kestrel/FormOptions 16 MB)</td><td><code>FileSecurityValidator.cs</code></td></tr>
+                        <tr><td>CSV / Excel</td><td>Formula-injection neutralization (<code>= + - @@</code> prefixed with <code>'</code>)</td><td><code>ReportExportService.cs</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="h6 fw-bold mb-2">Role-Based Authorization Matrix (<code>RequireAdmin</code> vs <code>RequireSuperAdmin</code>)</h3>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle small mb-0">
+                    <thead><tr><th>Policy</th><th>Roles Allowed</th><th>Protected Modules</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>RequireAdmin</code></td><td><code>Admin</code>, <code>SuperAdmin</code></td><td>Dashboard, Live Orders, Tables &amp; QR (incl. soft delete), Categories, Food Items, Reports &amp; Exports, User Guide, own Profile/Password, read-only Branding &amp; Admin Team list.</td></tr>
+                        <tr><td><code>RequireSuperAdmin</code></td><td><code>SuperAdmin</code> only</td><td>Update Restaurant Branding/Logo/Dietary Mode/Show Prep Time, Admin Team CRUD (create, edit, role change, activate/deactivate, unlock, soft delete), Audit Logs, Developer Guide.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- API v1 -->
+    <div class="tab-pane fade" id="dev-api" role="tabpanel">
+        <div class="card border-0 p-4 dev-searchable" data-keywords="api endpoints post v1 auth customer orders tables food categories items reports dashboard audit restaurant delete">
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle small mb-0">
+                    <thead><tr><th>Route Group</th><th>Endpoints (POST Only)</th><th>Authorization</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>/api/v1/auth</code></td><td><code>login</code>, <code>refresh</code>, <code>logout</code></td><td>Anonymous (Rate Limited: <code>auth</code>)</td></tr>
+                        <tr><td><code>/api/v1/auth/forgot-password</code></td><td><code>send-otp</code>, <code>verify-otp</code>, <code>reset</code></td><td>Anonymous (Rate Limited: <code>otp</code>)</td></tr>
+                        <tr><td><code>/api/v1/restaurant</code></td><td><code>branding</code> (anon), <code>update-branding</code></td><td>SuperAdmin (write)</td></tr>
+                        <tr><td><code>/api/v1/admin-accounts</code></td><td><code>get-all</code>, <code>my-profile</code>, <code>update-my-profile</code>, <code>change-password</code>, <code>create</code>, <code>update</code>, <code>set-active</code>, <code>unlock</code>, <code>delete</code></td><td>Admin / SuperAdmin</td></tr>
+                        <tr><td><code>/api/v1/audit-logs</code></td><td><code>list</code></td><td>SuperAdmin</td></tr>
+                        <tr><td><code>/api/v1/customer</code></td><td><code>validate-qr</code>, <code>menu</code> <em>(direct ordering — no SMS OTP)</em></td><td>Service HMAC</td></tr>
+                        <tr><td><code>/api/v1/orders</code></td><td><code>create</code> (rate-limited: <code>orders</code>), <code>get-by-number</code>, <code>get-by-id</code>, <code>get-by-status</code>, <code>update-status</code></td><td>HMAC / Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/tables</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>set-active</code>, <code>delete</code> (soft), <code>generate-qr</code>, <code>order-history</code></td><td>Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/food-categories</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>delete</code> (soft)</td><td>Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/food-items</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>set-availability</code>, <code>delete</code> (soft)</td><td>Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/dashboard</code></td><td><code>summary</code></td><td>Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/reports</code></td><td><code>run</code>, <code>daily</code>, <code>monthly</code>, <code>yearly</code></td><td>Admin JWT</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DB & Soft Delete -->
+    <div class="tab-pane fade" id="dev-db" role="tabpanel">
+        <div class="card border-0 p-4 dev-searchable" data-keywords="mysql database firsttestdb tables stored procedures soft delete secure database executor transactions migrations 01 02 03 04 05 06 07 08 09">
+            <div class="alert alert-light border small mb-3">
+                <i class="fa-solid fa-database text-teal me-1" aria-hidden="true"></i>
+                <strong>100% Soft-Delete &amp; SP-Only Policy:</strong> <code>SecureDatabaseExecutor.cs</code> is the <em>only</em> class instantiating <code>MySqlConnection</code>.
+                Every command uses <code>CommandType.StoredProcedure</code>, rejects non-<code>sp_</code> names, and <strong>zero stored procedures execute <code>DELETE FROM</code></strong>.
+                <code>UserRoles</code> uses <code>IsActive</code> / <code>RevokedAtUtc</code>; tables revoke active QR codes on soft delete (<code>sp_Table_SoftDelete</code>).
+            </div>
+            <div class="row g-3 small">
+                <div class="col-md-5">
+                    <h3 class="h6 fw-bold">Database Tables (18)</h3>
+                    <p class="text-muted mb-2">
+                        <code>Restaurants</code>, <code>Roles</code>, <code>AdminUsers</code>, <code>UserRoles</code>, <code>RefreshTokens</code>, <code>AdminOtpVerifications</code>,
+                        <code>RestaurantTables</code>, <code>TableQrCodes</code>, <code>FoodCategories</code>, <code>FoodItems</code>, <code>Customers</code>,
+                        <code>CustomerOtpVerifications</code> <em>(legacy dormant, 0 rows)</em>, <code>Orders</code>, <code>OrderItems</code>, <code>OrderStatusHistory</code>,
+                        <code>PaymentTransactions</code>, <code>AuditLogs</code>, <code>RestaurantSettings</code>.
+                    </p>
+                    <h3 class="h6 fw-bold mt-3">Key Columns Added by Migrations</h3>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li><code>Restaurants.DietaryMode</code> (<code>1=All, 2=PureVeg, 3=VegAndVegan</code>)</li>
+                        <li><code>Restaurants.ShowPrepTime</code> (<code>1=Show, 0=Hide</code>)</li>
+                        <li><code>Orders.IsDirectOrder</code> (<code>1=No SMS OTP</code>)</li>
+                        <li><code>UserRoles.IsActive</code>, <code>RevokedAtUtc</code></li>
+                    </ul>
+                </div>
+                <div class="col-md-7">
+                    <h3 class="h6 fw-bold">SQL Scripts (<code>database/</code> — orchestrated by <code>run_all_scripts.ps1</code>)</h3>
+                    <ul class="text-muted mb-0 ps-3 d-flex flex-column gap-1">
+                        <li><code>01_create_database_and_tables.sql</code> — base schema, FKs, indexes &amp; constraints</li>
+                        <li><code>02_stored_procedures.sql</code> — core SPs &amp; 10 report SPs</li>
+                        <li><code>03_seed_data.sql</code> — initial restaurant, roles, menu &amp; sample orders</li>
+                        <li><code>04_account_and_branding_migration.sql</code> — Admin Email OTP &amp; account CRUD SPs</li>
+                        <li><code>05_audit_logs_sp.sql</code> — <code>sp_AuditLog_GetPaged</code></li>
+                        <li><code>06_enforce_soft_delete.sql</code> — <code>UserRoles</code> soft-revoke &amp; <code>sp_Table_SoftDelete</code></li>
+                        <li><code>07_dietary_mode_migration.sql</code> — <code>DietaryMode</code> + server-side menu filter</li>
+                        <li><code>08_direct_order_no_otp.sql</code> — <code>IsDirectOrder</code>, <code>RequireCustomerOtp=false</code>, drops unused customer SMS OTP SPs, sets poll interval to 5s</li>
+                        <li><code>09_show_prep_time_migration.sql</code> — <code>ShowPrepTime</code> + updates branding SPs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frontend -->
+    <div class="tab-pane fade" id="dev-ui" role="tabpanel">
+        <div class="card border-0 p-4 dev-searchable" data-keywords="frontend offline bootstrap jquery chartjs glassalert glassselect mobile responsive cards modal focustrap stepper sticky refresh">
+            <ul class="small d-flex flex-column gap-2 mb-0 ps-3">
+                <li><strong>Offline Libraries (<code>wwwroot/assets/</code>)</strong>: Bootstrap 5.1.0, jQuery 3.7.1, jQuery Validate, Chart.js 2.9.4, Font Awesome 6.5.2, Plus Jakarta Sans variable fonts + OFL licenses (zero external CDNs).</li>
+                <li><strong><code>glass-alert.js</code> (<code>window.GlassAlert</code>)</strong>: Custom iOS frosted-glass toast, confirm, prompt &amp; alert engine (zero SweetAlert, zero native browser dialogs).</li>
+                <li><strong><code>glass-select.js</code> (<code>window.GlassSelect</code>)</strong>: Auto-upgrades every <code>&lt;select&gt;</code> into a searchable designer dropdown with <code>MutationObserver</code>, jQuery <code>.val()</code> patch, and <strong>modal-safe portal mounting</strong> (appends inside nearest <code>.modal</code> + capture-phase <code>focusin</code> guard so Bootstrap 5.1's <code>FocusTrap</code> never steals focus).</li>
+                <li><strong>Mobile-First Architecture</strong>:
+                    Strict flex overflow lock (<code>.admin-workspace { min-width: 0; }</code> + <code>overflow-x: clip</code> preserving <code>position: sticky</code>),
+                    automatic <code>table.mobile-cards</code> card transformation below <code>768px</code> (Categories, Food Items, Admin Team, Audit Logs, Role Matrix),
+                    <code>100dvh</code> mobile sidebar with independently scrollable nav + pinned <strong>Sign Out</strong>,
+                    bottom mobile navigation dock, bottom-sheet modals, and standalone redesigned <code>/Admin/Login</code>.
+                </li>
+                <li><strong>Customer &amp; Kitchen UX</strong>:
+                    <code>Admin Portal</code> button hidden on <code>Customer</code> layout; live <code>[ − qty + ]</code> stepper on every dish card hydrated from session;
+                    sticky compact filter + <strong>Refresh</strong> bar on <code>/Orders/Index</code> (no sound toggle/chime bloat); dynamic <strong>Rupee (<code>₹</code>)</strong> default currency.
+                </li>
+                <li><strong>Shared AJAX &amp; QR PNG</strong>: <code>app-ajax.js</code> attaches <code>RequestVerificationToken</code>, escapes HTML, formats currency/UTC dates. <code>QrCodeImageService.cs</code> encodes QR PNGs with built-in <code>ZLibStream</code> + CRC32.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Config, LAN & Tests -->
+    <div class="tab-pane fade" id="dev-ext" role="tabpanel">
+        <div class="card border-0 p-4 dev-searchable" data-keywords="configuration appsettings launchsettings wifi mobile lan dev-certs signalr smtp payment tests">
+            <ul class="small d-flex flex-column gap-2 mb-0 ps-3">
+                <li><strong>Slimmed <code>appsettings.json</code></strong>: Unused keys &amp; <code>SmsSettings</code> removed. <code>LiveOrderPollIntervalSeconds = 5</code>, <code>MaxImageUploadBytes = 15728640</code> (15 MB), strong CSPRNG keys directly matched across Web &amp; API (no <code>DEV_ONLY</code> overrides in <code>appsettings.Development.json</code>).</li>
+                <li><strong>Local &amp; Mobile Wi-Fi Testing (<code>launchSettings.json</code>)</strong>:
+                    Use the <strong><code>https</code></strong> profile for both projects (<code>Bite.API</code> on <code>localhost:7101</code>; <code>Bite.Web</code> bound to <code>0.0.0.0:7201</code> with <code>ApiSettings__BaseUrl</code> and LAN <code>ApplicationSettings__PublicBaseUrl</code> overrides).
+                    Run <code>dotnet dev-certs https --trust</code> once so Web trusts API's dev cert, and allow TCP ports <code>7201,5201</code> in Windows Firewall on the Private profile.
+                    The <code>IIS Express</code> profile remains intact (<code>44305</code> &rarr; <code>44399</code>).
+                </li>
+                <li><strong>Email Provider</strong>: Switch <code>EmailSettings:Provider="Smtp"</code> for production Admin Forgot-Password emails (startup throws in non-Development if left on <code>Mock</code>).</li>
+                <li><strong>SignalR Upgrade Hook</strong>: Swap <code>InProcessOrderNotificationBroadcaster</code> implementing <code>IOrderNotificationBroadcaster</code> — zero changes needed in <code>OrderService</code>.</li>
+                <li><strong>Payment Integration</strong>: Schema includes <code>PaymentTransactions</code> with unique <code>(Provider, ExternalReference)</code> constraint.</li>
+                <li><strong>Tests</strong>: <code>tests/Bite.Tests</code> (xUnit + Moq, <strong>23/23 passing</strong>) covers crypto, QR signing/PNG, upload magic bytes, direct-order validation &amp; rollback, password policies, self-delete guards, Admin Email OTP reset, and CSV/Excel/PDF exports.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/dev-guide.js"></script>
+}

@@ -1,0 +1,72 @@
+@model OrderDto
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    Layout = "_AdminLayout";
+}
+<div class="mb-3"><a href="/Orders/Index" class="btn btn-outline-teal btn-sm"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Orders</a></div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">@Model.OrderNumber</h2>
+                    <small class="text-muted">Table @Model.TableNumber (@Model.TableLabel) &bull; @Model.OrderedAt.ToString("dd MMM yyyy, HH:mm") UTC</small>
+                </div>
+                <span class="status-pill status-@((int)Model.Status)">@Model.StatusLabel</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle" style="min-width:0;">
+                    <thead class="table-light"><tr><th>Item</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.Items)
+                        {
+                            <tr>
+                                <td>@i.ItemName</td>
+                                <td class="text-center">@i.Quantity</td>
+                                <td class="text-end">₹@i.UnitPrice.ToString("N2")</td>
+                                <td class="text-end fw-semibold">₹@i.LineTotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">₹@Model.SubtotalAmount.ToString("N2")</td></tr>
+                        @if (Model.TaxRatePercent > 0 || Model.TaxAmount > 0)
+                        {
+                            <tr><td colspan="3" class="text-end">GST / Tax (@Model.TaxRatePercent.ToString("0.##")%)</td><td class="text-end">₹@Model.TaxAmount.ToString("N2")</td></tr>
+                        }
+                        <tr class="fw-bold"><td colspan="3" class="text-end">Grand Total</td><td class="text-end text-teal">₹@Model.GrandTotal.ToString("N2")</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.SpecialInstructions))
+            {
+                <div class="alert alert-light border small mb-0"><strong>Instructions:</strong> @Model.SpecialInstructions</div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 mb-3">
+            <h2 class="h6 fw-bold mb-2">Customer</h2>
+            <div class="fw-semibold">@Model.CustomerName</div>
+            <div class="small text-muted"><i class="fa-solid fa-phone me-1" aria-hidden="true"></i>@Model.CustomerMobile</div>
+            @if (!string.IsNullOrWhiteSpace(Model.CustomerEmail))
+            {
+                <div class="small text-muted"><i class="fa-solid fa-envelope me-1" aria-hidden="true"></i>@Model.CustomerEmail</div>
+            }
+        </div>
+        <div class="card border-0 shadow-sm p-4">
+            <h2 class="h6 fw-bold mb-3">Status Timeline</h2>
+            <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                @foreach (var h in Model.History)
+                {
+                    <li class="border-start border-2 border-teal-subtle ps-2">
+                        <div class="fw-semibold">@h.NewStatus</div>
+                        <div class="text-muted">@h.ChangedByName &bull; @h.ChangedAt.ToString("dd MMM, HH:mm") UTC</div>
+                        @if (!string.IsNullOrWhiteSpace(h.Remarks)) { <div class="text-muted fst-italic">@h.Remarks</div> }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+

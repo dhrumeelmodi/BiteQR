@@ -1,0 +1,122 @@
+/**
+ * Shared jQuery AJAX helper with CSRF (RequestVerificationToken) header injection,
+ * safe HTML encoding, accessible alert rendering, and Web Audio chime notifications.
+ */
+window.AppAjax = (function ($) {
+    'use strict';
+
+    function getCsrfToken() {
+        return $('meta[name="csrf-token"]').attr('content') || '';
+    }
+
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(amount, symbol) {
+        var num = Number(amount || 0);
+        return (symbol || '₹') + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatUtcDateTime(iso) {
+        if (!iso) return '-';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return escapeHtml(iso);
+        return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function showAlert(message, type, options) {
+        if (window.GlassAlert && typeof window.GlassAlert.toast === 'function') {
+            return window.GlassAlert.toast(message, type || 'info', options);
+        }
+        return null;
+    }
+
+    function confirmDialog(opts) {
+        return window.GlassAlert.confirm(opts);
+    }
+
+    function promptDialog(opts) {
+        return window.GlassAlert.prompt(opts);
+    }
+
+    function alertDialog(opts) {
+        return window.GlassAlert.alert(opts);
+    }
+
+    function setLoading(show) {
+        $('#global-loading-overlay').toggleClass('d-none', !show);
+    }
+
+    function postJson(url, data, options) {
+        options = options || {};
+        if (!options.silent) setLoading(true);
+
+        return $.ajax({
+            url: url,
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            headers: {
+                'RequestVerificationToken': getCsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            data: JSON.stringify(data || {})
+        }).always(function () {
+            if (!options.silent) setLoading(false);
+        });
+    }
+
+    function statusMeta(statusValue) {
+        var map = {
+            1: { label: 'Pending', icon: 'fa-clock' },
+            2: { label: 'Accepted', icon: 'fa-thumbs-up' },
+            3: { label: 'Preparing', icon: 'fa-fire-burner' },
+            4: { label: 'Ready', icon: 'fa-bell-concierge' },
+            5: { label: 'Completed', icon: 'fa-circle-check' },
+            6: { label: 'Cancelled', icon: 'fa-ban' }
+        };
+        return map[Number(statusValue)] || { label: 'Unknown', icon: 'fa-circle-question' };
+    }
+
+    function renderStatusPill(statusValue) {
+        var s = Number(statusValue) || 0;
+        var meta = statusMeta(s);
+        return '<span class="status-pill status-' + s + '">' +
+               '<i class="fa-solid ' + meta.icon + '" aria-hidden="true"></i>' +
+               escapeHtml(meta.label) + '</span>';
+    }
+
+    function dietBadge(foodType) {
+        var ft = Number(foodType);
+        if (ft === 2) return '<span class="diet-badge diet-nonveg"><i class="fa-solid fa-caret-up" aria-hidden="true"></i>Non-Veg</span>';
+        if (ft === 3) return '<span class="diet-badge diet-egg"><i class="fa-solid fa-egg" aria-hidden="true"></i>Egg</span>';
+        if (ft === 4) return '<span class="diet-badge diet-vegan"><i class="fa-solid fa-leaf" aria-hidden="true"></i>Vegan</span>';
+        return '<span class="diet-badge diet-veg"><i class="fa-solid fa-circle" aria-hidden="true"></i>Veg</span>';
+    }
+
+    return {
+        getCsrfToken: getCsrfToken,
+        escapeHtml: escapeHtml,
+        formatCurrency: formatCurrency,
+        formatUtcDateTime: formatUtcDateTime,
+        showAlert: showAlert,
+        confirm: confirmDialog,
+        prompt: promptDialog,
+        alert: alertDialog,
+        initSelect: function (target, opts) { return window.GlassSelect && window.GlassSelect.init(target, opts); },
+        refreshSelect: function (target) { return window.GlassSelect && window.GlassSelect.refresh(target); },
+        setLoading: setLoading,
+        postJson: postJson,
+        statusMeta: statusMeta,
+        renderStatusPill: renderStatusPill,
+        dietBadge: dietBadge
+    };
+})(jQuery);
+

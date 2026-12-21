@@ -1,0 +1,269 @@
+.bg-admin {
+    background-color: #f3f5f8;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.admin-shell {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.admin-workspace {
+    flex: 1 1 0%;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.admin-main-pad {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
+
+.admin-sidebar {
+    width: 262px;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    background: #ffffff;
+    border-right: 1px solid #e4e9ee;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    z-index: 1040;
+}
+
+.sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid #eef2f6;
+    background: linear-gradient(180deg, #f9fcfb 0%, #ffffff 100%);
+}
+
+.nav-section-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #7a8797;
+    padding: 0.2rem 0.85rem 0.35rem;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.89rem;
+    border-radius: 0.65rem;
+    padding: 0.62rem 0.85rem;
+    margin-bottom: 0.16rem;
+    position: relative;
+    transition: all 0.15s ease;
+}
+.admin-nav-link i {
+    color: #64748b;
+    transition: color 0.15s ease;
+}
+.admin-nav-link:hover {
+    background: #eff7f6;
+    color: #0b6e66;
+}
+.admin-nav-link:hover i {
+    color: #0b6e66;
+}
+.admin-nav-link.active {
+    background: linear-gradient(135deg, #0d7a71 0%, #095d56 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(11, 110, 102, 0.24);
+}
+.admin-nav-link.active i {
+    color: #ffffff;
+}
+
+.sidebar-profile {
+    flex-shrink: 0;
+    border-top: 1px solid #eef2f6;
+    background: #f9fbfc;
+    padding-bottom: calc(0.95rem + env(safe-area-inset-bottom)) !important;
+}
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0d7a71 0%, #14b8a6 100%);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.admin-topbar {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e4e9ee;
+    min-height: 60px;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    z-index: 1020;
+}
+.topbar-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.btn-sound-pill {
+    background: #f0f9f8;
+    border: 1px solid #b3e1dc;
+    color: #0b6e66;
+    border-radius: 999px;
+    padding: 0.34rem 0.85rem;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+.btn-sound-pill:hover {
+    background: #e1f4f1;
+    color: #085650;
+}
+
+.live-indicator {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 999px;
+    padding: 0.32rem 0.78rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+    animation: livePulse 2s infinite;
+}
+@keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.kpi-card {
+    border: 1px solid #e4e9ee;
+    border-radius: 1.05rem;
+    background: #ffffff;
+    padding: 1.2rem 1.3rem;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+}
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.admin-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 1035;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.admin-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: -272px;
+        bottom: 0;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        z-index: 1050;
+        transition: left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+    }
+    .admin-sidebar.open { left: 0; }
+    .admin-main-pad {
+        padding: 0.85rem 0.75rem calc(90px + env(safe-area-inset-bottom)) !important;
+    }
+    .topbar-title { font-size: 1rem; }
+    .btn-sound-pill {
+        padding: 0.32rem 0.65rem;
+        font-size: 0.74rem;
+    }
+}
+
+/* Mobile Admin Bottom Navigation Dock */
+.admin-mobile-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid #e4e9ee;
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px -10px rgba(15, 23, 42, 0.14);
+}
+.dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    padding: 0.38rem 0.2rem;
+    border: none;
+    background: transparent;
+    color: #5b6978;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 0.6rem;
+    min-height: 46px;
+}
+.dock-item i { font-size: 1.08rem; }
+.dock-item.active {
+    color: #0b6e66;
+    background: #e9f6f4;
+}
+.dock-item:active { transform: scale(0.95); }

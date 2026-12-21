@@ -1,0 +1,37 @@
+# .NET build artifacts
+bin/
+obj/
+out/
+
+# Visual Studio / Rider / VS Code local files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.slnLaunch.user
+*.log
+
+# Legacy renamed solution leftover
+RestaurantOrderingSystem.sln
+
+# Sensitive local config & secrets (use appsettings.example.json templates)
+src/Bite.API/appsettings.json
+src/Bite.API/appsettings.Development.json
+src/Bite.Web/appsettings.json
+src/Bite.Web/appsettings.Development.json
+*.pfx
+*.key
+*.pem
+*.env
+
+# Local uploaded images (keep folder structure)
+src/Bite.Web/wwwroot/uploads/*
+!src/Bite.Web/wwwroot/uploads/.gitkeep
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store

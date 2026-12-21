@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Dashboard Overview";
+    Layout = "_AdminLayout";
+    var pollSeconds = ViewData["PollIntervalSeconds"] ?? 10;
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/dashboard.css" />
+}
+
+<div id="dashboard-config" data-poll-seconds="@pollSeconds"></div>
+
+<!-- Primary KPI Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="kpi-label">Orders Today</div>
+                <div class="kpi-value tabular-nums" id="kpi-orders-today">0</div>
+            </div>
+            <span class="kpi-icon bg-teal-subtle text-teal"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="kpi-label">Completed Revenue</div>
+                <div class="kpi-value text-success tabular-nums" id="kpi-revenue-today">₹0.00</div>
+            </div>
+            <span class="kpi-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="kpi-label">Active Pipeline</div>
+                <div class="kpi-value text-warning tabular-nums" id="kpi-active-orders">0</div>
+            </div>
+            <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-fire-burner" aria-hidden="true"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="kpi-label">Active Tables</div>
+                <div class="kpi-value text-primary tabular-nums" id="kpi-active-tables">0</div>
+            </div>
+            <span class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-chair" aria-hidden="true"></i></span>
+        </div>
+    </div>
+</div>
+
+<!-- Kitchen Pipeline Strip -->
+<div class="card border-0 p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-1">
+        <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-bars-progress text-teal me-2" aria-hidden="true"></i>Kitchen Status Pipeline</h2>
+        <a href="/Orders/Index" class="small text-teal fw-semibold text-decoration-none">Open Live Orders <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+    </div>
+    <div class="row g-2">
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-pending"><span class="pipeline-count tabular-nums" id="stat-pending">0</span><span class="pipeline-label">Pending</span></div></div>
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-accepted"><span class="pipeline-count tabular-nums" id="stat-accepted">0</span><span class="pipeline-label">Accepted</span></div></div>
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-preparing"><span class="pipeline-count tabular-nums" id="stat-preparing">0</span><span class="pipeline-label">Preparing</span></div></div>
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-ready"><span class="pipeline-count tabular-nums" id="stat-ready">0</span><span class="pipeline-label">Ready</span></div></div>
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-completed"><span class="pipeline-count tabular-nums" id="stat-completed">0</span><span class="pipeline-label">Completed</span></div></div>
+        <div class="col-4 col-md-2"><div class="pipeline-tile tile-cancelled"><span class="pipeline-count tabular-nums" id="stat-cancelled">0</span><span class="pipeline-label">Cancelled</span></div></div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Hourly Orders (Today)</h2>
+                <span class="badge bg-light text-muted border">24h</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-hourly"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Daily Revenue Trend</h2>
+                <span class="badge bg-light text-muted border">Last 7 days</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-daily-rev"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Order Status Mix</h2>
+            <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Top-Selling Dishes</h2>
+            <div class="chart-box"><canvas id="chart-top-items"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Monthly Revenue</h2>
+            <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/assets/js/chart.umd.min.js"></script>
+    <script src="/js/admin/dashboard.js"></script>
+}

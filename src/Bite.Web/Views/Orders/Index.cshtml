@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Live Order Management";
+    Layout = "_AdminLayout";
+    var pollSeconds = ViewData["PollIntervalSeconds"] ?? 5;
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/orders.css" />
+}
+
+<div id="orders-config" data-poll-seconds="@pollSeconds"></div>
+@if (TempData["ErrorMessage"] is string err && !string.IsNullOrWhiteSpace(err))
+{
+    <div class="d-none" data-glass-message="@err" data-glass-type="error" data-glass-title="Order Notice"></div>
+}
+
+<div class="orders-sticky-bar card border-0 shadow-sm p-2 p-md-3 mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-12 col-md-5">
+            <label for="order-search" class="visually-hidden">Search orders</label>
+            <input id="order-search" type="search" class="form-control" placeholder="Search order #, table, guest, mobile..." autocomplete="off" />
+        </div>
+        <div class="col-7 col-md-4">
+            <span class="live-sync-badge d-inline-flex align-items-center gap-2 w-100 justify-content-center justify-content-md-start" id="live-sync-status" aria-live="polite">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="live-sync-label">Live &bull; Syncing automatically</span>
+            </span>
+        </div>
+        <div class="col-5 col-md-3 d-flex justify-content-end">
+            <button type="button" id="btn-refresh-orders" class="btn btn-outline-teal btn-sm text-nowrap w-100 w-md-auto" title="Force immediate sync">
+                <i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Sync Now
+            </button>
+        </div>
+    </div>
+
+    <!-- One-tap Rush-Hour Live Filter Chips with Live Counts -->
+    <div class="orders-chip-strip d-flex flex-nowrap overflow-auto gap-2 pt-2 mt-2 border-top" role="tablist" aria-label="Filter orders by live status">
+        <button type="button" class="order-chip active" data-filter="active" role="tab" aria-selected="true">
+            Live Active <span class="chip-count" id="cnt-active">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="all" role="tab" aria-selected="false">
+            All <span class="chip-count" id="cnt-all">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="1" role="tab" aria-selected="false">
+            Pending <span class="chip-count" id="cnt-1">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="2" role="tab" aria-selected="false">
+            Accepted <span class="chip-count" id="cnt-2">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="3" role="tab" aria-selected="false">
+            Preparing <span class="chip-count" id="cnt-3">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="4" role="tab" aria-selected="false">
+            Ready <span class="chip-count" id="cnt-4">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="5" role="tab" aria-selected="false">
+            Completed <span class="chip-count" id="cnt-5">0</span>
+        </button>
+        <button type="button" class="order-chip" data-filter="6" role="tab" aria-selected="false">
+            Cancelled <span class="chip-count" id="cnt-6">0</span>
+        </button>
+    </div>
+</div>
+
+<div id="orders-container" class="row g-3"></div>
+<div id="orders-empty" class="card border-0 shadow-sm p-5 text-center d-none">
+    <i class="fa-solid fa-bell-concierge fa-2x text-muted mb-2" aria-hidden="true"></i>
+    <p class="mb-0 text-muted fw-semibold" id="orders-empty-text">No active orders right now — new orders appear automatically.</p>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/orders.js"></script>
+}

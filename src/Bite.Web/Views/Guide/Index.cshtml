@@ -1,0 +1,230 @@
+@inject Bite.Web.Services.IBrandingService Branding
+@{
+    ViewData["Title"] = "User Guide";
+    Layout = "_AdminLayout";
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+}
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/guide.css" />
+}
+
+<!-- Hero -->
+<section class="guide-hero card border-0 p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-3 py-2 mb-2 fw-semibold">
+                <i class="fa-solid fa-book-open-reader me-1" aria-hidden="true"></i>Staff &amp; Owner Handbook (Simple Guide)
+            </span>
+            <h2 class="h4 fw-bold mb-2">How @brand.Name's QR Ordering Works</h2>
+            <p class="text-muted mb-0">
+                No technical background needed! This guide explains in simple everyday language how guests order straight from their table,
+                how your team handles incoming orders together, how to customize your menu settings, and the difference between Owner and Staff accounts.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end d-print-none">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                <button type="button" class="btn btn-teal btn-sm" id="btn-print-guide">
+                    <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Handbook
+                </button>
+                @if (User.IsInRole(Bite.Domain.Constants.RoleNames.SuperAdmin))
+                {
+                    <a href="/Guide/Developer" class="btn btn-outline-teal btn-sm">
+                        <i class="fa-solid fa-code me-1" aria-hidden="true"></i>Developer Guide
+                    </a>
+                }
+            </div>
+            <div class="mt-3">
+                <label for="guide-search" class="visually-hidden">Search help topics</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass text-muted" aria-hidden="true"></i></span>
+                    <input id="guide-search" type="search" class="form-control" placeholder="Search help topics..." autocomplete="off" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Plain-English 8-Step Customer-to-Kitchen Journey -->
+<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="steps journey how it works scan order kitchen finish report direct no otp">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0"><i class="fa-solid fa-route text-teal me-2" aria-hidden="true"></i>From Table Scan to Happy Guest (8 Simple Steps)</h2>
+            <small class="text-muted">Tap any step to see what your guest or staff member should do.</small>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2" id="flow-progress-label">Step 1 of 8</span>
+    </div>
+
+    <div class="progress mb-4" style="height: 6px;" role="progressbar" aria-label="Guide progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="flow-progress-wrap">
+        <div class="progress-bar bg-teal" id="flow-progress-bar" style="width: 12.5%;"></div>
+    </div>
+
+    <div class="flow-stepper mb-4" role="tablist" aria-label="Simple ordering steps">
+        <button type="button" class="flow-step active" role="tab" aria-selected="true" data-step="0"><span class="flow-num">1</span><span class="flow-label">Table Cards</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="1"><span class="flow-num">2</span><span class="flow-label">Guest Scans</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="2"><span class="flow-num">3</span><span class="flow-label">Picks Food</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="3"><span class="flow-num">4</span><span class="flow-label">Guest Details</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="4"><span class="flow-num">5</span><span class="flow-label">Sends Order</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="5"><span class="flow-num">6</span><span class="flow-label">Live Alert</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="6"><span class="flow-num">7</span><span class="flow-label">Cook &amp; Serve</span></button>
+        <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="7"><span class="flow-num">8</span><span class="flow-label">Sales Reports</span></button>
+    </div>
+
+    <div class="flow-detail border rounded-4 p-4 bg-light">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="flow-detail-icon bg-teal text-white rounded-3"><i id="fd-icon" class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
+                <div>
+                    <div class="small text-teal fw-bold text-uppercase" id="fd-actor">Your Team</div>
+                    <h3 class="h5 fw-bold mb-0" id="fd-title">1. Print &amp; Place Your Table QR Cards</h3>
+                </div>
+            </div>
+            <a href="/Tables/Index" id="fd-cta" class="btn btn-outline-teal btn-sm d-print-none">Go to Tables</a>
+        </div>
+        <p class="mb-3" id="fd-summary"></p>
+        <div class="bg-white border rounded-3 p-3">
+            <div class="small fw-bold text-dark mb-2"><i class="fa-solid fa-circle-check text-teal me-1" aria-hidden="true"></i>What To Do</div>
+            <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2" id="fd-tips-list"></ul>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top d-print-none">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-prev-step" disabled>
+                <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Previous
+            </button>
+            <button type="button" class="btn btn-teal btn-sm" id="btn-next-step">
+                Next Step<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- SuperAdmin vs Admin Comparison -->
+<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="roles superadmin admin owner staff permissions difference access audit logs branding">
+    <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-user-shield text-teal me-2" aria-hidden="true"></i>Owner (SuperAdmin) vs Staff (Admin) Access</h2>
+    <p class="small text-muted mb-3">Every account has one of two roles so daily staff can run service smoothly while protecting important business settings.</p>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle small mb-0 mobile-cards">
+            <thead>
+                <tr>
+                    <th>What You Can Do</th>
+                    <th class="text-md-center">Admin (Staff / Manager)</th>
+                    <th class="text-md-center">SuperAdmin (Owner)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables, Categories, Menu Items &amp; Reports</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
+                </tr>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">Update Own Name, Email &amp; Password (<code>My Profile</code>)</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Yes</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Yes</span></td>
+                </tr>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">Edit Restaurant Branding, Logo, GST, Pure Veg Mode &amp; Prep Time Toggle</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-light text-muted border rounded-pill px-2 py-1">View Only</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
+                </tr>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">Manage Admin Team (Add, Edit, Role, Unlock, Disable, Delete)</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-light text-muted border rounded-pill px-2 py-1">View List Only</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
+                </tr>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">Audit Logs (Who Changed What &amp; When) &amp; Developer Guide</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1">No Access</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Quick Everyday Guides -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 guide-searchable" data-keywords="morning shift checklist start day tables sold out refresh live orders">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sun text-warning me-2" aria-hidden="true"></i>Daily Opening Checklist</h2>
+            <ol class="small d-flex flex-column gap-2 mb-0 ps-3">
+                <li>Sign in to the Admin Console on your phone, tablet, or counter PC.</li>
+                <li>Check <strong>Food Menu Items</strong> and mark any out-of-stock dishes as <strong>Sold Out</strong>.</li>
+                <li>Make sure every dining table has its matching printed QR card standing clearly visible.</li>
+                <li>Keep <strong>Live Orders</strong> open during service — new orders refresh automatically every 5 seconds.</li>
+                <li>When multiple staff update orders at once, tap the sticky <strong>Refresh</strong> button at the top anytime.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="col-md-6 guide-searchable" data-keywords="order status buttons accept preparing ready completed cancel">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-bell-concierge text-teal me-2" aria-hidden="true"></i>What Each Order Status Means</h2>
+            <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-1">Pending</span><span>Just arrived — tap <strong>Accept</strong> to confirm it.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-2">Accepted</span><span>Confirmed — tap <strong>Start Preparing</strong> when cooking starts.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-3">Preparing</span><span>Being cooked — tap <strong>Mark Ready</strong> once plated.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-4">Ready</span><span>Ready to serve at the table number shown on the card.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-5">Completed</span><span>Served &amp; counted in today's finished sales.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-6">Cancelled</span><span>Stopped (you can add a short reason like "Guest changed mind").</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6 guide-searchable" data-keywords="pure veg non veg vegan dietary mode prep time minutes hide show menu profile rupee">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sliders text-teal me-2" aria-hidden="true"></i>Customizing Your Menu Experience</h2>
+            <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2">
+                <li><strong>Pure Veg Mode:</strong> In <strong>My Profile → Menu Dietary Mode</strong>, choose <em>Pure Veg Only</em> to automatically hide Non-Veg &amp; Egg dishes, options, and filter buttons everywhere.</li>
+                <li><strong>Prep Time Toggle:</strong> Use the <strong>Show Prep Time (mins) to Customers</strong> switch in <strong>My Profile</strong> to show or hide cooking times across all dishes at once.</li>
+                <li><strong>Logo &amp; Brand Name:</strong> Upload your restaurant logo (JPG/PNG/WEBP, up to <strong>15 MB</strong>) and update your name, tagline, GST, tax %, and address anytime — all prices default to <strong>₹ (Rupees)</strong>.</li>
+                <li><strong>Live Cart Stepper:</strong> Customers can add, increase, or reduce item counts directly on every menu card using the <strong>[ − qty + ]</strong> button.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6 guide-searchable" data-keywords="remove delete table safe history keep data soft delete forgot password email otp">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-shield-heart text-teal me-2" aria-hidden="true"></i>Safe Removal &amp; Account Help</h2>
+            <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2">
+                <li><strong>Nothing Is Permanently Erased:</strong> Removing a dish, category, table, or staff account simply hides it from active use so past bills and sales totals stay 100% accurate.</li>
+                <li><strong>Deleting Tables:</strong> You can delete a table from <strong>Tables &amp; QR Codes</strong> only when it has no active orders. Its old QR code stops working automatically.</li>
+                <li><strong>Categories:</strong> A category can be removed once all dishes inside it are moved or removed.</li>
+                <li><strong>Forgot Password:</strong> Click <strong>Forgot password?</strong> on the sign-in screen to receive a 6-digit verification code by email.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly FAQ -->
+<section class="card border-0 p-4 guide-searchable" data-keywords="faq questions help problem qr not working pure veg prep time otp sms report excel pdf mobile">
+    <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-circle-question text-teal me-2" aria-hidden="true"></i>Common Questions</h2>
+    <div class="accordion" id="userFaq">
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf1h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf1">Do customers need to download any app or enter an SMS OTP?</button></h3>
+            <div id="uf1" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">No! Guests simply scan the table QR code with their phone camera, add dishes, enter their name and mobile number, and tap <strong>Place Order</strong> directly — no app install and no OTP wait.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf2h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf2">What if a printed QR card is damaged or taken home?</button></h3>
+            <div id="uf2" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Open <strong>Tables &amp; QR Codes</strong> and tap <strong>Regen</strong> on that table. The old card stops working immediately so nobody can place prank orders from outside, and you can print a new card right away.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf3h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf3">We are a strictly Pure Veg cafe — can we hide Non-Veg everywhere?</button></h3>
+            <div id="uf3" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! As a <strong>SuperAdmin</strong>, go to <strong>My Profile → Restaurant Branding → Menu Dietary Mode</strong>, select <strong>Pure Veg Only</strong>, and save. Non-Veg &amp; Egg filters and items are hidden from the customer menu immediately.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf4h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf4">Can I hide preparation times from the customer menu?</button></h3>
+            <div id="uf4" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! In <strong>My Profile → Restaurant Branding</strong>, turn OFF <strong>Show Prep Time (mins) to Customers</strong> and save. It hides the minutes label across every dish on the menu at once.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf5h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf5">How do I save today's sales summary for accounting?</button></h3>
+            <div id="uf5" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Open <strong>Reports &amp; Exports</strong>, pick any of the 10 reports (Daily Order, Monthly Revenue, Best-Selling Dishes, etc.), choose your dates, and tap <strong>Excel</strong>, <strong>PDF</strong>, or <strong>CSV</strong>.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf6h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf6">How do I find the Sign Out button on a mobile phone?</button></h3>
+            <div id="uf6" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tap the <strong>menu icon (☰)</strong> at the top-left or <strong>More</strong> at the bottom-right. The <strong>Sign Out</strong> button stays pinned at the very bottom of the side drawer, and the middle menu scrolls smoothly above it.</div></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/admin/guide.js"></script>
+}

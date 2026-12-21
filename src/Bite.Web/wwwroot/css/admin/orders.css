@@ -1,0 +1,157 @@
+.orders-sticky-bar {
+    position: sticky;
+    top: 66px;
+    z-index: 1010;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid #e4e9ee !important;
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.14) !important;
+}
+
+.live-sync-badge {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 999px;
+    padding: 0.36rem 0.78rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.live-sync-badge.sync-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.orders-chip-strip {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.orders-chip-strip::-webkit-scrollbar { display: none; }
+
+.order-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    border: 1px solid #dbe2ea;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0.34rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+.order-chip:hover {
+    background: #eff7f6;
+    border-color: #b3e1dc;
+    color: #0b6e66;
+}
+.order-chip.active {
+    background: linear-gradient(135deg, #0d7a71 0%, #095d56 100%);
+    border-color: #095d56;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(11, 110, 102, 0.24);
+}
+.chip-count {
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+}
+.order-chip.active .chip-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+.order-card {
+    border: 1px solid #e4e9ee !important;
+    border-top: 4px solid #0b6e66 !important;
+    border-radius: 1.05rem !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+}
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.15) !important;
+}
+.order-card.order-status-1 { border-top-color: #f59e0b !important; }
+.order-card.order-status-2 { border-top-color: #0284c7 !important; }
+.order-card.order-status-3 { border-top-color: #7c3aed !important; }
+.order-card.order-status-4 { border-top-color: #0b6e66 !important; }
+.order-card.order-status-5 { border-top-color: #16a34a !important; }
+.order-card.order-status-6 { border-top-color: #dc2626 !important; }
+
+/* Subtle arrival highlight for brand-new orders during live service */
+@keyframes newOrderPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.order-card-new {
+    border-color: #10b981 !important;
+    animation: newOrderPulse 1.6s ease-out 4;
+}
+.order-new-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.order-table-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #e9f6f4;
+    color: #0b6e66;
+    border: 1px solid #b3e1dc;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 0.5rem;
+}
+
+.order-items-box {
+    background: #f8fafb;
+    border: 1px solid #eef2f6;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.8rem;
+}
+.order-items-box li:last-child { border-bottom: none !important; }
+
+@media (max-width: 991.98px) {
+    .orders-sticky-bar {
+        top: 60px;
+    }
+    .orders-sticky-bar .form-control,
+    .orders-sticky-bar .btn {
+        min-height: 40px;
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
+    }
+    .live-sync-badge {
+        font-size: 0.72rem;
+        padding: 0.32rem 0.62rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .order-card .btn-transition {
+        flex: 1 1 auto;
+    }
+}

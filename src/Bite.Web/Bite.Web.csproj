@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bite.Application\Bite.Application.csproj" />
+    <ProjectReference Include="..\Bite.Infrastructure\Bite.Infrastructure.csproj" />
+    <ProjectReference Include="..\Bite.Domain\Bite.Domain.csproj" />
+    <ProjectReference Include="..\Bite.Shared\Bite.Shared.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>c9e3a477-14db-4e78-94f3-d2c16820a01f</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,492 @@
+using System.Data;
+using Microsoft.Extensions.Logging;
+using Bite.Application.DTOs;
+using Bite.Application.Interfaces;
+using Bite.Domain.Enums;
+using Bite.Shared.Constants;
+using Bite.Shared.Responses;
+using Bite.Shared.Utilities;
+
+namespace Bite.Application.Services;
+
+public sealed class AuditLogService : IAuditLogService
+{
+    private readonly IDatabaseExecutor _db;
+    private readonly ILogger<AuditLogService> _logger;
+
+    public AuditLogService(IDatabaseExecutor db, ILogger<AuditLogService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task LogAsync(
+        int? restaurantId,
+        int? adminUserId,
+        string actorType,
+        string action,
+        string entityType,
+        string? entityId,
+        string? correlationId,
+        string? ipAddress,
+        string? detailsJson = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await _db.ExecuteNonQueryAsync("sp_AuditLog_Insert",
+            [
+                DbParam.In("p_RestaurantId", restaurantId),
+                DbParam.In("p_AdminUserId", adminUserId),
+                DbParam.In("p_ActorType", actorType),
+                DbParam.In("p_Action", action),
+                DbParam.In("p_EntityType", entityType),
+                DbParam.In("p_EntityId", entityId),
+                DbParam.In("p_CorrelationId", correlationId),
+                DbParam.In("p_IpAddress", ipAddress),
+                DbParam.In("p_DetailsJson", detailsJson)
+            ], CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Never fail a user workflow solely because audit persistence hit a transient issue
+            _logger.LogWarning(ex, "Audit log insert failed for action {Action}.", action);
+        }
+    }
+
+    public async Task<ApiResponse<PagedResult<AuditLogDto>>> GetPagedAsync(AuditLogFilterRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var sets = await _db.ExecuteMultipleResultSetsAsync("sp_AuditLog_GetPaged",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_AdminUserId", request.AdminUserId),
+            DbParam.In("p_ActorType", string.IsNullOrWhiteSpace(request.ActorType) ? null : request.ActorType.Trim()),
+            DbParam.In("p_SearchTerm", string.IsNullOrWhiteSpace(request.SearchTerm) ? null : request.SearchTerm.Trim()),
+            DbParam.In("p_FromDate", request.FromDate?.Date, DbType.Date),
+            DbParam.In("p_ToDate", request.ToDate?.Date, DbType.Date),
+            DbParam.In("p_PageNumber", request.PageNumber),
+            DbParam.In("p_PageSize", request.PageSize)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var total = sets.Count > 0 && sets[0].FirstOrDefault is not null
+            ? sets[0].FirstOrDefault!.GetInt32("TotalCount")
+            : 0;
+
+        var rows = sets.Count > 1
+            ? sets[1].Rows.Select(r => new AuditLogDto
+            {
+                AuditLogId = r.GetInt64("AuditLogId"),
+                RestaurantId = r.GetNullableInt32("RestaurantId"),
+                AdminUserId = r.GetNullableInt32("AdminUserId"),
+                ActorName = r.GetString("ActorName", "System"),
+                ActorUsername = r.GetString("ActorUsername", "-"),
+                ActorType = r.GetString("ActorType"),
+                Action = r.GetString("Action"),
+                EntityType = r.GetString("EntityType"),
+                EntityId = r.GetNullableString("EntityId"),
+                CorrelationId = r.GetNullableString("CorrelationId"),
+                IpAddress = r.GetNullableString("IpAddress"),
+                DetailsJson = r.GetNullableString("DetailsJson"),
+                CreatedAt = r.GetDateTime("CreatedAt")
+            }).ToList()
+            : [];
+
+        return ApiResponse<PagedResult<AuditLogDto>>.Ok(new PagedResult<AuditLogDto>
+        {
+            Items = rows,
+            TotalCount = total,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize
+        });
+    }
+}
+
+public sealed class RestaurantService : IRestaurantService
+{
+    private readonly IDatabaseExecutor _db;
+    private readonly IAuditLogService _audit;
+
+    public RestaurantService(IDatabaseExecutor db, IAuditLogService audit)
+    {
+        _db = db;
+        _audit = audit;
+    }
+
+    public async Task<ApiResponse<RestaurantInfoDto>> GetByIdAsync(int restaurantId, CancellationToken cancellationToken = default)
+    {
+        var result = await _db.ExecuteReaderAsync("sp_Restaurant_GetById",
+        [
+            DbParam.In("p_RestaurantId", restaurantId)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var row = result.FirstOrDefault;
+        if (row is null)
+        {
+            return ApiResponse<RestaurantInfoDto>.Fail("Restaurant not found.", ErrorCodes.NotFound);
+        }
+
+        return ApiResponse<RestaurantInfoDto>.Ok(MapRestaurant(row));
+    }
+
+    public async Task<ApiResponse<RestaurantInfoDto>> UpdateBrandingAsync(
+        UpdateRestaurantBrandingRequestDto request,
+        string? correlationId,
+        CancellationToken cancellationToken = default)
+    {
+        var errors = new List<string>();
+        const string appBrandName = "Bite";
+        if (request.TaxRatePercent < 0 || request.TaxRatePercent > 50)
+            errors.Add("Tax rate must be between 0% and 50%.");
+        if (!string.IsNullOrWhiteSpace(request.Email) && !ValidationPatterns.EmailRegex().IsMatch(request.Email.Trim()))
+            errors.Add("Please enter a valid contact email.");
+        var currencySymbol = string.IsNullOrWhiteSpace(request.CurrencySymbol) ? "₹" : request.CurrencySymbol.Trim();
+        var currencyCode = string.IsNullOrWhiteSpace(request.CurrencyCode) ? "INR" : request.CurrencyCode.Trim().ToUpperInvariant();
+        if (errors.Count > 0)
+            return ApiResponse<RestaurantInfoDto>.Fail("Validation failed.", ErrorCodes.ValidationFailed, errors, correlationId);
+
+        await _db.ExecuteNonQueryAsync("sp_Restaurant_UpdateBranding",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_Name", appBrandName),
+            DbParam.In("p_Tagline", request.Tagline?.Trim()),
+            DbParam.In("p_LogoPath", request.LogoPath?.Trim()),
+            DbParam.In("p_Address", request.Address?.Trim()),
+            DbParam.In("p_City", request.City?.Trim()),
+            DbParam.In("p_State", request.State?.Trim()),
+            DbParam.In("p_PostalCode", request.PostalCode?.Trim()),
+            DbParam.In("p_Phone", request.Phone?.Trim()),
+            DbParam.In("p_Email", request.Email?.Trim()),
+            DbParam.In("p_GstNumber", request.GstNumber?.Trim()),
+            DbParam.In("p_TaxRatePercent", CurrencyHelper.RoundMoney(request.TaxRatePercent), DbType.Decimal),
+            DbParam.In("p_CurrencySymbol", currencySymbol),
+            DbParam.In("p_CurrencyCode", currencyCode),
+            DbParam.In("p_DietaryMode", (byte)request.DietaryMode),
+            DbParam.In("p_ShowPrepTime", request.ShowPrepTime ? 1 : 0)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var details = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            name = appBrandName,
+            taxRatePercent = CurrencyHelper.RoundMoney(request.TaxRatePercent),
+            currencyCode,
+            dietaryMode = request.DietaryMode.ToString(),
+            showPrepTime = request.ShowPrepTime,
+            logoChanged = !string.IsNullOrWhiteSpace(request.LogoPath)
+        });
+        await _audit.LogAsync(request.RestaurantId, request.UpdatedByAdminUserId, "Admin", "RESTAURANT_BRANDING_UPDATED",
+            "Restaurant", request.RestaurantId.ToString(), correlationId, null, details, cancellationToken);
+
+        var updated = await GetByIdAsync(request.RestaurantId, cancellationToken).ConfigureAwait(false);
+        updated.Message = "Restaurant profile & branding updated across the system.";
+        return updated;
+    }
+
+    internal static RestaurantInfoDto MapRestaurant(Dictionary<string, object?> row) => new()
+    {
+        RestaurantId = row.GetInt32("RestaurantId"),
+        Name = row.GetString("Name"),
+        Tagline = row.GetNullableString("Tagline"),
+        LogoPath = row.GetNullableString("LogoPath"),
+        Address = row.GetNullableString("Address"),
+        City = row.GetNullableString("City"),
+        State = row.GetNullableString("State"),
+        PostalCode = row.GetNullableString("PostalCode"),
+        Phone = row.GetNullableString("Phone"),
+        Email = row.GetNullableString("Email"),
+        GstNumber = row.GetNullableString("GstNumber"),
+        TaxRatePercent = row.GetDecimal("TaxRatePercent", 5.00m),
+        CurrencySymbol = row.GetString("CurrencySymbol", "₹"),
+        CurrencyCode = row.GetString("CurrencyCode", "INR"),
+        DietaryMode = (RestaurantDietaryMode)row.GetByte("DietaryMode", (byte)RestaurantDietaryMode.All),
+        ShowPrepTime = row.GetBoolean("ShowPrepTime", true)
+    };
+}
+
+public sealed class TableService : ITableService
+{
+    private readonly IDatabaseExecutor _db;
+    private readonly IQrTokenService _qrTokenService;
+    private readonly IAuditLogService _audit;
+
+    public TableService(IDatabaseExecutor db, IQrTokenService qrTokenService, IAuditLogService audit)
+    {
+        _db = db;
+        _qrTokenService = qrTokenService;
+        _audit = audit;
+    }
+
+    public async Task<ApiResponse<List<TableDto>>> GetAllAsync(TableFilterRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var set = await _db.ExecuteReaderAsync("sp_Table_GetAll",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_IncludeInactive", request.IncludeInactive ? 1 : 0)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var list = set.Rows.Select(MapTable).ToList();
+        return ApiResponse<List<TableDto>>.Ok(list);
+    }
+
+    public async Task<ApiResponse<TableDto>> GetByIdAsync(TableByIdRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var set = await _db.ExecuteReaderAsync("sp_Table_GetById",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableId", request.TableId)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var row = set.FirstOrDefault;
+        if (row is null)
+        {
+            return ApiResponse<TableDto>.Fail("Table not found.", ErrorCodes.NotFound);
+        }
+
+        return ApiResponse<TableDto>.Ok(MapTable(row));
+    }
+
+    public async Task<ApiResponse<TableDto>> CreateAsync(TableCreateRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var errors = ValidateTable(request.TableNumber, request.TableLabel, request.Capacity);
+        if (errors.Count > 0)
+        {
+            return ApiResponse<TableDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
+        }
+
+        var result = await _db.ExecuteNonQueryAsync("sp_Table_Create",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableNumber", request.TableNumber.Trim().ToUpperInvariant()),
+            DbParam.In("p_TableLabel", request.TableLabel.Trim()),
+            DbParam.In("p_Capacity", request.Capacity),
+            DbParam.In("p_FloorZone", string.IsNullOrWhiteSpace(request.FloorZone) ? null : request.FloorZone.Trim()),
+            DbParam.Out("p_NewTableId", DbType.Int32)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var newTableId = result.GetOutput<int>("p_NewTableId");
+
+        // Automatically generate an initial signed QR token for the newly created table
+        var qrResult = await GenerateOrRegenerateQrAsync(new TableGenerateQrRequestDto
+        {
+            RestaurantId = request.RestaurantId,
+            TableId = newTableId,
+            AdminUserId = request.AdminUserId
+        }, cancellationToken).ConfigureAwait(false);
+
+        await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin", "TABLE_CREATED", "RestaurantTable", newTableId.ToString(), null, null, null, cancellationToken);
+        return qrResult;
+    }
+
+    public async Task<ApiResponse<TableDto>> UpdateAsync(TableUpdateRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var errors = ValidateTable(request.TableNumber, request.TableLabel, request.Capacity);
+        if (errors.Count > 0)
+        {
+            return ApiResponse<TableDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
+        }
+
+        await _db.ExecuteNonQueryAsync("sp_Table_Update",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableId", request.TableId),
+            DbParam.In("p_TableNumber", request.TableNumber.Trim().ToUpperInvariant()),
+            DbParam.In("p_TableLabel", request.TableLabel.Trim()),
+            DbParam.In("p_Capacity", request.Capacity),
+            DbParam.In("p_FloorZone", string.IsNullOrWhiteSpace(request.FloorZone) ? null : request.FloorZone.Trim()),
+            DbParam.In("p_IsActive", request.IsActive ? 1 : 0)
+        ], cancellationToken).ConfigureAwait(false);
+
+        await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin", "TABLE_UPDATED",
+            "RestaurantTable", request.TableId.ToString(), null, null, null, cancellationToken);
+
+        return await GetByIdAsync(new TableByIdRequestDto { RestaurantId = request.RestaurantId, TableId = request.TableId }, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<ApiResponse> SetActiveAsync(TableSetActiveRequestDto request, CancellationToken cancellationToken = default)
+    {
+        await _db.ExecuteNonQueryAsync("sp_Table_SetActive",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableId", request.TableId),
+            DbParam.In("p_IsActive", request.IsActive ? 1 : 0)
+        ], cancellationToken).ConfigureAwait(false);
+
+        await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin",
+            request.IsActive ? "TABLE_ACTIVATED" : "TABLE_DEACTIVATED",
+            "RestaurantTable", request.TableId.ToString(), null, null, null, cancellationToken);
+
+        return ApiResponse.OkMessage(request.IsActive ? "Table activated." : "Table deactivated.");
+    }
+
+    public async Task<ApiResponse> DeleteAsync(TableByIdRequestDto request, int? adminUserId, CancellationToken cancellationToken = default)
+    {
+        var current = await GetByIdAsync(request, cancellationToken).ConfigureAwait(false);
+        if (!current.Success || current.Data is null)
+        {
+            return ApiResponse.Fail("Table not found.", ErrorCodes.NotFound);
+        }
+
+        if (current.Data.ActiveOrderCount > 0)
+        {
+            return ApiResponse.Fail(
+                $"Cannot delete Table {current.Data.TableNumber} while it has {current.Data.ActiveOrderCount} active order(s). Please complete or cancel them first.",
+                ErrorCodes.Conflict);
+        }
+
+        await _db.ExecuteNonQueryAsync("sp_Table_SoftDelete",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableId", request.TableId)
+        ], cancellationToken).ConfigureAwait(false);
+
+        await _audit.LogAsync(request.RestaurantId, adminUserId, "Admin",
+            "TABLE_DELETED", "RestaurantTable", request.TableId.ToString(), null, null,
+            System.Text.Json.JsonSerializer.Serialize(new { tableNumber = current.Data.TableNumber }),
+            cancellationToken);
+
+        return ApiResponse.OkMessage($"Table {current.Data.TableNumber} deleted and its QR code revoked.");
+    }
+
+    public async Task<ApiResponse<TableDto>> GenerateOrRegenerateQrAsync(TableGenerateQrRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var current = await GetByIdAsync(new TableByIdRequestDto { RestaurantId = request.RestaurantId, TableId = request.TableId }, cancellationToken).ConfigureAwait(false);
+        if (!current.Success || current.Data is null)
+        {
+            return current;
+        }
+
+        var nextVersion = (current.Data.ActiveQrVersion ?? 0) + 1;
+        var (plainToken, tokenHash, nonce, encryptedToken) = _qrTokenService.CreateSignedToken(request.RestaurantId, request.TableId, nextVersion);
+
+        await _db.ExecuteTransactionAsync(async tx =>
+        {
+            await tx.ExecuteNonQueryAsync("sp_TableQr_SaveAndRotate",
+            [
+                DbParam.In("p_RestaurantId", request.RestaurantId),
+                DbParam.In("p_TableId", request.TableId),
+                DbParam.In("p_TokenHash", tokenHash),
+                DbParam.In("p_TokenNonce", nonce),
+                DbParam.In("p_SignedTokenEncrypted", encryptedToken),
+                DbParam.In("p_IssuedByAdminUserId", request.AdminUserId),
+                DbParam.Out("p_NewVersion", DbType.Int32)
+            ], cancellationToken).ConfigureAwait(false);
+            return true;
+        }, IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
+
+        await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin", "QR_REGENERATED", "TableQrCode", request.TableId.ToString(), null, null, null, cancellationToken);
+
+        var updated = await GetByIdAsync(new TableByIdRequestDto { RestaurantId = request.RestaurantId, TableId = request.TableId }, cancellationToken).ConfigureAwait(false);
+        if (updated.Data is not null)
+        {
+            updated.Data.QrToken = plainToken;
+            updated.Message = nextVersion == 1 ? "QR code generated successfully." : $"QR code regenerated (v{nextVersion}). Previous code revoked.";
+        }
+        return updated;
+    }
+
+    public async Task<ApiResponse<TableQrValidatedDto>> ValidateQrTokenAsync(ValidateQrRequestDto request, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.QrToken) ||
+            !_qrTokenService.TryVerifyTokenFormat(request.QrToken.Trim(), out var restaurantId, out var tableId, out var version, out var nonce))
+        {
+            return ApiResponse<TableQrValidatedDto>.Fail("Invalid or tampered QR code. Please scan the official QR code on your table.", ErrorCodes.InvalidQrToken);
+        }
+
+        var tokenHash = _qrTokenService.HashToken(request.QrToken.Trim());
+        var set = await _db.ExecuteReaderAsync("sp_Table_GetByQrTokenHash",
+        [
+            DbParam.In("p_TokenHash", tokenHash)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var row = set.FirstOrDefault;
+        if (row is null
+            || row.GetInt32("RestaurantId") != restaurantId
+            || row.GetInt32("TableId") != tableId
+            || row.GetInt32("Version") != version
+            || !string.Equals(row.GetString("TokenNonce"), nonce, StringComparison.Ordinal))
+        {
+            return ApiResponse<TableQrValidatedDto>.Fail("This QR code is expired or has been regenerated. Please ask staff for the current code.", ErrorCodes.InvalidQrToken);
+        }
+
+        if (!row.GetBoolean("TableIsActive") || !row.GetBoolean("RestaurantIsActive"))
+        {
+            return ApiResponse<TableQrValidatedDto>.Fail("This dining table is currently inactive for ordering.", ErrorCodes.TableInactive);
+        }
+
+        return ApiResponse<TableQrValidatedDto>.Ok(new TableQrValidatedDto
+        {
+            TableId = tableId,
+            RestaurantId = restaurantId,
+            TableNumber = row.GetString("TableNumber"),
+            TableLabel = row.GetString("TableLabel"),
+            QrVersion = version,
+            Restaurant = new RestaurantInfoDto
+            {
+                RestaurantId = restaurantId,
+                Name = row.GetString("RestaurantName"),
+                Tagline = row.GetNullableString("Tagline"),
+                LogoPath = row.GetNullableString("LogoPath"),
+                TaxRatePercent = row.GetDecimal("TaxRatePercent", 5.00m),
+                CurrencySymbol = row.GetString("CurrencySymbol", "₹"),
+                CurrencyCode = row.GetString("CurrencyCode", "INR")
+            }
+        }, "Table verified.");
+    }
+
+    public async Task<ApiResponse<List<TableOrderHistoryItemDto>>> GetOrderHistoryAsync(TableByIdRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var set = await _db.ExecuteReaderAsync("sp_Table_GetOrderHistory",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_TableId", request.TableId),
+            DbParam.In("p_Limit", 50)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var list = set.Rows.Select(r => new TableOrderHistoryItemDto
+        {
+            OrderId = r.GetInt64("OrderId"),
+            OrderNumber = r.GetString("OrderNumber"),
+            Status = (OrderStatus)r.GetByte("Status"),
+            SubtotalAmount = r.GetDecimal("SubtotalAmount"),
+            TaxAmount = r.GetDecimal("TaxAmount"),
+            GrandTotal = r.GetDecimal("GrandTotal"),
+            OrderedAt = r.GetDateTime("OrderedAt"),
+            CustomerName = r.GetString("CustomerName"),
+            CustomerMobile = r.GetString("CustomerMobile")
+        }).ToList();
+
+        return ApiResponse<List<TableOrderHistoryItemDto>>.Ok(list);
+    }
+
+    private TableDto MapTable(Dictionary<string, object?> r)
+    {
+        var encrypted = r.GetNullableString("SignedTokenEncrypted");
+        return new TableDto
+        {
+            TableId = r.GetInt32("TableId"),
+            RestaurantId = r.GetInt32("RestaurantId"),
+            TableNumber = r.GetString("TableNumber"),
+            TableLabel = r.GetString("TableLabel"),
+            Capacity = r.GetInt32("Capacity"),
+            FloorZone = r.GetNullableString("FloorZone"),
+            IsActive = r.GetBoolean("IsActive"),
+            ActiveOrderCount = r.GetInt32("ActiveOrderCount"),
+            ActiveQrVersion = r.GetNullableInt32("ActiveQrVersion"),
+            QrIssuedAt = r.GetNullableDateTime("QrIssuedAt"),
+            QrToken = string.IsNullOrWhiteSpace(encrypted) ? null : _qrTokenService.DecryptStoredToken(encrypted),
+            CreatedAt = r.GetDateTime("CreatedAt")
+        };
+    }
+
+    private static List<string> ValidateTable(string tableNumber, string tableLabel, int capacity)
+    {
+        var errors = new List<string>();
+        if (string.IsNullOrWhiteSpace(tableNumber) || !ValidationPatterns.TableNumberRegex().IsMatch(tableNumber.Trim()))
+            errors.Add("Table number must be 1–20 alphanumeric characters (hyphens/underscores allowed).");
+        if (string.IsNullOrWhiteSpace(tableLabel) || tableLabel.Trim().Length > 80)
+            errors.Add("Table label is required (max 80 characters).");
+        if (capacity is < 1 or > 100)
+            errors.Add("Seating capacity must be between 1 and 100.");
+        return errors;
+    }
+}
+

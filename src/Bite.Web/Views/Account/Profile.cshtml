@@ -1,0 +1,176 @@
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
+@{
+    ViewData["Title"] = "My Profile & Branding";
+    Layout = "_AdminLayout";
+    var isSuperAdmin = (bool)(ViewData["IsSuperAdmin"] ?? false);
+    var maxUploadMb = Math.Max(1, (int)Math.Round(AppSettingsOptions.Value.MaxImageUploadBytes / 1048576.0));
+}
+
+<div class="row g-4" id="profile-page-config" data-super-admin="@(isSuperAdmin ? "true" : "false")">
+    <!-- Personal Profile Card -->
+    <div class="col-lg-6">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-user-gear text-teal me-2" aria-hidden="true"></i>Admin Profile</h2>
+            <p class="small text-muted mb-3">Update your display name and recovery email (used for Forgot Password OTP).</p>
+
+            <form id="profile-form" autocomplete="off">
+                <div class="mb-3">
+                    <label for="prof-username" class="form-label fw-semibold">Username</label>
+                    <input id="prof-username" type="text" class="form-control bg-light" readonly autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label for="prof-role" class="form-label fw-semibold">Role</label>
+                    <input id="prof-role" type="text" class="form-control bg-light" readonly autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label for="prof-fullname" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <input id="prof-fullname" type="text" class="form-control" maxlength="120" required autocomplete="off" />
+                </div>
+                <div class="mb-4">
+                    <label for="prof-email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                    <input id="prof-email" type="email" class="form-control" maxlength="150" required autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-teal px-4">
+                    <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Save Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Card -->
+    <div class="col-lg-6">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-key text-teal me-2" aria-hidden="true"></i>Change Password</h2>
+            <p class="small text-muted mb-3">Use 8+ characters with uppercase, lowercase, number, and special symbol.</p>
+
+            <form id="password-form" autocomplete="off">
+                <div class="mb-3">
+                    <label for="pwd-current" class="form-label fw-semibold">Current Password <span class="text-danger">*</span></label>
+                    <input id="pwd-current" type="password" class="form-control" required autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label for="pwd-new" class="form-label fw-semibold">New Password <span class="text-danger">*</span></label>
+                    <input id="pwd-new" type="password" class="form-control" minlength="8" required autocomplete="off" />
+                </div>
+                <div class="mb-4">
+                    <label for="pwd-confirm" class="form-label fw-semibold">Confirm New Password <span class="text-danger">*</span></label>
+                    <input id="pwd-confirm" type="password" class="form-control" minlength="8" required autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-outline-teal px-4">
+                    <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Restaurant Branding Settings (SuperAdmin Editable) -->
+    <div class="col-12">
+        <div class="card border-0 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-store text-teal me-2" aria-hidden="true"></i>Restaurant Branding &amp; Settings</h2>
+                    <p class="small text-muted mb-0">Application name is fixed to <strong>Bite</strong>. Manage your logo, tagline, GST, contact, dietary mode, and prep-time visibility here.</p>
+                </div>
+                @if (!isSuperAdmin)
+                {
+                    <span class="badge bg-light text-muted border px-3 py-2">View Only (SuperAdmin required)</span>
+                }
+            </div>
+
+            <form id="branding-form" autocomplete="off">
+                <input id="brand-logo-path" type="hidden" value="" autocomplete="off" />
+                <div class="row g-3 align-items-center mb-3 pb-3 border-bottom">
+                    <div class="col-auto">
+                        <img id="brand-logo-preview" src="/assets/images/restaurant-logo.svg" alt="Restaurant logo preview" width="68" height="68" class="rounded-4 border bg-white p-1 shadow-sm" style="object-fit:contain;" />
+                    </div>
+                    <div class="col">
+                        <label for="brand-logo-file" class="form-label fw-semibold mb-1">Restaurant Logo &amp; Browser Tab Icon</label>
+                        @if (isSuperAdmin)
+                        {
+                            <input id="brand-logo-file" type="file" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp" autocomplete="off" />
+                            <div class="form-text">Upload JPG, PNG, or WEBP (max @maxUploadMb MB). Updates header, sidebar, QR standee, and browser tab icon.</div>
+                        }
+                        else
+                        {
+                            <div class="small text-muted">Managed by SuperAdmin.</div>
+                        }
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="brand-tagline" class="form-label fw-semibold">Tagline</label>
+                        <input id="brand-tagline" type="text" class="form-control" maxlength="250" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-phone" class="form-label fw-semibold">Phone</label>
+                        <input id="brand-phone" type="text" class="form-control" maxlength="25" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-email" class="form-label fw-semibold">Contact Email</label>
+                        <input id="brand-email" type="email" class="form-control" maxlength="150" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-gst" class="form-label fw-semibold">GST Number</label>
+                        <input id="brand-gst" type="text" class="form-control" maxlength="30" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-tax" class="form-label fw-semibold">Tax / GST Rate (%) <span class="text-muted small">(Optional)</span></label>
+                        <input id="brand-tax" type="number" step="0.01" min="0" max="50" class="form-control" placeholder="0 = No GST / Tax" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                        <div class="form-text">Leave blank or enter <strong>0</strong> to disable &amp; hide GST everywhere.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="brand-code" class="form-label fw-semibold">Currency Code</label>
+                        <input id="brand-code" type="text" class="form-control" maxlength="10" required autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-5">
+                        <label for="brand-address" class="form-label fw-semibold">Street Address</label>
+                        <input id="brand-address" type="text" class="form-control" maxlength="300" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-city" class="form-label fw-semibold">City</label>
+                        <input id="brand-city" type="text" class="form-control" maxlength="100" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-state" class="form-label fw-semibold">State</label>
+                        <input id="brand-state" type="text" class="form-control" maxlength="100" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand-postal" class="form-label fw-semibold">Postal Code</label>
+                        <input id="brand-postal" type="text" class="form-control" maxlength="20" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="brand-dietary-mode" class="form-label fw-semibold">Menu Dietary Mode</label>
+                        <select id="brand-dietary-mode" class="form-select" @(!isSuperAdmin ? "disabled" : "")>
+                            <option value="1">Veg &amp; Non-Veg (Show All Options)</option>
+                            <option value="2">Pure Veg Only (Hide Non-Veg &amp; Egg Everywhere)</option>
+                            <option value="3">Veg &amp; Vegan Only (Hide Non-Veg &amp; Egg Everywhere)</option>
+                        </select>
+                        <div class="form-text">When set to Pure Veg, customers will not see Non-Veg or Egg items or filters anywhere.</div>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="border rounded-3 p-3 bg-light w-100 mt-md-2">
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" id="brand-show-prep-time" checked autocomplete="off" @(!isSuperAdmin ? "disabled" : "") />
+                                <label class="form-check-label fw-semibold" for="brand-show-prep-time">Show Prep Time (mins) to Customers</label>
+                            </div>
+                            <div class="small text-muted">Turn OFF to hide preparation time across all dishes on the customer menu.</div>
+                        </div>
+                    </div>
+                </div>
+                @if (isSuperAdmin)
+                {
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-teal px-4">
+                            <i class="fa-solid fa-check me-1" aria-hidden="true"></i>Save Restaurant Branding
+                        </button>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/profile.js"></script>
+}
+

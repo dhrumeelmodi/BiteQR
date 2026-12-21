@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Audit Logs";
+    Layout = "_AdminLayout";
+}
+
+<div class="card border-0 p-3 mb-3">
+    <form id="audit-filter-form" autocomplete="off">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-sm-6 col-md-3">
+                <label for="audit-admin" class="form-label small fw-semibold">Admin User</label>
+                <select id="audit-admin" class="form-select">
+                    <option value="">All Users</option>
+                </select>
+            </div>
+            <div class="col-6 col-sm-6 col-md-2">
+                <label for="audit-actor-type" class="form-label small fw-semibold">Activity By</label>
+                <select id="audit-actor-type" class="form-select">
+                    <option value="">Everyone</option>
+                    <option value="Admin">Admin Staff</option>
+                    <option value="Customer">Customer</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="audit-from" class="form-label small fw-semibold">From Date</label>
+                <input id="audit-from" type="date" class="form-control" autocomplete="off" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="audit-to" class="form-label small fw-semibold">To Date</label>
+                <input id="audit-to" type="date" class="form-control" autocomplete="off" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="audit-search" class="form-label small fw-semibold">Search</label>
+                <div class="input-group">
+                    <input id="audit-search" type="search" class="form-control" placeholder="Order #, action, user..." autocomplete="off" />
+                    <button type="submit" class="btn btn-teal"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="visually-hidden">Filter</span></button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 p-3 table-card-shell">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
+        <span class="small text-muted fw-semibold" id="audit-count-label">Loading activity log...</span>
+        <button type="button" class="btn btn-outline-teal btn-sm" id="btn-audit-refresh">
+            <i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Refresh
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 mobile-cards">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Who</th>
+                    <th>Activity</th>
+                    <th>Affected Record</th>
+                    <th>Device IP</th>
+                    <th class="text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-3 px-1">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-audit-prev" disabled>
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Previous
+        </button>
+        <span class="small text-muted fw-semibold" id="audit-page-label">Page 1</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-audit-next" disabled>
+            Next<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Friendly Human-Readable Audit Detail Modal -->
+<div class="modal fade" id="auditDetailModal" tabindex="-1" aria-labelledby="auditDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span id="ad-icon-wrap" class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;font-size:1rem;"></span>
+                    <div class="min-w-0">
+                        <h2 class="modal-title h6 fw-bold mb-0 text-truncate" id="auditDetailModalLabel">Activity Details</h2>
+                        <div class="small text-muted" id="ad-event-sub">Event #-</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="audit-detail-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-teal w-100 w-sm-auto" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/audit-logs.js"></script>
+}

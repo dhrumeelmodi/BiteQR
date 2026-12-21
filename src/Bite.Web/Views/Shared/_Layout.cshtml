@@ -1,0 +1,108 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
+@{
+    var afToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isCustomerFlow = string.Equals(currentController, "Customer", StringComparison.OrdinalIgnoreCase);
+    var appCfg = AppSettingsOptions.Value;
+    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
+    var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@afToken" />
+    <title>@ViewData["Title"] - @brand.Name</title>
+    <link rel="icon" type="image/svg+xml" href="@logoPath" />
+    <link rel="apple-touch-icon" href="@logoPath" />
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/glass-alert.css" />
+    <link rel="stylesheet" href="/assets/css/glass-select.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header sticky-top" role="banner">
+        <div class="container py-2 d-flex align-items-center justify-content-between gap-2">
+            <a href="@(isCustomerFlow ? "/Customer/Menu" : "/")" class="d-flex align-items-center gap-2 text-decoration-none text-dark min-w-0" aria-label="@brand.Name Home">
+                <img src="@logoPath" alt="@brand.Name logo" width="38" height="38" class="brand-logo-frame flex-shrink-0" />
+                <div class="min-w-0">
+                    <div class="brand-title lh-sm text-truncate">@brand.Name</div>
+                    @if (!isCustomerFlow)
+                    {
+                        <div class="brand-subtitle d-none d-sm-block text-truncate">@(brand.Tagline ?? "Contactless Table Dining")</div>
+                    }
+                </div>
+            </a>
+            @if (IsSectionDefined("HeaderActions"))
+            {
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    @await RenderSectionAsync("HeaderActions", required: false)
+                </div>
+            }
+            else if (!isCustomerFlow)
+            {
+                <nav aria-label="Primary navigation" class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <a href="/Admin/Login" class="btn btn-outline-teal btn-sm px-3">
+                        <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Admin Portal
+                    </a>
+                </nav>
+            }
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-grow-1" role="main" tabindex="-1">
+        <div id="global-alert-region" class="container mt-3" aria-live="polite" aria-atomic="true"></div>
+        @RenderBody()
+    </main>
+
+    @if (!isCustomerFlow)
+    {
+        <footer class="site-footer py-3 mt-5" role="contentinfo">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-center text-sm-start gap-1 gap-sm-3 small">
+                <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong>. All rights reserved.</span>
+                @if (hasDevCredit || hasDesignCredit)
+                {
+                    <span class="d-flex flex-wrap justify-content-center justify-content-sm-end gap-2">
+                        @if (hasDevCredit)
+                        {
+                            <span>Developed by <strong>@appCfg.DevelopedBy</strong></span>
+                        }
+                        @if (hasDevCredit && hasDesignCredit)
+                        {
+                            <span class="text-muted" aria-hidden="true">&bull;</span>
+                        }
+                        @if (hasDesignCredit)
+                        {
+                            <span>Designed by <strong>@appCfg.DesignedBy</strong></span>
+                        }
+                    </span>
+                }
+            </div>
+        </footer>
+    }
+
+    <div id="global-loading-overlay" class="loading-overlay d-none" role="status" aria-live="polite" aria-label="Loading">
+        <div class="loading-card">
+            <div class="spinner-border spinner-border-sm text-teal" aria-hidden="true"></div>
+            <span class="fw-semibold small text-dark">Please wait...</span>
+        </div>
+    </div>
+
+    <script src="/assets/js/jquery.min.js"></script>
+    <script src="/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/glass-alert.js"></script>
+    <script src="/assets/js/glass-select.js"></script>
+    <script src="/assets/js/app-ajax.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

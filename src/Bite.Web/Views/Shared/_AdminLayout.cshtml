@@ -1,0 +1,191 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
+@{
+    var afToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var displayName = Context.User.Identity?.Name ?? "Administrator";
+    var role = Context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Admin";
+    var initials = string.Join("", displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "AD";
+    var appCfg = AppSettingsOptions.Value;
+    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
+    var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@afToken" />
+    <title>@ViewData["Title"] - Admin Console</title>
+    <link rel="icon" type="image/svg+xml" href="@logoPath" />
+    <link rel="apple-touch-icon" href="@logoPath" />
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/glass-alert.css" />
+    <link rel="stylesheet" href="/assets/css/glass-select.css" />
+    <link rel="stylesheet" href="/css/admin/admin-shell.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bg-admin">
+    <a class="skip-link" href="#admin-main-content">Skip to main content</a>
+
+    <div class="admin-backdrop d-lg-none" id="admin-sidebar-backdrop"></div>
+
+    <div class="admin-shell d-flex">
+        <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar navigation">
+            <div class="sidebar-brand p-3 d-flex align-items-center gap-2">
+                <img src="@logoPath" alt="@brand.Name logo" width="40" height="40" class="brand-logo-frame" />
+                <div class="overflow-hidden">
+                    <div class="fw-bold text-dark text-truncate" style="font-size:0.98rem;">@brand.Name</div>
+                    <div class="small text-teal fw-bold" style="font-size:0.7rem;letter-spacing:0.06em;text-transform:uppercase;">Admin Console</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav flex-grow-1 px-2 py-2" aria-label="Admin menu">
+                <div class="nav-section-label">Operations</div>
+                <a class="nav-link admin-nav-link @(controller == "Admin" ? "active" : "")" href="/Admin/Dashboard">
+                    <i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a class="nav-link admin-nav-link @(controller == "Orders" ? "active" : "")" href="/Orders/Index">
+                    <i class="fa-solid fa-bell-concierge fa-fw" aria-hidden="true"></i><span>Live Orders</span>
+                </a>
+
+                <div class="nav-section-label mt-3">Menu &amp; Floor</div>
+                <a class="nav-link admin-nav-link @(controller == "Tables" ? "active" : "")" href="/Tables/Index">
+                    <i class="fa-solid fa-qrcode fa-fw" aria-hidden="true"></i><span>Tables &amp; QR Codes</span>
+                </a>
+                <a class="nav-link admin-nav-link @(controller == "FoodCategories" ? "active" : "")" href="/FoodCategories/Index">
+                    <i class="fa-solid fa-layer-group fa-fw" aria-hidden="true"></i><span>Categories</span>
+                </a>
+                <a class="nav-link admin-nav-link @(controller == "FoodItems" ? "active" : "")" href="/FoodItems/Index">
+                    <i class="fa-solid fa-utensils fa-fw" aria-hidden="true"></i><span>Food Menu Items</span>
+                </a>
+
+                <div class="nav-section-label mt-3">Account &amp; Help</div>
+                <a class="nav-link admin-nav-link @(controller == "Account" && action == "Profile" ? "active" : "")" href="/Account/Profile">
+                    <i class="fa-solid fa-user-gear fa-fw" aria-hidden="true"></i><span>My Profile</span>
+                </a>
+                <a class="nav-link admin-nav-link @(controller == "Account" && action == "Admins" ? "active" : "")" href="/Account/Admins">
+                    <i class="fa-solid fa-users-gear fa-fw" aria-hidden="true"></i><span>Admin Team</span>
+                </a>
+                @if (User.IsInRole(Bite.Domain.Constants.RoleNames.SuperAdmin))
+                {
+                    <a class="nav-link admin-nav-link @(controller == "AuditLogs" ? "active" : "")" href="/AuditLogs/Index">
+                        <i class="fa-solid fa-clipboard-list fa-fw" aria-hidden="true"></i><span>Audit Logs</span>
+                    </a>
+                }
+                <a class="nav-link admin-nav-link @(controller == "Reports" ? "active" : "")" href="/Reports/Index">
+                    <i class="fa-solid fa-chart-column fa-fw" aria-hidden="true"></i><span>Reports &amp; Exports</span>
+                </a>
+                <a class="nav-link admin-nav-link @(controller == "Guide" && action == "Index" ? "active" : "")" href="/Guide/Index">
+                    <i class="fa-solid fa-book-open-reader fa-fw" aria-hidden="true"></i><span>User Guide</span>
+                </a>
+                @if (User.IsInRole(Bite.Domain.Constants.RoleNames.SuperAdmin))
+                {
+                    <a class="nav-link admin-nav-link @(controller == "Guide" && action == "Developer" ? "active" : "")" href="/Guide/Developer">
+                        <i class="fa-solid fa-code fa-fw" aria-hidden="true"></i><span>Developer Guide</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-profile p-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="profile-avatar" aria-hidden="true">@initials</span>
+                    <div class="overflow-hidden">
+                        <div class="small fw-bold text-dark text-truncate">@displayName</div>
+                        <div class="text-muted" style="font-size:0.72rem;">@role</div>
+                    </div>
+                </div>
+                <form action="/Admin/Logout" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Sign Out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-workspace flex-grow-1 d-flex flex-column min-vh-100 min-w-0">
+            <header class="admin-topbar px-3 px-md-4 py-2 d-flex align-items-center justify-content-between gap-2 sticky-top" role="banner">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="btn-toggle-sidebar" aria-label="Toggle navigation menu">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <h1 class="topbar-title mb-0 text-truncate">@ViewData["Title"]</h1>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="live-indicator d-none d-sm-inline-flex align-items-center gap-2">
+                        <span class="live-dot" aria-hidden="true"></span>Live
+                    </span>
+                </div>
+            </header>
+
+            <main id="admin-main-content" class="p-3 p-md-4 flex-grow-1 admin-main-pad" role="main" tabindex="-1">
+                <div id="global-alert-region" aria-live="polite" aria-atomic="true"></div>
+                @RenderBody()
+                <footer class="admin-footer mt-4 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center text-center text-sm-start gap-1 gap-sm-3 small text-muted" role="contentinfo">
+                    <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong>. All rights reserved.</span>
+                    @if (hasDevCredit || hasDesignCredit)
+                    {
+                        <span class="d-flex flex-wrap justify-content-center justify-content-sm-end gap-2">
+                            @if (hasDevCredit)
+                            {
+                                <span>Developed by <strong>@appCfg.DevelopedBy</strong></span>
+                            }
+                            @if (hasDevCredit && hasDesignCredit)
+                            {
+                                <span aria-hidden="true">&bull;</span>
+                            }
+                            @if (hasDesignCredit)
+                            {
+                                <span>Designed by <strong>@appCfg.DesignedBy</strong></span>
+                            }
+                        </span>
+                    }
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Thumb Bottom Dock (< 992px) -->
+    <nav class="admin-mobile-dock d-lg-none" aria-label="Mobile quick navigation">
+        <a href="/Admin/Dashboard" class="dock-item @(controller == "Admin" ? "active" : "")">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Home</span>
+        </a>
+        <a href="/Orders/Index" class="dock-item @(controller == "Orders" ? "active" : "")">
+            <i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Orders</span>
+        </a>
+        <a href="/Tables/Index" class="dock-item @(controller == "Tables" ? "active" : "")">
+            <i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>Tables</span>
+        </a>
+        <a href="/FoodItems/Index" class="dock-item @(controller == "FoodItems" ? "active" : "")">
+            <i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Menu</span>
+        </a>
+        <button type="button" class="dock-item" id="btn-dock-more" aria-label="Open full navigation menu">
+            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>More</span>
+        </button>
+    </nav>
+
+    <div id="global-loading-overlay" class="loading-overlay d-none" role="status" aria-live="polite" aria-label="Loading">
+        <div class="loading-card">
+            <div class="spinner-border spinner-border-sm text-teal" aria-hidden="true"></div>
+            <span class="fw-semibold small text-dark">Processing...</span>
+        </div>
+    </div>
+
+    <script src="/assets/js/jquery.min.js"></script>
+    <script src="/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/glass-alert.js"></script>
+    <script src="/assets/js/glass-select.js"></script>
+    <script src="/assets/js/app-ajax.js"></script>
+    <script src="/js/admin/admin-shell.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

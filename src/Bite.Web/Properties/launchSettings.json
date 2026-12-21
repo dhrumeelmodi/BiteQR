@@ -1,0 +1,32 @@
+{
+  "profiles": {
+    "https": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "https://localhost:7201",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ApiSettings__BaseUrl": "https://localhost:7101",
+        "ApplicationSettings__PublicBaseUrl": "https://192.168.29.157:7201"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://0.0.0.0:7201;http://0.0.0.0:5201"
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:54378/",
+      "sslPort": 44305
+    }
+  }
+}

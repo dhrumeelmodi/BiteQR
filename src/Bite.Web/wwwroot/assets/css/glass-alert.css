@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Custom iOS Frosted-Glass Notification & Dialog System (Zero Dependencies)
+   WCAG 2.2 AA accessible, mobile-first, Light Mode glassmorphism.
+   ========================================================================== */
+
+/* Floating Toast Stack */
+.glass-toast-stack {
+    position: fixed;
+    top: calc(16px + env(safe-area-inset-top));
+    right: 16px;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(390px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+@media (max-width: 575.98px) {
+    .glass-toast-stack {
+        top: calc(12px + env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+
+.glass-toast {
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px 15px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        0 18px 42px -14px rgba(15, 23, 42, 0.22),
+        0 4px 12px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    transform: translate3d(0, -18px, 0) scale(0.95);
+    opacity: 0;
+    transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease;
+}
+
+.glass-toast.show {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+}
+
+.glass-toast.hide {
+    transform: translate3d(0, -14px, 0) scale(0.94);
+    opacity: 0;
+}
+
+.glass-toast-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.glass-toast-success .glass-toast-icon {
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.26);
+}
+.glass-toast-error .glass-toast-icon {
+    background: rgba(220, 38, 38, 0.14);
+    color: #b91c1c;
+    border: 1px solid rgba(220, 38, 38, 0.26);
+}
+.glass-toast-warning .glass-toast-icon {
+    background: rgba(217, 119, 6, 0.15);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.28);
+}
+.glass-toast-info .glass-toast-icon {
+    background: rgba(11, 110, 102, 0.14);
+    color: #0b6e66;
+    border: 1px solid rgba(11, 110, 102, 0.26);
+}
+
+.glass-toast-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.glass-toast-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 2px;
+    color: #0f172a;
+}
+.glass-toast-msg {
+    font-size: 0.83rem;
+    font-weight: 500;
+    line-height: 1.38;
+    color: #334155;
+    word-wrap: break-word;
+}
+
+.glass-toast-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(15, 23, 42, 0.06);
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.glass-toast-close:hover {
+    background: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+}
+
+.glass-toast-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left center;
+    opacity: 0.85;
+}
+.glass-toast-success .glass-toast-progress { background: linear-gradient(90deg, #16a34a, #22c55e); }
+.glass-toast-error .glass-toast-progress { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.glass-toast-warning .glass-toast-progress { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.glass-toast-info .glass-toast-progress { background: linear-gradient(90deg, #0b6e66, #14b8a6); }
+
+@keyframes glassShrink {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+/* Centered iOS Frosted-Glass Dialog (Alert / Confirm / Prompt) */
+.glass-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.30);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+.glass-dialog-backdrop.show {
+    opacity: 1;
+}
+
+.glass-dialog {
+    width: min(360px, 100%);
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+        0 28px 64px -18px rgba(15, 23, 42, 0.32),
+        0 6px 18px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    transform: scale(0.90) translateY(8px);
+    opacity: 0;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+}
+.glass-dialog-backdrop.show .glass-dialog {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.glass-dialog-content {
+    padding: 24px 22px 18px;
+    text-align: center;
+}
+.glass-dialog-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+.glass-dialog-success .glass-dialog-icon { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+.glass-dialog-danger .glass-dialog-icon { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+.glass-dialog-warning .glass-dialog-icon { background: rgba(217, 119, 6, 0.16); color: #b45309; }
+.glass-dialog-info .glass-dialog-icon { background: rgba(11, 110, 102, 0.14); color: #0b6e66; }
+
+.glass-dialog-title {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+}
+.glass-dialog-message {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.48;
+    margin: 0;
+}
+
+.glass-dialog-input {
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px 13px;
+    font-size: 16px;
+    color: #0f172a;
+    background: rgba(248, 250, 252, 0.9);
+    border: 1.5px solid rgba(148, 163, 184, 0.45);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.glass-dialog-input:focus {
+    border-color: #0b6e66;
+    box-shadow: 0 0 0 3px rgba(11, 110, 102, 0.16);
+}
+
+.glass-dialog-actions {
+    display: flex;
+    border-top: 1px solid rgba(15, 23, 42, 0.09);
+}
+.glass-dialog-btn {
+    flex: 1 1 50%;
+    padding: 13px 12px;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+    min-height: 48px;
+    transition: background 0.15s ease;
+}
+.glass-dialog-btn + .glass-dialog-btn {
+    border-left: 1px solid rgba(15, 23, 42, 0.09);
+}
+.glass-dialog-btn:hover {
+    background: rgba(15, 23, 42, 0.05);
+}
+.glass-dialog-btn:active {
+    background: rgba(15, 23, 42, 0.10);
+}
+.glass-dialog-btn-primary {
+    color: #0b6e66;
+    font-weight: 700;
+}
+.glass-dialog-btn-danger {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-toast, .glass-dialog, .glass-dialog-backdrop {
+        transition: none !important;
+    }
+    .glass-toast-progress {
+        animation: none !important;
+    }
+}
+

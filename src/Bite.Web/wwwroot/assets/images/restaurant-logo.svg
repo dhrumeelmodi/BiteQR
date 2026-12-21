@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Restaurant Logo">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#brandGrad)"/>
+  <circle cx="60" cy="64" r="30" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <path d="M36 64h48" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M44 46c0-9 32-9 32 0" fill="#f0fdfa" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="60" cy="36" r="4" fill="#fbbf24"/>
+  <path d="M52 76c3 4 13 4 16 0" fill="none" stroke="#99f6e4" stroke-width="3" stroke-linecap="round"/>
+</svg>
+

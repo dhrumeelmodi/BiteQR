@@ -1,0 +1,74 @@
+@model AdminReportPageViewModel
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    Layout = "_AdminLayout";
+}
+
+<div class="card border-0 shadow-sm p-3 mb-3">
+    <form id="report-filter-form" autocomplete="off">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="report-type" class="form-label small fw-semibold">Report Type</label>
+                <select id="report-type" class="form-select">
+                    <option value="daily">1. Daily Order Report</option>
+                    <option value="date-wise">2. Date-Wise Order Report</option>
+                    <option value="daily-revenue">3. Daily Revenue Report</option>
+                    <option value="monthly">4. Monthly Revenue Report</option>
+                    <option value="yearly">5. Yearly Revenue Report</option>
+                    <option value="table-wise">6. Table-Wise Order Report</option>
+                    <option value="food-item-wise">7. Food Item-Wise Sales Report</option>
+                    <option value="category-wise">8. Category-Wise Sales Report</option>
+                    <option value="cancelled">9. Cancelled Order Report</option>
+                    <option value="customer-wise">10. Customer-Wise Order Report</option>
+                </select>
+            </div>
+            <div class="col-md-2" id="wrap-single-date">
+                <label for="report-date" class="form-label small fw-semibold">Report Date</label>
+                <input id="report-date" type="date" class="form-control" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            </div>
+            <div class="col-md-2 d-none" id="wrap-from-date">
+                <label for="from-date" class="form-label small fw-semibold">From Date</label>
+                <input id="from-date" type="date" class="form-control" value="@Model.DefaultFromDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            </div>
+            <div class="col-md-2 d-none" id="wrap-to-date">
+                <label for="to-date" class="form-label small fw-semibold">To Date</label>
+                <input id="to-date" type="date" class="form-control" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            </div>
+            <div class="col-md-2 d-none" id="wrap-year">
+                <label for="report-year" class="form-label small fw-semibold">Year</label>
+                <input id="report-year" type="number" class="form-control" value="@Model.DefaultYear" min="2020" max="2099" autocomplete="off" />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-teal"><i class="fa-solid fa-play me-1" aria-hidden="true"></i>Run Report</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-0" id="report-title">Report Output</h2>
+        <small class="text-muted" id="report-period">Select filters and click Run Report</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm btn-export" data-format="2"><i class="fa-solid fa-file-excel me-1" aria-hidden="true"></i>Excel</button>
+        <button type="button" class="btn btn-outline-danger btn-sm btn-export" data-format="3"><i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>PDF</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm btn-export" data-format="1"><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>CSV</button>
+    </div>
+</div>
+
+<div id="report-summary-row" class="row g-2 mb-3"></div>
+
+<div class="card border-0 shadow-sm p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle mb-0">
+            <thead class="table-light" id="report-thead"></thead>
+            <tbody id="report-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/reports.js"></script>
+}
+

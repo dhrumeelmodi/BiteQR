@@ -1,0 +1,69 @@
+.kpi-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #5b6978;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.25rem;
+}
+
+.kpi-value {
+    font-size: clamp(1.12rem, 3.8vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.18;
+    color: #0f172a;
+    word-break: break-word;
+}
+
+@media (max-width: 575.98px) {
+    .kpi-card {
+        flex-direction: column-reverse;
+        align-items: flex-start !important;
+        padding: 0.9rem 0.95rem !important;
+        gap: 0.45rem !important;
+        height: 100%;
+    }
+    .kpi-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 0.92rem !important;
+        border-radius: 0.65rem !important;
+    }
+    .kpi-label { font-size: 0.68rem; }
+    .kpi-value { font-size: 1.24rem; }
+    .chart-box { height: 210px; }
+    .pipeline-tile { padding: 0.65rem 0.35rem; }
+    .pipeline-count { font-size: 1.15rem; }
+    .pipeline-label { font-size: 0.62rem; }
+}
+
+.pipeline-tile {
+    border-radius: 0.85rem;
+    padding: 0.85rem 0.6rem;
+    text-align: center;
+    border: 1px solid #e4e9ee;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: #f8fafb;
+}
+.pipeline-count { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+.pipeline-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6978; }
+
+.tile-pending { background: #fffbeb; border-color: #fde68a; }
+.tile-pending .pipeline-count { color: #b45309; }
+.tile-accepted { background: #f0f9ff; border-color: #bae6fd; }
+.tile-accepted .pipeline-count { color: #0369a1; }
+.tile-preparing { background: #f5f3ff; border-color: #ddd6fe; }
+.tile-preparing .pipeline-count { color: #6d28d9; }
+.tile-ready { background: #f0fdfa; border-color: #99f6e4; }
+.tile-ready .pipeline-count { color: #0f766e; }
+.tile-completed { background: #f0fdf4; border-color: #bbf7d0; }
+.tile-completed .pipeline-count { color: #15803d; }
+.tile-cancelled { background: #fef2f2; border-color: #fecaca; }
+.tile-cancelled .pipeline-count { color: #b91c1c; }
+
+.chart-box {
+    position: relative;
+    height: 248px;
+}
