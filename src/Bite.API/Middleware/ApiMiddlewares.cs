@@ -1,7 +1,10 @@
 using System.Collections.Concurrent;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
+using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
 using Bite.Shared.Constants;
 using Bite.Shared.Options;
@@ -75,7 +78,7 @@ public sealed class GlobalExceptionMiddleware
         _env = env;
     }
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, IErrorLogService errorLogService)
     {
         try
         {
@@ -93,6 +96,16 @@ public sealed class GlobalExceptionMiddleware
             var correlationId = context.TraceIdentifier;
             _logger.LogError(ex, "Unhandled API exception. CorrelationId={CorrelationId} Path={Path}", correlationId, context.Request.Path);
 
+            try
+            {
+                var entry = await BuildErrorLogEntryAsync(context, ex, correlationId, _env.EnvironmentName);
+                await errorLogService.LogAsync(entry, CancellationToken.None);
+            }
+            catch (Exception logEx)
+            {
+                _logger.LogWarning(logEx, "Secondary failure while capturing API error log. CorrelationId={CorrelationId}", correlationId);
+            }
+
             if (context.Response.HasStarted)
             {
                 throw;
@@ -109,6 +122,97 @@ public sealed class GlobalExceptionMiddleware
             var payload = ApiResponse.Fail(message, ErrorCodes.InternalError, correlationId: correlationId);
             await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
         }
+    }
+
+    private static readonly string[] SafeHeaders =
+    [
+        "Accept", "Content-Type", "Content-Length", "Host", "Origin", "Referer",
+        "X-Requested-With", AppConstants.CorrelationIdHeader, AppConstants.ServiceEncryptedHeader
+    ];
+
+    private static async Task<ErrorLogCreateDto> BuildErrorLogEntryAsync(
+        HttpContext context,
+        Exception ex,
+        string correlationId,
+        string environmentName)
+    {
+        var routeValues = context.Request.RouteValues;
+        var user = context.User;
+        int? adminUserId = int.TryParse(user?.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : null;
+        int? restaurantId = int.TryParse(user?.FindFirstValue("restaurant_id"), out var rid) ? rid : null;
+        var username = user?.FindFirstValue(ClaimTypes.Name) ?? user?.FindFirstValue("unique_name");
+
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var headerName in SafeHeaders)
+        {
+            var value = context.Request.Headers[headerName].FirstOrDefault();
+            if (!string.IsNullOrEmpty(value))
+            {
+                headers[headerName] = value.Length > 500 ? value[..500] : value;
+            }
+        }
+
+        string? sanitizedBody = null;
+        if (context.Request.Body.CanSeek && context.Request.ContentLength is > 0 and <= 16_384)
+        {
+            try
+            {
+                context.Request.Body.Position = 0;
+                using var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true);
+                var raw = await reader.ReadToEndAsync(CancellationToken.None);
+                context.Request.Body.Position = 0;
+                sanitizedBody = SanitizeSensitiveJson(raw);
+            }
+            catch
+            {
+                sanitizedBody = null;
+            }
+        }
+
+        return new ErrorLogCreateDto
+        {
+            CorrelationId = correlationId,
+            SourceApp = "Bite.API",
+            Environment = environmentName,
+            Severity = "Error",
+            ErrorCode = ErrorCodes.InternalError,
+            RestaurantId = restaurantId,
+            AdminUserId = adminUserId,
+            Username = username,
+            HttpMethod = context.Request.Method,
+            RequestPath = context.Request.Path.Value,
+            QueryString = context.Request.QueryString.HasValue ? context.Request.QueryString.Value : null,
+            StatusCode = StatusCodes.Status500InternalServerError,
+            ControllerName = routeValues.TryGetValue("controller", out var c) ? c?.ToString() : null,
+            ActionName = routeValues.TryGetValue("action", out var a) ? a?.ToString() : null,
+            ExceptionType = ex.GetType().FullName ?? ex.GetType().Name,
+            Message = ex.Message,
+            InnerExceptionType = ex.InnerException?.GetType().FullName ?? ex.InnerException?.GetType().Name,
+            InnerExceptionMessage = ex.InnerException?.Message,
+            StackTrace = ex.ToString(),
+            RequestBody = sanitizedBody,
+            HeadersJson = headers.Count > 0 ? JsonSerializer.Serialize(headers, JsonOptions) : null,
+            IpAddress = context.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = context.Request.Headers.UserAgent.FirstOrDefault(),
+            MachineName = System.Environment.MachineName,
+            AdditionalDataJson = JsonSerializer.Serialize(new
+            {
+                protocol = context.Request.Protocol,
+                scheme = context.Request.Scheme,
+                endpoint = context.GetEndpoint()?.DisplayName
+            }, JsonOptions)
+        };
+    }
+
+    private static string? SanitizeSensitiveJson(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        var redacted = Regex.Replace(
+            raw,
+            "(\"(?:password|currentPassword|newPassword|confirmPassword|otp|otpCode|token|accessToken|refreshToken|secret|signingKey|apiKey|resetTicket|qrToken|mobile|phone)\"\\s*:\\s*)\"[^\"]*\"",
+            "$1\"[REDACTED]\"",
+            RegexOptions.IgnoreCase);
+        return redacted.Length > 4000 ? redacted[..4000] : redacted;
     }
 }
 

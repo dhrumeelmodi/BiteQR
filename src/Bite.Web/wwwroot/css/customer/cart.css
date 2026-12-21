@@ -33,4 +33,10 @@
         min-height: 36px;
         padding: 0.2rem 0.45rem;
     }
+    .cart-row .flex-grow-1 {
+        min-width: calc(100% - 72px) !important;
+    }
+    .cart-row .text-end {
+        margin-left: auto;
+    }
 }

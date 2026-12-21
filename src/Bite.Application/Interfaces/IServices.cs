@@ -164,6 +164,13 @@ public interface IAuditLogService
     Task<ApiResponse<PagedResult<AuditLogDto>>> GetPagedAsync(AuditLogFilterRequestDto request, CancellationToken cancellationToken = default);
 }
 
+public interface IErrorLogService
+{
+    Task<long?> LogAsync(ErrorLogCreateDto entry, CancellationToken cancellationToken = default);
+    Task<ApiResponse<PagedResult<ErrorLogDto>>> GetPagedAsync(ErrorLogFilterRequestDto request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<ErrorLogDto>> GetByIdAsync(long errorLogId, CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// Centralized API client interface used by Bite.Web MVC controllers.
 /// </summary>

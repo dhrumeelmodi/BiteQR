@@ -6,6 +6,22 @@
 
     var STORAGE_KEY = 'bite.welcomeSplashShown';
     var dismissed = false;
+    var autoDismissTimer = null;
+    var hideTimer = null;
+
+    // Remove legacy flag so older tabs never skip the splash
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch (_) { }
+
+    function clearTimers() {
+        if (autoDismissTimer !== null) {
+            window.clearTimeout(autoDismissTimer);
+            autoDismissTimer = null;
+        }
+        if (hideTimer !== null) {
+            window.clearTimeout(hideTimer);
+            hideTimer = null;
+        }
+    }
 
     function hideImmediately() {
         splash.classList.add('is-hidden');
@@ -15,20 +31,30 @@
     function dismiss() {
         if (dismissed) return;
         dismissed = true;
-        try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (_) { }
+        clearTimers();
         splash.classList.add('is-leaving');
-        window.setTimeout(hideImmediately, 540);
+        hideTimer = window.setTimeout(hideImmediately, 540);
     }
 
-    // Play once per browser session so navigating back to / feels instant
-    var alreadyShown = false;
-    try { alreadyShown = sessionStorage.getItem(STORAGE_KEY) === '1'; } catch (_) { }
-    if (alreadyShown) {
-        hideImmediately();
-        return;
-    }
+    function startSplash() {
+        clearTimers();
+        dismissed = false;
+        splash.classList.remove('is-hidden', 'is-leaving');
+        document.body.style.overflow = 'hidden';
 
-    document.body.style.overflow = 'hidden';
+        // Restart CSS animations cleanly when restored from bfcache
+        var animated = splash.querySelectorAll('.splash-logo-card, .splash-wordmark, .splash-tagline, .splash-progress-track, .splash-progress-bar, .splash-chip, .splash-ripple');
+        for (var i = 0; i < animated.length; i++) {
+            animated[i].style.animation = 'none';
+        }
+        void splash.offsetWidth;
+        for (var j = 0; j < animated.length; j++) {
+            animated[j].style.animation = '';
+        }
+
+        // Smooth auto-reveal right after the progress bar fills
+        autoDismissTimer = window.setTimeout(dismiss, 1720);
+    }
 
     var skipBtn = document.getElementById('bite-splash-skip');
     if (skipBtn) {
@@ -39,7 +65,14 @@
     }
     splash.addEventListener('click', dismiss);
 
-    // Smooth auto-reveal right after the progress bar fills
-    window.setTimeout(dismiss, 1720);
+    // Always play on every load / refresh of /
+    startSplash();
+
+    // Also replay if browser restores / from back-forward cache (bfcache)
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+            startSplash();
+        }
+    });
 })();
 

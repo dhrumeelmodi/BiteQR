@@ -147,6 +147,13 @@
     .live-sync-badge {
         font-size: 0.72rem;
         padding: 0.32rem 0.62rem;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .live-sync-badge #live-sync-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 

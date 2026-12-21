@@ -614,3 +614,119 @@ public sealed class AuditLogDto
     public DateTime CreatedAt { get; set; }
 }
 
+// ---------------------- ERROR LOGS ----------------------
+public sealed class ErrorLogCreateDto
+{
+    public string? CorrelationId { get; set; }
+    public string SourceApp { get; set; } = "Bite.API";
+    public string? Environment { get; set; }
+    public string Severity { get; set; } = "Error";
+    public string? ErrorCode { get; set; }
+    public int? RestaurantId { get; set; }
+    public int? AdminUserId { get; set; }
+    public string? Username { get; set; }
+    public string? HttpMethod { get; set; }
+    public string? RequestPath { get; set; }
+    public string? QueryString { get; set; }
+    public int? StatusCode { get; set; }
+    public string? ControllerName { get; set; }
+    public string? ActionName { get; set; }
+    public string ExceptionType { get; set; } = "System.Exception";
+    public string Message { get; set; } = string.Empty;
+    public string? InnerExceptionType { get; set; }
+    public string? InnerExceptionMessage { get; set; }
+    public string? StackTrace { get; set; }
+    public string? RequestBody { get; set; }
+    public string? HeadersJson { get; set; }
+    public string? IpAddress { get; set; }
+    public string? UserAgent { get; set; }
+    public string? MachineName { get; set; }
+    public string? AdditionalDataJson { get; set; }
+}
+
+public sealed class ErrorLogFilterRequestDto : PagedRequest
+{
+    public int? RestaurantId { get; set; }
+    public string? SourceApp { get; set; }
+    public string? Severity { get; set; }
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+}
+
+public sealed class ErrorLogByIdRequestDto
+{
+    public long ErrorLogId { get; set; }
+}
+
+public sealed class ErrorLogDto
+{
+    public long ErrorLogId { get; set; }
+    public string? CorrelationId { get; set; }
+    public string SourceApp { get; set; } = string.Empty;
+    public string? Environment { get; set; }
+    public string Severity { get; set; } = "Error";
+    public string? ErrorCode { get; set; }
+    public int? RestaurantId { get; set; }
+    public int? AdminUserId { get; set; }
+    public string? Username { get; set; }
+    public string? HttpMethod { get; set; }
+    public string? RequestPath { get; set; }
+    public string? QueryString { get; set; }
+    public int? StatusCode { get; set; }
+    public string? ControllerName { get; set; }
+    public string? ActionName { get; set; }
+    public string ExceptionType { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string? InnerExceptionType { get; set; }
+    public string? InnerExceptionMessage { get; set; }
+    public string? StackTrace { get; set; }
+    public string? RequestBody { get; set; }
+    public string? HeadersJson { get; set; }
+    public string? IpAddress { get; set; }
+    public string? UserAgent { get; set; }
+    public string? MachineName { get; set; }
+    public string? AdditionalDataJson { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+// ---------------------- API HEALTH ----------------------
+public sealed class ApiEndpointCatalogItemDto
+{
+    public string Module { get; set; } = string.Empty;
+    public string HttpMethod { get; set; } = "POST";
+    public string Path { get; set; } = string.Empty;
+    public string ActionName { get; set; } = string.Empty;
+    public string AuthPolicy { get; set; } = "Service HMAC";
+    public bool IsSafeProbe { get; set; }
+    public bool RequiresSuperAdmin { get; set; }
+    public string Description { get; set; } = string.Empty;
+}
+
+public sealed class ApiHealthCheckRequestDto
+{
+    public string Path { get; set; } = string.Empty;
+    public string HttpMethod { get; set; } = "POST";
+}
+
+public sealed class ApiHealthCheckResultDto
+{
+    public string Path { get; set; } = string.Empty;
+    public string HttpMethod { get; set; } = "POST";
+    public string Status { get; set; } = "Unknown"; // Healthy | Unhealthy | Forbidden | Skipped
+    public bool IsHealthy { get; set; }
+    public string CheckMode { get; set; } = "Live Probe"; // Live Probe | Route + DB Ping
+    public int HttpStatusCode { get; set; }
+    public long LatencyMs { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public DateTime CheckedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class SystemDbPingDto
+{
+    public bool IsHealthy { get; set; }
+    public long DbLatencyMs { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public DateTime ServerTimeUtc { get; set; } = DateTime.UtcNow;
+    public List<string> RegisteredRoutes { get; set; } = [];
+}
+

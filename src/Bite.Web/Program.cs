@@ -116,6 +116,22 @@ builder.Services.AddHttpClient(CommonApiService.NamedClient, (sp, client) =>
     client.Timeout = TimeSpan.FromSeconds(Math.Max(5, timeout));
 });
 
+// Free public India Post PIN Code & City lookup API (proxied server-side to preserve strict CSP)
+builder.Services.AddHttpClient("PostalPincodeApi", client =>
+{
+    client.BaseAddress = new Uri("https://api.postalpincode.in/");
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("BiteQR/1.0");
+});
+
+// Secondary free PIN Code fallback API (used only if India Post has no record)
+builder.Services.AddHttpClient("ZippopotamApi", client =>
+{
+    client.BaseAddress = new Uri("https://api.zippopotam.us/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("BiteQR/1.0");
+});
+
 // Shared Infrastructure services used by Web layer
 builder.Services.AddSingleton<IHmacSigner, HmacSigner>();
 builder.Services.AddSingleton<IAesGcmProtector, AesGcmProtector>();

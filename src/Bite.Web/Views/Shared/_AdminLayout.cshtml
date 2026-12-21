@@ -121,6 +121,11 @@
                     <h1 class="topbar-title mb-0 text-truncate">@ViewData["Title"]</h1>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <button type="button" class="btn-api-health" id="btn-open-api-health" aria-label="API Health Monitor" title="Inspect &amp; check all application APIs">
+                        <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+                        <span class="ah-btn-label-full">API Health</span>
+                        <span class="ah-btn-label-short">Health</span>
+                    </button>
                     <span class="live-indicator d-none d-sm-inline-flex align-items-center gap-2">
                         <span class="live-dot" aria-hidden="true"></span>Live
                     </span>
@@ -173,6 +178,100 @@
         </button>
     </nav>
 
+    <!-- API Health Monitor Modal -->
+    <div class="modal fade" id="apiHealthModal" tabindex="-1" aria-labelledby="apiHealthModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-bottom bg-light-subtle px-4 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="ah-modal-icon" aria-hidden="true"><i class="fa-solid fa-heart-pulse"></i></span>
+                        <div>
+                            <h2 class="modal-title h5 fw-bold mb-0" id="apiHealthModalLabel">API Health Monitor</h2>
+                            <div class="small text-muted" id="ah-last-checked">Live status of all APIs used in Bite.</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close API Health Monitor"></button>
+                </div>
+                <div class="modal-body px-4 py-3">
+                    <div class="row g-2 g-md-3 mb-3">
+                        <div class="col-6 col-md">
+                            <div class="ah-kpi">
+                                <div class="ah-kpi-label">Total APIs</div>
+                                <div class="ah-kpi-value text-dark" id="ah-kpi-total">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md">
+                            <div class="ah-kpi">
+                                <div class="ah-kpi-label">Healthy</div>
+                                <div class="ah-kpi-value text-success" id="ah-kpi-healthy">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md">
+                            <div class="ah-kpi">
+                                <div class="ah-kpi-label">Unhealthy</div>
+                                <div class="ah-kpi-value text-danger" id="ah-kpi-unhealthy">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md">
+                            <div class="ah-kpi">
+                                <div class="ah-kpi-label">Pending</div>
+                                <div class="ah-kpi-value text-secondary" id="ah-kpi-pending">0</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md">
+                            <div class="ah-kpi">
+                                <div class="ah-kpi-label">Avg Latency</div>
+                                <div class="ah-kpi-value text-teal" id="ah-kpi-latency">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <div class="flex-grow-1" style="min-width:200px;">
+                            <input type="text" id="ah-search" class="form-control form-control-sm" placeholder="Search endpoint path, module, or auth policy..." autocomplete="off" />
+                        </div>
+                        <select id="ah-filter-module" class="form-select form-select-sm" style="width:auto;min-width:170px;" aria-label="Filter by module">
+                            <option value="">All Modules</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="ah-btn-reload">
+                            <i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Reload
+                        </button>
+                        <button type="button" class="btn btn-sm btn-teal" id="ah-btn-check-all">
+                            <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Check All APIs
+                        </button>
+                    </div>
+
+                    <div class="table-responsive border rounded-3 ah-table-wrap">
+                        <table class="table table-hover align-middle mb-0 ah-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width:130px;">Module</th>
+                                    <th>Endpoint</th>
+                                    <th style="width:130px;">Auth</th>
+                                    <th style="width:95px;">Mode</th>
+                                    <th style="width:115px;">Status</th>
+                                    <th class="text-end" style="width:88px;">Latency</th>
+                                    <th class="text-end" style="width:135px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ah-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">Click <strong>API Health</strong> to load endpoints.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-2 d-flex justify-content-between">
+                    <span class="small text-muted">
+                        <i class="fa-solid fa-shield-halved text-teal me-1" aria-hidden="true"></i>Mutating/destructive endpoints run a safe route + DB ping without changing any data.
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="global-loading-overlay" class="loading-overlay d-none" role="status" aria-live="polite" aria-label="Loading">
         <div class="loading-card">
             <div class="spinner-border spinner-border-sm text-teal" aria-hidden="true"></div>
@@ -186,6 +285,7 @@
     <script src="/assets/js/glass-select.js"></script>
     <script src="/assets/js/app-ajax.js"></script>
     <script src="/js/admin/admin-shell.js"></script>
+    <script src="/js/admin/api-health.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

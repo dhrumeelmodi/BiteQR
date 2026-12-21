@@ -128,15 +128,22 @@
                     </div>
                     <div class="col-md-4">
                         <label for="brand-city" class="form-label fw-semibold">City</label>
-                        <input id="brand-city" type="text" class="form-control" maxlength="100" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                        <div class="loc-ac-wrap">
+                            <input id="brand-city" type="text" class="form-control" maxlength="100" placeholder="Type city for suggestions..." autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                            <div id="city-suggestions" class="loc-ac-menu d-none" role="listbox" aria-label="City suggestions"></div>
+                        </div>
                     </div>
                     <div class="col-md-4">
                         <label for="brand-state" class="form-label fw-semibold">State</label>
-                        <input id="brand-state" type="text" class="form-control" maxlength="100" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                        <div class="loc-ac-wrap">
+                            <input id="brand-state" type="text" class="form-control" maxlength="100" placeholder="Type state for suggestions..." autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                            <div id="state-suggestions" class="loc-ac-menu d-none" role="listbox" aria-label="State suggestions"></div>
+                        </div>
                     </div>
                     <div class="col-md-4">
-                        <label for="brand-postal" class="form-label fw-semibold">Postal Code</label>
-                        <input id="brand-postal" type="text" class="form-control" maxlength="20" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                        <label for="brand-postal" class="form-label fw-semibold">Postal Code <span class="text-muted small">(Auto-fills City &amp; State)</span></label>
+                        <input id="brand-postal" type="text" class="form-control" maxlength="20" inputmode="numeric" placeholder="e.g. 380001" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                        <div id="postal-lookup-status" class="form-text" aria-live="polite"></div>
                     </div>
                     <div class="col-md-6">
                         <label for="brand-dietary-mode" class="form-label fw-semibold">Menu Dietary Mode</label>

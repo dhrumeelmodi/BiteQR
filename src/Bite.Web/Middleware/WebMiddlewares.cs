@@ -1,4 +1,8 @@
+using System.Security.Claims;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Bite.Application.DTOs;
+using Bite.Application.Interfaces;
 using Bite.Shared.Constants;
 using Bite.Shared.Responses;
 
@@ -98,7 +102,7 @@ public sealed class WebExceptionMiddleware
         _env = env;
     }
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, ICommonApiService apiService)
     {
         try
         {
@@ -115,6 +119,17 @@ public sealed class WebExceptionMiddleware
         {
             var correlationId = context.TraceIdentifier;
             _logger.LogError(ex, "Unhandled Web exception. CorrelationId={CorrelationId} Path={Path}", correlationId, context.Request.Path);
+
+            try
+            {
+                var entry = BuildErrorLogEntry(context, ex, correlationId, _env.EnvironmentName);
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await apiService.PostAsync<ErrorLogCreateDto, long?>("/api/v1/error-logs/log", entry, bearerToken: null, cts.Token);
+            }
+            catch (Exception logEx)
+            {
+                _logger.LogWarning(logEx, "Failed to forward Web error log to API. CorrelationId={CorrelationId}", correlationId);
+            }
 
             if (context.Response.HasStarted) throw;
 
@@ -134,6 +149,86 @@ public sealed class WebExceptionMiddleware
                 context.Response.Redirect("/Home/Error");
             }
         }
+    }
+
+    private static readonly string[] SafeHeaders =
+    [
+        "Accept", "Content-Type", "Content-Length", "Host", "Origin", "Referer",
+        "X-Requested-With", AppConstants.CorrelationIdHeader
+    ];
+
+    private static ErrorLogCreateDto BuildErrorLogEntry(
+        HttpContext context,
+        Exception ex,
+        string correlationId,
+        string environmentName)
+    {
+        var routeValues = context.Request.RouteValues;
+        var user = context.User;
+        int? adminUserId = int.TryParse(user?.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : null;
+        int? restaurantId = int.TryParse(user?.FindFirstValue("restaurant_id"), out var rid) ? rid : null;
+        var username = user?.FindFirstValue(ClaimTypes.Name) ?? user?.Identity?.Name;
+
+        var session = context.Features.Get<Microsoft.AspNetCore.Http.Features.ISessionFeature>()?.Session;
+        if (session is not null && session.IsAvailable)
+        {
+            adminUserId ??= session.GetInt32(AppConstants.AdminSessionUserId);
+            restaurantId ??= session.GetInt32(AppConstants.AdminSessionRestaurantId)
+                             ?? session.GetInt32(AppConstants.CustomerSessionRestaurantId);
+            username ??= session.GetString(AppConstants.AdminSessionDisplayName);
+        }
+
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var headerName in SafeHeaders)
+        {
+            var value = context.Request.Headers[headerName].FirstOrDefault();
+            if (!string.IsNullOrEmpty(value))
+            {
+                headers[headerName] = value.Length > 500 ? value[..500] : value;
+            }
+        }
+
+        string? sanitizedQuery = context.Request.QueryString.HasValue
+            ? Regex.Replace(
+                context.Request.QueryString.Value!,
+                "((?:password|otp|token|secret|key)=)[^&]*",
+                "$1[REDACTED]",
+                RegexOptions.IgnoreCase)
+            : null;
+
+        return new ErrorLogCreateDto
+        {
+            CorrelationId = correlationId,
+            SourceApp = "Bite.Web",
+            Environment = environmentName,
+            Severity = "Error",
+            ErrorCode = ErrorCodes.InternalError,
+            RestaurantId = restaurantId,
+            AdminUserId = adminUserId,
+            Username = username,
+            HttpMethod = context.Request.Method,
+            RequestPath = context.Request.Path.Value,
+            QueryString = sanitizedQuery,
+            StatusCode = StatusCodes.Status500InternalServerError,
+            ControllerName = routeValues.TryGetValue("controller", out var c) ? c?.ToString() : null,
+            ActionName = routeValues.TryGetValue("action", out var a) ? a?.ToString() : null,
+            ExceptionType = ex.GetType().FullName ?? ex.GetType().Name,
+            Message = ex.Message,
+            InnerExceptionType = ex.InnerException?.GetType().FullName ?? ex.InnerException?.GetType().Name,
+            InnerExceptionMessage = ex.InnerException?.Message,
+            StackTrace = ex.ToString(),
+            HeadersJson = headers.Count > 0 ? JsonSerializer.Serialize(headers, JsonOptions) : null,
+            IpAddress = context.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = context.Request.Headers.UserAgent.FirstOrDefault(),
+            MachineName = System.Environment.MachineName,
+            AdditionalDataJson = JsonSerializer.Serialize(new
+            {
+                protocol = context.Request.Protocol,
+                scheme = context.Request.Scheme,
+                endpoint = context.GetEndpoint()?.DisplayName,
+                isAuthenticated = user?.Identity?.IsAuthenticated ?? false
+            }, JsonOptions)
+        };
     }
 }
 

@@ -32,9 +32,206 @@
         });
     }
 
+    function initLocationAutocomplete() {
+        var isSuperAdmin = $('#profile-page-config').data('super-admin') === true;
+        if (!isSuperAdmin) return;
+
+        var $city = $('#brand-city');
+        var $state = $('#brand-state');
+        var $postal = $('#brand-postal');
+        var $cityMenu = $('#city-suggestions');
+        var $stateMenu = $('#state-suggestions');
+        var $pinStatus = $('#postal-lookup-status');
+
+        var cityTimer = null;
+        var stateTimer = null;
+        var pinTimer = null;
+        var lastLookedUpPin = '';
+        var cityReqSeq = 0;
+        var stateReqSeq = 0;
+        var pinReqSeq = 0;
+
+        function closeMenu($menu) {
+            $menu.addClass('d-none').empty();
+        }
+
+        function setPinStatus(text, cssClass) {
+            $pinStatus
+                .removeClass('text-success text-danger text-muted text-teal')
+                .addClass(cssClass || 'text-muted')
+                .html(text || '');
+        }
+
+        function bindMenuKeys($input, $menu, onSelect) {
+            $input.on('keydown', function (e) {
+                if ($menu.hasClass('d-none')) return;
+                var $items = $menu.find('.loc-ac-item');
+                if (!$items.length) return;
+                var idx = $items.index($items.filter('.active'));
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    $items.removeClass('active');
+                    $items.eq((idx + 1) % $items.length).addClass('active');
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    $items.removeClass('active');
+                    $items.eq(idx <= 0 ? $items.length - 1 : idx - 1).addClass('active');
+                } else if (e.key === 'Enter' && idx >= 0) {
+                    e.preventDefault();
+                    onSelect($items.eq(idx));
+                } else if (e.key === 'Escape') {
+                    closeMenu($menu);
+                }
+            });
+        }
+
+        function selectCity($item) {
+            var c = $item.attr('data-city') || '';
+            var s = $item.attr('data-state') || '';
+            var p = $item.attr('data-pin') || '';
+            if (c) $city.val(c);
+            if (s) $state.val(s);
+            if (p && !$postal.val().trim()) {
+                $postal.val(p);
+                lastLookedUpPin = p;
+                setPinStatus('<i class="fa-solid fa-circle-check me-1"></i>' + AppAjax.escapeHtml(c + ', ' + s), 'text-success');
+            }
+            closeMenu($cityMenu);
+        }
+
+        function selectState($item) {
+            var s = $item.attr('data-state') || '';
+            if (s) $state.val(s);
+            closeMenu($stateMenu);
+        }
+
+        bindMenuKeys($city, $cityMenu, selectCity);
+        bindMenuKeys($state, $stateMenu, selectState);
+
+        $cityMenu.on('mousedown', '.loc-ac-item', function (e) {
+            e.preventDefault();
+            selectCity($(this));
+        });
+
+        $stateMenu.on('mousedown', '.loc-ac-item', function (e) {
+            e.preventDefault();
+            selectState($(this));
+        });
+
+        $city.on('input', function () {
+            var q = ($city.val() || '').trim();
+            if (cityTimer) window.clearTimeout(cityTimer);
+            if (q.length < 2) {
+                closeMenu($cityMenu);
+                return;
+            }
+            cityTimer = window.setTimeout(function () {
+                var seq = ++cityReqSeq;
+                $cityMenu.html('<div class="loc-ac-empty"><span class="spinner-border spinner-border-sm me-1 text-teal" aria-hidden="true"></span>Searching cities...</div>').removeClass('d-none');
+                AppAjax.postJson('/Account/SuggestCities', { query: q }, { silent: true }).done(function (res) {
+                    if (seq !== cityReqSeq) return;
+                    var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+                    if (!list.length) {
+                        $cityMenu.html('<div class="loc-ac-empty">No API match — you can keep typing manually.</div>');
+                        return;
+                    }
+                    var html = list.map(function (item) {
+                        var meta = item.state + (item.postalCode ? ' • ' + item.postalCode : '');
+                        return '<button type="button" class="loc-ac-item" role="option" data-city="' + AppAjax.escapeHtml(item.city) + '" data-state="' + AppAjax.escapeHtml(item.state) + '" data-pin="' + AppAjax.escapeHtml(item.postalCode || '') + '">' +
+                            '<span class="fw-semibold">' + AppAjax.escapeHtml(item.city) + '</span>' +
+                            '<span class="loc-ac-meta">' + AppAjax.escapeHtml(meta) + '</span>' +
+                        '</button>';
+                    }).join('');
+                    $cityMenu.html(html).removeClass('d-none');
+                }).fail(function () {
+                    if (seq !== cityReqSeq) return;
+                    closeMenu($cityMenu);
+                });
+            }, 300);
+        });
+
+        function fetchStates(query) {
+            var seq = ++stateReqSeq;
+            AppAjax.postJson('/Account/SuggestStates', { query: query }, { silent: true }).done(function (res) {
+                if (seq !== stateReqSeq) return;
+                var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+                if (!list.length) {
+                    $stateMenu.html('<div class="loc-ac-empty">No match — you can keep typing manually.</div>').removeClass('d-none');
+                    return;
+                }
+                var html = list.map(function (st) {
+                    return '<button type="button" class="loc-ac-item" role="option" data-state="' + AppAjax.escapeHtml(st) + '">' +
+                        '<span class="fw-semibold">' + AppAjax.escapeHtml(st) + '</span>' +
+                    '</button>';
+                }).join('');
+                $stateMenu.html(html).removeClass('d-none');
+            }).fail(function () {
+                if (seq !== stateReqSeq) return;
+                closeMenu($stateMenu);
+            });
+        }
+
+        $state.on('focus', function () {
+            fetchStates(($state.val() || '').trim());
+        });
+
+        $state.on('input', function () {
+            var q = ($state.val() || '').trim();
+            if (stateTimer) window.clearTimeout(stateTimer);
+            stateTimer = window.setTimeout(function () {
+                fetchStates(q);
+            }, 180);
+        });
+
+        $postal.on('input', function () {
+            var digits = ($postal.val() || '').replace(/\D/g, '');
+            if (pinTimer) window.clearTimeout(pinTimer);
+
+            if (digits.length < 6) {
+                lastLookedUpPin = '';
+                setPinStatus('', 'text-muted');
+                return;
+            }
+            if (digits.length !== 6 || digits === lastLookedUpPin) return;
+
+            pinTimer = window.setTimeout(function () {
+                var seq = ++pinReqSeq;
+                lastLookedUpPin = digits;
+                setPinStatus('<span class="spinner-border spinner-border-sm me-1 text-teal" aria-hidden="true"></span>Looking up PIN ' + AppAjax.escapeHtml(digits) + '...', 'text-teal');
+                AppAjax.postJson('/Account/LookupPincode', { postalCode: digits }, { silent: true }).done(function (res) {
+                    if (seq !== pinReqSeq) return;
+                    if (res && res.success && res.data && (res.data.city || res.data.state)) {
+                        if (res.data.city) $city.val(res.data.city);
+                        if (res.data.state) $state.val(res.data.state);
+                        var info = [res.data.city, res.data.state].filter(Boolean).join(', ');
+                        if (res.data.isApproximate && res.data.matchedPostalCode) {
+                            setPinStatus('<i class="fa-solid fa-circle-info me-1"></i>Exact PIN ' + AppAjax.escapeHtml(digits) + ' not in API — matched nearby PIN ' + AppAjax.escapeHtml(res.data.matchedPostalCode) + ': <strong>' + AppAjax.escapeHtml(info) + '</strong> (editable)', 'text-muted');
+                        } else {
+                            setPinStatus('<i class="fa-solid fa-circle-check me-1"></i>Filled: ' + AppAjax.escapeHtml(info) + ' (editable)', 'text-success');
+                        }
+                    } else {
+                        setPinStatus('<i class="fa-solid fa-circle-info me-1"></i>' + AppAjax.escapeHtml((res && res.message) || 'PIN not found — enter manually.'), 'text-danger');
+                    }
+                }).fail(function () {
+                    if (seq !== pinReqSeq) return;
+                    setPinStatus('<i class="fa-solid fa-circle-info me-1"></i>Lookup unavailable — enter City &amp; State manually.', 'text-muted');
+                });
+            }, 250);
+        });
+
+        $city.on('blur', function () {
+            window.setTimeout(function () { closeMenu($cityMenu); }, 160);
+        });
+        $state.on('blur', function () {
+            window.setTimeout(function () { closeMenu($stateMenu); }, 160);
+        });
+    }
+
     $(function () {
         loadProfile();
         loadBranding();
+        initLocationAutocomplete();
 
         $('#profile-form').on('submit', function (e) {
             e.preventDefault();

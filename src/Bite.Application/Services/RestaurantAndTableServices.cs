@@ -101,6 +101,161 @@ public sealed class AuditLogService : IAuditLogService
     }
 }
 
+public sealed class ErrorLogService : IErrorLogService
+{
+    private readonly IDatabaseExecutor _db;
+    private readonly ILogger<ErrorLogService> _logger;
+
+    public ErrorLogService(IDatabaseExecutor db, ILogger<ErrorLogService> logger)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    public async Task<long?> LogAsync(ErrorLogCreateDto entry, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var safeJson = IsValidJsonOrNull(entry.AdditionalDataJson);
+            var result = await _db.ExecuteNonQueryAsync("sp_ErrorLog_Insert",
+            [
+                DbParam.In("p_CorrelationId", Truncate(entry.CorrelationId, 64)),
+                DbParam.In("p_SourceApp", Truncate(string.IsNullOrWhiteSpace(entry.SourceApp) ? "Bite.API" : entry.SourceApp, 30)),
+                DbParam.In("p_Environment", Truncate(entry.Environment, 30)),
+                DbParam.In("p_Severity", Truncate(string.IsNullOrWhiteSpace(entry.Severity) ? "Error" : entry.Severity, 20)),
+                DbParam.In("p_ErrorCode", Truncate(entry.ErrorCode, 50)),
+                DbParam.In("p_RestaurantId", entry.RestaurantId),
+                DbParam.In("p_AdminUserId", entry.AdminUserId),
+                DbParam.In("p_Username", Truncate(entry.Username, 100)),
+                DbParam.In("p_HttpMethod", Truncate(entry.HttpMethod, 10)),
+                DbParam.In("p_RequestPath", Truncate(entry.RequestPath, 500)),
+                DbParam.In("p_QueryString", Truncate(entry.QueryString, 500)),
+                DbParam.In("p_StatusCode", entry.StatusCode),
+                DbParam.In("p_ControllerName", Truncate(entry.ControllerName, 100)),
+                DbParam.In("p_ActionName", Truncate(entry.ActionName, 100)),
+                DbParam.In("p_ExceptionType", Truncate(string.IsNullOrWhiteSpace(entry.ExceptionType) ? "System.Exception" : entry.ExceptionType, 250)),
+                DbParam.In("p_Message", Truncate(string.IsNullOrWhiteSpace(entry.Message) ? "Unhandled error" : entry.Message, 2000)),
+                DbParam.In("p_InnerExceptionType", Truncate(entry.InnerExceptionType, 250)),
+                DbParam.In("p_InnerExceptionMessage", Truncate(entry.InnerExceptionMessage, 2000)),
+                DbParam.In("p_StackTrace", Truncate(entry.StackTrace, 64000)),
+                DbParam.In("p_RequestBody", Truncate(entry.RequestBody, 8000)),
+                DbParam.In("p_HeadersJson", Truncate(entry.HeadersJson, 8000)),
+                DbParam.In("p_IpAddress", Truncate(entry.IpAddress, 64)),
+                DbParam.In("p_UserAgent", Truncate(entry.UserAgent, 500)),
+                DbParam.In("p_MachineName", Truncate(entry.MachineName, 100)),
+                DbParam.In("p_AdditionalDataJson", safeJson),
+                DbParam.Out("p_NewErrorLogId", DbType.Int64)
+            ], CancellationToken.None).ConfigureAwait(false);
+
+            return result.GetOutput<long>("p_NewErrorLogId");
+        }
+        catch (Exception ex)
+        {
+            // Never throw from error persistence or cause recursive exception loops
+            _logger.LogWarning(ex, "Failed to persist error log into ErrorLogs table. CorrelationId={CorrelationId}", entry.CorrelationId);
+            return null;
+        }
+    }
+
+    public async Task<ApiResponse<PagedResult<ErrorLogDto>>> GetPagedAsync(ErrorLogFilterRequestDto request, CancellationToken cancellationToken = default)
+    {
+        var sets = await _db.ExecuteMultipleResultSetsAsync("sp_ErrorLog_GetPaged",
+        [
+            DbParam.In("p_RestaurantId", request.RestaurantId),
+            DbParam.In("p_SourceApp", string.IsNullOrWhiteSpace(request.SourceApp) ? null : request.SourceApp.Trim()),
+            DbParam.In("p_Severity", string.IsNullOrWhiteSpace(request.Severity) ? null : request.Severity.Trim()),
+            DbParam.In("p_SearchTerm", string.IsNullOrWhiteSpace(request.SearchTerm) ? null : request.SearchTerm.Trim()),
+            DbParam.In("p_FromDate", request.FromDate?.Date, DbType.Date),
+            DbParam.In("p_ToDate", request.ToDate?.Date, DbType.Date),
+            DbParam.In("p_PageNumber", request.PageNumber),
+            DbParam.In("p_PageSize", request.PageSize)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var total = sets.Count > 0 && sets[0].FirstOrDefault is not null
+            ? sets[0].FirstOrDefault!.GetInt32("TotalCount")
+            : 0;
+
+        var rows = sets.Count > 1
+            ? sets[1].Rows.Select(r => MapErrorLog(r, includeDetails: false)).ToList()
+            : [];
+
+        return ApiResponse<PagedResult<ErrorLogDto>>.Ok(new PagedResult<ErrorLogDto>
+        {
+            Items = rows,
+            TotalCount = total,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize
+        });
+    }
+
+    public async Task<ApiResponse<ErrorLogDto>> GetByIdAsync(long errorLogId, CancellationToken cancellationToken = default)
+    {
+        var set = await _db.ExecuteReaderAsync("sp_ErrorLog_GetById",
+        [
+            DbParam.In("p_ErrorLogId", errorLogId)
+        ], cancellationToken).ConfigureAwait(false);
+
+        var row = set.FirstOrDefault;
+        if (row is null)
+        {
+            return ApiResponse<ErrorLogDto>.Fail("Error log entry not found.", ErrorCodes.NotFound);
+        }
+
+        return ApiResponse<ErrorLogDto>.Ok(MapErrorLog(row, includeDetails: true));
+    }
+
+    private static ErrorLogDto MapErrorLog(Dictionary<string, object?> r, bool includeDetails) => new()
+    {
+        ErrorLogId = r.GetInt64("ErrorLogId"),
+        CorrelationId = r.GetNullableString("CorrelationId"),
+        SourceApp = r.GetString("SourceApp"),
+        Environment = r.GetNullableString("Environment"),
+        Severity = r.GetString("Severity", "Error"),
+        ErrorCode = r.GetNullableString("ErrorCode"),
+        RestaurantId = r.GetNullableInt32("RestaurantId"),
+        AdminUserId = r.GetNullableInt32("AdminUserId"),
+        Username = r.GetNullableString("Username"),
+        HttpMethod = r.GetNullableString("HttpMethod"),
+        RequestPath = r.GetNullableString("RequestPath"),
+        QueryString = r.GetNullableString("QueryString"),
+        StatusCode = r.GetNullableInt32("StatusCode"),
+        ControllerName = r.GetNullableString("ControllerName"),
+        ActionName = r.GetNullableString("ActionName"),
+        ExceptionType = r.GetString("ExceptionType"),
+        Message = r.GetString("Message"),
+        InnerExceptionType = r.GetNullableString("InnerExceptionType"),
+        InnerExceptionMessage = r.GetNullableString("InnerExceptionMessage"),
+        StackTrace = includeDetails ? r.GetNullableString("StackTrace") : null,
+        RequestBody = includeDetails ? r.GetNullableString("RequestBody") : null,
+        HeadersJson = includeDetails ? r.GetNullableString("HeadersJson") : null,
+        IpAddress = r.GetNullableString("IpAddress"),
+        UserAgent = r.GetNullableString("UserAgent"),
+        MachineName = r.GetNullableString("MachineName"),
+        AdditionalDataJson = includeDetails ? r.GetNullableString("AdditionalDataJson") : null,
+        CreatedAt = r.GetDateTime("CreatedAt")
+    };
+
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value)) return value;
+        return value.Length <= maxLength ? value : value[..maxLength];
+    }
+
+    private static string? IsValidJsonOrNull(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        try
+        {
+            using var _ = System.Text.Json.JsonDocument.Parse(raw);
+            return raw;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+}
+
 public sealed class RestaurantService : IRestaurantService
 {
     private readonly IDatabaseExecutor _db;
