@@ -1,8 +1,8 @@
--- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+-- MySQL dump 10.13  Distrib 8.4.9, for Win64 (x86_64)
 --
 -- Host: localhost    Database: FirstTestDB
 -- ------------------------------------------------------
--- Server version	8.0.46
+-- Server version	8.4.9
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -102,7 +102,7 @@ CREATE TABLE `adminusers` (
 
 LOCK TABLES `adminusers` WRITE;
 /*!40000 ALTER TABLE `adminusers` DISABLE KEYS */;
-INSERT INTO `adminusers` VALUES (1,1,'superadmin','superadmin@bite.local','Super Admin','PBKDF2$SHA512$210000$CL9hJ/+0w/RmT8H4TBUXJQ==$ZHnBAXdFJVRx8Y2UIJGxT0waUs6SdsjAT0ejJaHhsXM=',0,NULL,'2026-12-21 08:31:15.250',1,0,'2026-12-21 08:28:40.773','2026-12-21 08:31:15.250');
+INSERT INTO `adminusers` VALUES (1,1,'superadmin','superadmin@bite.local','Super Admin','PBKDF2$SHA512$210000$a73M4BDpBuhwfEs2jjdMbw==$7OhBb4SzfmOLWygOEdBYATa6m8PZl5hElsaVgVRommM=',0,NULL,'2026-12-21 10:47:33.036',1,0,'2026-12-21 09:17:51.553','2026-12-21 10:47:33.036');
 /*!40000 ALTER TABLE `adminusers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -131,7 +131,7 @@ CREATE TABLE `auditlogs` (
   KEY `FK_AuditLogs_AdminUsers` (`AdminUserId`),
   CONSTRAINT `FK_AuditLogs_AdminUsers` FOREIGN KEY (`AdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `FK_AuditLogs_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -140,7 +140,7 @@ CREATE TABLE `auditlogs` (
 
 LOCK TABLES `auditlogs` WRITE;
 /*!40000 ALTER TABLE `auditlogs` DISABLE KEYS */;
-INSERT INTO `auditlogs` VALUES (1,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'40000004-0008-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 08:31:08.601'),(2,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000000a-0006-f800-b63f-84710c7967bb','::1',NULL,'2026-12-21 08:31:15.366');
+INSERT INTO `auditlogs` VALUES (1,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','4000000a-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:36.516'),(2,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000001a-000d-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:43.496'),(3,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000010-000d-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:03.505'),(4,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','40000010-0005-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:24.133'),(5,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:37.292'),(6,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000025-0009-ff00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 0}','2026-12-21 09:31:58.110'),(7,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000023-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:39:39.782'),(8,1,1,'Admin','QR_REGENERATED','TableQrCode','2',NULL,NULL,NULL,'2026-12-21 09:39:52.515'),(9,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT005','40000030-000d-fa00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:30.841'),(10,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000021-000d-fe00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:47.450'),(11,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000033-0008-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:49.296'),(12,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003c-0009-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:50.997'),(13,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003f-000b-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:55.109'),(14,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT007','4000008a-0007-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:10.697'),(15,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000030-000b-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:34.662'),(16,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000048-000f-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:41.378'),(17,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000020-000a-f100-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:46:41.129'),(18,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f700-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:52:15.196'),(19,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000030-0009-fd00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:52:56.349'),(20,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC4:00000004','127.0.0.1',NULL,'2026-12-21 09:59:53.310'),(21,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 09:59:59.881'),(22,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC5:00000002','127.0.0.1',NULL,'2026-12-21 10:00:34.123'),(23,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 10:00:34.371'),(24,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC5:00000013',NULL,NULL,'2026-12-21 10:00:34.677'),(25,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC6:00000002','127.0.0.1',NULL,'2026-12-21 10:00:52.651'),(26,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000004',NULL,NULL,'2026-12-21 10:00:52.703'),(27,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000005',NULL,NULL,'2026-12-21 10:00:52.735'),(28,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000006',NULL,NULL,'2026-12-21 10:00:52.754'),(29,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000007',NULL,NULL,'2026-12-21 10:00:52.771'),(30,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9PS8QU0K:00000037','127.0.0.1',NULL,'2026-12-21 10:38:04.193'),(31,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALFA:00000009','49.200.183.34',NULL,'2026-12-21 10:45:02.670'),(32,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALF6:0000000C','49.200.183.34',NULL,'2026-12-21 10:45:09.713'),(33,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9TL4ALF6:00000010','49.200.183.34',NULL,'2026-12-21 10:45:22.192'),(34,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9UT716JC:00000013','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 10:47:33.048');
 /*!40000 ALTER TABLE `auditlogs` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -203,7 +203,7 @@ CREATE TABLE `customers` (
   UNIQUE KEY `UQ_Customers_Rest_Mobile` (`RestaurantId`,`MobileNumber`),
   KEY `IX_Customers_Name` (`RestaurantId`,`CustomerName`),
   CONSTRAINT `FK_Customers_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -212,8 +212,60 @@ CREATE TABLE `customers` (
 
 LOCK TABLES `customers` WRITE;
 /*!40000 ALTER TABLE `customers` DISABLE KEYS */;
-INSERT INTO `customers` VALUES (1,1,'Aarav Patel','9825012345','aarav@example.local','2026-12-21 08:33:51.907','2026-12-21 08:33:51.907'),(2,1,'Meera Shah','9898011223','meera@example.local','2026-12-21 08:33:51.907','2026-12-21 08:33:51.907'),(3,1,'Rohan Desai','9727099887',NULL,'2026-12-21 08:33:51.907','2026-12-21 08:33:51.907'),(4,1,'Priya Mehta','9876543210','priya@example.local','2026-12-21 08:33:51.907','2026-12-21 08:33:51.907'),(5,1,'Kabir Joshi','9909988776',NULL,'2026-12-21 08:33:51.907','2026-12-21 08:33:51.907');
+INSERT INTO `customers` VALUES (1,1,'Aarav Patel','9825012345','aarav@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(2,1,'Meera Shah','9898011223','meera@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(3,1,'Rohan Desai','9727099887',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(4,1,'Priya Mehta','9876543210','priya@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(5,1,'Kabir Joshi','9909988776',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707');
 /*!40000 ALTER TABLE `customers` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `errorlogs`
+--
+
+DROP TABLE IF EXISTS `errorlogs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `errorlogs` (
+  `ErrorLogId` bigint NOT NULL AUTO_INCREMENT,
+  `CorrelationId` varchar(64) DEFAULT NULL,
+  `SourceApp` varchar(30) NOT NULL DEFAULT 'Bite.API',
+  `Environment` varchar(30) DEFAULT NULL,
+  `Severity` varchar(20) NOT NULL DEFAULT 'Error',
+  `ErrorCode` varchar(50) DEFAULT NULL,
+  `RestaurantId` int DEFAULT NULL,
+  `AdminUserId` int DEFAULT NULL,
+  `Username` varchar(100) DEFAULT NULL,
+  `HttpMethod` varchar(10) DEFAULT NULL,
+  `RequestPath` varchar(500) DEFAULT NULL,
+  `QueryString` varchar(500) DEFAULT NULL,
+  `StatusCode` int DEFAULT NULL,
+  `ControllerName` varchar(100) DEFAULT NULL,
+  `ActionName` varchar(100) DEFAULT NULL,
+  `ExceptionType` varchar(250) NOT NULL,
+  `Message` varchar(2000) NOT NULL,
+  `InnerExceptionType` varchar(250) DEFAULT NULL,
+  `InnerExceptionMessage` varchar(2000) DEFAULT NULL,
+  `StackTrace` longtext,
+  `RequestBody` text,
+  `HeadersJson` text,
+  `IpAddress` varchar(64) DEFAULT NULL,
+  `UserAgent` varchar(500) DEFAULT NULL,
+  `MachineName` varchar(100) DEFAULT NULL,
+  `AdditionalDataJson` json DEFAULT NULL,
+  `CreatedAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`ErrorLogId`),
+  KEY `IX_ErrorLogs_CreatedAt` (`CreatedAt`),
+  KEY `IX_ErrorLogs_CorrelationId` (`CorrelationId`),
+  KEY `IX_ErrorLogs_SourceApp_Severity` (`SourceApp`,`Severity`),
+  KEY `IX_ErrorLogs_RestaurantId` (`RestaurantId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `errorlogs`
+--
+
+LOCK TABLES `errorlogs` WRITE;
+/*!40000 ALTER TABLE `errorlogs` DISABLE KEYS */;
+/*!40000 ALTER TABLE `errorlogs` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -246,7 +298,7 @@ CREATE TABLE `foodcategories` (
 
 LOCK TABLES `foodcategories` WRITE;
 /*!40000 ALTER TABLE `foodcategories` DISABLE KEYS */;
-INSERT INTO `foodcategories` VALUES (1,1,'Starters & Appetizers','Crispy bites and small plates to start your meal',1,1,0,'2026-12-21 08:33:51.898','2026-12-21 08:33:51.898'),(2,1,'Main Course','Signature curries, tandoor classics and chef specials',2,1,0,'2026-12-21 08:33:51.898','2026-12-21 08:33:51.898'),(3,1,'Breads & Rice','Freshly baked naans, rotis and aromatic biryanis',3,1,0,'2026-12-21 08:33:51.898','2026-12-21 08:33:51.898'),(4,1,'Beverages','Refreshing mocktails, lassi and chilled drinks',4,1,0,'2026-12-21 08:33:51.898','2026-12-21 08:33:51.898'),(5,1,'Desserts','Warm traditional sweets and handcrafted treats',5,1,0,'2026-12-21 08:33:51.898','2026-12-21 08:33:51.898');
+INSERT INTO `foodcategories` VALUES (1,1,'Starters & Appetizers','Crispy bites and small plates to start your meal',1,1,0,'2026-12-21 09:34:41.704','2026-12-21 09:34:41.704'),(2,1,'Main Course','Signature curries, tandoor classics and chef specials',2,1,0,'2026-12-21 09:34:41.704','2026-12-21 09:34:41.704'),(3,1,'Breads & Rice','Freshly baked naans, rotis and aromatic biryanis',3,1,0,'2026-12-21 09:34:41.704','2026-12-21 09:34:41.704'),(4,1,'Beverages','Refreshing mocktails, lassi and chilled drinks',4,1,0,'2026-12-21 09:34:41.704','2026-12-21 09:34:41.704'),(5,1,'Desserts','Warm traditional sweets and handcrafted treats',5,1,0,'2026-12-21 09:34:41.704','2026-12-21 09:34:41.704');
 /*!40000 ALTER TABLE `foodcategories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -290,7 +342,7 @@ CREATE TABLE `fooditems` (
 
 LOCK TABLES `fooditems` WRITE;
 /*!40000 ALTER TABLE `fooditems` DISABLE KEYS */;
-INSERT INTO `fooditems` VALUES (1,1,1,'Paneer Tikka Platter','Char-grilled cottage cheese cubes marinated in smoked hung curd and spices.',280.00,1,'/assets/images/food-starter.svg',15,1,1,1,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(2,1,1,'Crispy Corn & Pepper','Golden sweet corn kernels tossed with cracked pepper, scallions and lime.',220.00,4,'/assets/images/food-starter.svg',12,1,0,2,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(3,1,1,'Chicken Malai Kebab','Succulent chicken morsels roasted in creamy cardamom cashew marinade.',340.00,2,'/assets/images/food-nonveg.svg',18,1,1,3,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(4,1,2,'Butter Paneer Masala','Velvety tomato-cashew gravy finished with cultured butter and kasuri methi.',360.00,1,'/assets/images/food-main.svg',20,1,1,1,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(5,1,2,'Dal Makhani Signature','24-hour slow-simmered black lentils with roasted garlic and cream.',310.00,1,'/assets/images/food-main.svg',15,1,0,2,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(6,1,2,'Classic Butter Chicken','Tandoor-roasted chicken tikka simmered in rich spiced makhani sauce.',420.00,2,'/assets/images/food-nonveg.svg',22,1,1,3,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(7,1,3,'Garlic Butter Naan','Clay-oven leavened flatbread brushed with garlic herb butter.',75.00,1,'/assets/images/food-bread.svg',8,1,0,1,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(8,1,3,'Hyderabadi Veg Biryani','Long-grain basmati rice layered with saffron, mint and seasonal vegetables.',330.00,1,'/assets/images/food-bread.svg',20,1,1,2,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(9,1,3,'Chicken Dum Biryani','Aromatic sealed-pot biryani served with roasted cumin raita.',390.00,2,'/assets/images/food-nonveg.svg',25,1,0,3,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(10,1,4,'Fresh Mint Lime Cooler','Chilled soda infused with crushed garden mint, lime juice and black salt.',140.00,4,'/assets/images/food-drink.svg',5,1,0,1,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(11,1,4,'Mango Kesaria Lassi','Thick churned yogurt smoothie blended with Alphonso mango and saffron.',165.00,1,'/assets/images/food-drink.svg',6,1,1,2,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902'),(12,1,5,'Warm Gulab Jamun','Cardamom-scented milk dumplings soaked in warm rose-saffron syrup.',150.00,1,'/assets/images/food-dessert.svg',8,1,0,1,1,0,'2026-12-21 08:33:51.902','2026-12-21 08:33:51.902');
+INSERT INTO `fooditems` VALUES (1,1,1,'Paneer Tikka Platter','Char-grilled cottage cheese cubes marinated in smoked hung curd and spices.',280.00,1,'/assets/images/food-starter.svg',15,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(2,1,1,'Crispy Corn & Pepper','Golden sweet corn kernels tossed with cracked pepper, scallions and lime.',220.00,4,'/assets/images/food-starter.svg',12,1,0,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(3,1,1,'Chicken Malai Kebab','Succulent chicken morsels roasted in creamy cardamom cashew marinade.',340.00,2,'/assets/images/food-nonveg.svg',18,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(4,1,2,'Butter Paneer Masala','Velvety tomato-cashew gravy finished with cultured butter and kasuri methi.',360.00,1,'/assets/images/food-main.svg',20,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(5,1,2,'Dal Makhani Signature','24-hour slow-simmered black lentils with roasted garlic and cream.',310.00,1,'/assets/images/food-main.svg',15,1,0,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(6,1,2,'Classic Butter Chicken','Tandoor-roasted chicken tikka simmered in rich spiced makhani sauce.',420.00,2,'/assets/images/food-nonveg.svg',22,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(7,1,3,'Garlic Butter Naan','Clay-oven leavened flatbread brushed with garlic herb butter.',75.00,1,'/assets/images/food-bread.svg',8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(8,1,3,'Hyderabadi Veg Biryani','Long-grain basmati rice layered with saffron, mint and seasonal vegetables.',330.00,1,'/assets/images/food-bread.svg',20,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(9,1,3,'Chicken Dum Biryani','Aromatic sealed-pot biryani served with roasted cumin raita.',390.00,2,'/assets/images/food-nonveg.svg',25,1,0,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(10,1,4,'Fresh Mint Lime Cooler','Chilled soda infused with crushed garden mint, lime juice and black salt.',140.00,4,'/assets/images/food-drink.svg',5,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(11,1,4,'Mango Kesaria Lassi','Thick churned yogurt smoothie blended with Alphonso mango and saffron.',165.00,1,'/assets/images/food-drink.svg',6,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(12,1,5,'Warm Gulab Jamun','Cardamom-scented milk dumplings soaked in warm rose-saffron syrup.',150.00,1,'/assets/images/food-dessert.svg',8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705');
 /*!40000 ALTER TABLE `fooditems` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -317,7 +369,7 @@ CREATE TABLE `orderitems` (
   CONSTRAINT `FK_OrderItems_Orders` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`OrderId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `CHK_OrderItems_Money` CHECK (((`UnitPriceSnapshot` >= 0.00) and (`LineTotal` >= 0.00))),
   CONSTRAINT `CHK_OrderItems_Qty` CHECK (((`Quantity` >= 1) and (`Quantity` <= 100)))
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -326,7 +378,7 @@ CREATE TABLE `orderitems` (
 
 LOCK TABLES `orderitems` WRITE;
 /*!40000 ALTER TABLE `orderitems` DISABLE KEYS */;
-INSERT INTO `orderitems` VALUES (1,1,1,'Paneer Tikka Platter',1,280.00,1,280.00),(2,1,4,'Butter Paneer Masala',1,360.00,1,360.00),(3,2,6,'Classic Butter Chicken',2,420.00,1,420.00),(4,2,7,'Garlic Butter Naan',1,75.00,2,150.00),(5,2,8,'Hyderabadi Veg Biryani',1,325.00,1,325.00),(6,3,9,'Chicken Dum Biryani',2,390.00,2,780.00),(7,4,3,'Chicken Malai Kebab',2,340.00,1,340.00),(8,5,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(9,5,11,'Mango Kesaria Lassi',1,165.00,1,165.00),(10,6,6,'Classic Butter Chicken',2,420.00,1,420.00),(11,6,3,'Chicken Malai Kebab',2,340.00,1,340.00),(12,7,4,'Butter Paneer Masala',1,360.00,1,360.00),(13,7,12,'Warm Gulab Jamun',1,150.00,1,150.00),(14,8,2,'Crispy Corn & Pepper',4,220.00,2,440.00),(15,8,10,'Fresh Mint Lime Cooler',4,140.00,1,140.00);
+INSERT INTO `orderitems` VALUES (1,1,1,'Paneer Tikka Platter',1,280.00,1,280.00),(2,1,4,'Butter Paneer Masala',1,360.00,1,360.00),(3,2,6,'Classic Butter Chicken',2,420.00,1,420.00),(4,2,7,'Garlic Butter Naan',1,75.00,2,150.00),(5,2,8,'Hyderabadi Veg Biryani',1,325.00,1,325.00),(6,3,9,'Chicken Dum Biryani',2,390.00,2,780.00),(7,4,3,'Chicken Malai Kebab',2,340.00,1,340.00),(8,5,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(9,5,11,'Mango Kesaria Lassi',1,165.00,1,165.00),(10,6,6,'Classic Butter Chicken',2,420.00,1,420.00),(11,6,3,'Chicken Malai Kebab',2,340.00,1,340.00),(12,7,4,'Butter Paneer Masala',1,360.00,1,360.00),(13,7,12,'Warm Gulab Jamun',1,150.00,1,150.00),(14,8,2,'Crispy Corn & Pepper',4,220.00,2,440.00),(15,8,10,'Fresh Mint Lime Cooler',4,140.00,1,140.00),(16,9,1,'Paneer Tikka Platter',1,280.00,1,280.00),(17,9,5,'Dal Makhani Signature',1,310.00,1,310.00),(18,9,10,'Fresh Mint Lime Cooler',4,120.00,1,120.00),(19,10,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(20,10,7,'Garlic Butter Naan',1,75.00,1,75.00),(21,10,12,'Warm Gulab Jamun',1,130.00,1,130.00);
 /*!40000 ALTER TABLE `orderitems` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -369,7 +421,7 @@ CREATE TABLE `orders` (
   CONSTRAINT `FK_Orders_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `FK_Orders_Tables` FOREIGN KEY (`TableId`) REFERENCES `restauranttables` (`TableId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `CHK_Orders_Amounts` CHECK (((`SubtotalAmount` >= 0.00) and (`TaxAmount` >= 0.00) and (`GrandTotal` >= 0.00)))
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -378,7 +430,7 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES (1,'ORD-20261217-BIT001',1,1,1,5,1,640.00,0.00,0.00,640.00,NULL,NULL,'2026-12-17 08:33:51.910','2026-12-17 08:33:51.910','2026-12-17 08:33:51.910','2026-12-17 08:33:51.910','2026-12-17 08:33:51.910',NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(2,'ORD-20261218-BIT002',1,2,2,5,1,895.00,0.00,0.00,895.00,'Extra butter on naan',NULL,'2026-12-18 08:33:51.910','2026-12-18 08:33:51.910','2026-12-18 08:33:51.910','2026-12-18 08:33:51.910','2026-12-18 08:33:51.910',NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(3,'ORD-20261219-BIT003',1,5,4,5,1,780.00,0.00,0.00,780.00,NULL,NULL,'2026-12-19 08:33:51.910','2026-12-19 08:33:51.910','2026-12-19 08:33:51.910','2026-12-19 08:33:51.910','2026-12-19 08:33:51.910',NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(4,'ORD-20261220-BIT004',1,6,5,6,1,340.00,0.00,0.00,340.00,NULL,'Guest changed mind','2026-12-20 08:33:51.910',NULL,NULL,NULL,NULL,'2026-12-20 08:33:51.910','2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(5,'ORD-20261221-BIT005',1,1,1,4,1,495.00,0.00,0.00,495.00,'Serve lassi chilled',NULL,'2026-12-21 07:53:51.910','2026-12-21 07:56:51.910','2026-12-21 08:01:51.910','2026-12-21 08:23:51.910',NULL,NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(6,'ORD-20261221-BIT006',1,2,2,3,1,760.00,0.00,0.00,760.00,'Medium spicy',NULL,'2026-12-21 08:11:51.910','2026-12-21 08:13:51.910','2026-12-21 08:17:51.910',NULL,NULL,NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(7,'ORD-20261221-BIT007',1,3,3,2,1,510.00,0.00,0.00,510.00,NULL,NULL,'2026-12-21 08:23:51.910','2026-12-21 08:25:51.910',NULL,NULL,NULL,NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910'),(8,'ORD-20261221-BIT008',1,4,4,1,1,580.00,0.00,0.00,580.00,'Less oil, no onions',NULL,'2026-12-21 08:31:51.910',NULL,NULL,NULL,NULL,NULL,'2026-12-21 08:33:51.910','2026-12-21 08:33:51.910');
+INSERT INTO `orders` VALUES (1,'ORD-20261217-BIT001',1,1,1,5,1,640.00,0.00,0.00,640.00,NULL,NULL,'2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(2,'ORD-20261218-BIT002',1,2,2,5,1,895.00,0.00,0.00,895.00,'Extra butter on naan',NULL,'2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(3,'ORD-20261219-BIT003',1,5,4,5,1,780.00,0.00,0.00,780.00,NULL,NULL,'2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(4,'ORD-20261220-BIT004',1,6,5,6,1,340.00,0.00,0.00,340.00,NULL,'Guest changed mind','2026-12-20 09:34:41.708',NULL,NULL,NULL,NULL,'2026-12-20 09:34:41.708','2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(5,'ORD-20261221-BIT005',1,1,1,5,1,495.00,0.00,0.00,495.00,'Serve lassi chilled',NULL,'2026-12-21 08:54:41.708','2026-12-21 08:57:41.708','2026-12-21 09:02:41.708','2026-12-21 09:24:41.708','2026-12-21 09:42:30.831',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:30.831'),(6,'ORD-20261221-BIT006',1,2,2,5,1,760.00,0.00,0.00,760.00,'Medium spicy',NULL,'2026-12-21 09:12:41.708','2026-12-21 09:14:41.708','2026-12-21 09:18:41.708','2026-12-21 09:43:34.658','2026-12-21 09:43:41.333',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:43:41.333'),(7,'ORD-20261221-BIT007',1,3,3,6,1,510.00,0.00,0.00,510.00,NULL,'order can','2026-12-21 09:24:41.708','2026-12-21 09:26:41.708',NULL,NULL,NULL,'2026-12-21 09:43:10.649','2026-12-21 09:34:41.708','2026-12-21 09:43:10.649'),(8,'ORD-20261221-BIT008',1,4,4,5,1,580.00,0.00,0.00,580.00,'Less oil, no onions',NULL,'2026-12-21 09:32:41.708','2026-12-21 09:42:47.382','2026-12-21 09:42:49.248','2026-12-21 09:42:50.949','2026-12-21 09:42:55.064',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:55.064'),(9,'ORD-20261221-BIT009',1,5,3,5,1,710.00,0.00,0.00,710.00,'Served hot',NULL,'2026-12-21 08:04:42.179','2026-12-21 08:07:42.179','2026-12-21 08:14:42.179','2026-12-21 08:32:42.179','2026-12-21 08:39:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179'),(10,'ORD-20261221-BIT010',1,6,5,5,1,535.00,0.00,0.00,535.00,NULL,NULL,'2026-12-21 07:04:42.179','2026-12-21 07:08:42.179','2026-12-21 07:16:42.179','2026-12-21 07:34:42.179','2026-12-21 07:42:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -402,7 +454,7 @@ CREATE TABLE `orderstatushistory` (
   KEY `FK_OrderStatusHistory_AdminUsers` (`ChangedByAdminUserId`),
   CONSTRAINT `FK_OrderStatusHistory_AdminUsers` FOREIGN KEY (`ChangedByAdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `FK_OrderStatusHistory_Orders` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`OrderId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -411,7 +463,7 @@ CREATE TABLE `orderstatushistory` (
 
 LOCK TABLES `orderstatushistory` WRITE;
 /*!40000 ALTER TABLE `orderstatushistory` DISABLE KEYS */;
-INSERT INTO `orderstatushistory` VALUES (1,1,NULL,1,NULL,'Order placed directly by customer','2026-12-17 08:33:51.916'),(2,1,1,5,1,'Completed & served','2026-12-17 08:33:51.916'),(3,2,NULL,1,NULL,'Order placed directly by customer','2026-12-18 08:33:51.916'),(4,2,1,5,1,'Completed & served','2026-12-18 08:33:51.916'),(5,3,NULL,1,NULL,'Order placed directly by customer','2026-12-19 08:33:51.916'),(6,3,1,5,1,'Completed & served','2026-12-19 08:33:51.916'),(7,4,NULL,1,NULL,'Order placed directly by customer','2026-12-20 08:33:51.916'),(8,4,1,6,1,'Guest changed mind','2026-12-20 08:33:51.916'),(9,5,NULL,1,NULL,'Order placed directly by customer','2026-12-21 07:53:51.916'),(10,5,1,4,1,'Ready for table T01','2026-12-21 08:23:51.916'),(11,6,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:11:51.916'),(12,6,1,3,1,'Preparing in kitchen','2026-12-21 08:17:51.916'),(13,7,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:23:51.916'),(14,7,1,2,1,'Accepted by counter','2026-12-21 08:25:51.916'),(15,8,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:31:51.916');
+INSERT INTO `orderstatushistory` VALUES (1,1,NULL,1,NULL,'Order placed directly by customer','2026-12-17 09:34:41.711'),(2,1,1,5,1,'Completed & served','2026-12-17 09:34:41.711'),(3,2,NULL,1,NULL,'Order placed directly by customer','2026-12-18 09:34:41.711'),(4,2,1,5,1,'Completed & served','2026-12-18 09:34:41.711'),(5,3,NULL,1,NULL,'Order placed directly by customer','2026-12-19 09:34:41.711'),(6,3,1,5,1,'Completed & served','2026-12-19 09:34:41.711'),(7,4,NULL,1,NULL,'Order placed directly by customer','2026-12-20 09:34:41.711'),(8,4,1,6,1,'Guest changed mind','2026-12-20 09:34:41.711'),(9,5,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:54:41.711'),(10,5,1,4,1,'Ready for table T01','2026-12-21 09:24:41.711'),(11,6,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:12:41.711'),(12,6,1,3,1,'Preparing in kitchen','2026-12-21 09:18:41.711'),(13,7,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:24:41.711'),(14,7,1,2,1,'Accepted by counter','2026-12-21 09:26:41.711'),(15,8,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:32:41.711'),(16,9,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:04:42.181'),(17,9,1,5,1,'Completed & served','2026-12-21 08:39:42.181'),(18,10,NULL,1,NULL,'Order placed directly by customer','2026-12-21 07:04:42.181'),(19,10,1,5,1,'Completed & served','2026-12-21 07:42:42.181'),(20,5,4,5,1,NULL,'2026-12-21 09:42:30.831'),(21,8,1,2,1,NULL,'2026-12-21 09:42:47.447'),(22,8,2,3,1,NULL,'2026-12-21 09:42:49.291'),(23,8,3,4,1,NULL,'2026-12-21 09:42:50.950'),(24,8,4,5,1,NULL,'2026-12-21 09:42:55.064'),(25,7,2,6,1,'order can','2026-12-21 09:43:10.650'),(26,6,3,4,1,NULL,'2026-12-21 09:43:34.658'),(27,6,4,5,1,NULL,'2026-12-21 09:43:41.374');
 /*!40000 ALTER TABLE `orderstatushistory` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -469,7 +521,7 @@ CREATE TABLE `refreshtokens` (
   KEY `IX_RefreshTokens_AdminUserId` (`AdminUserId`),
   KEY `IX_RefreshTokens_ExpiresAtUtc` (`ExpiresAtUtc`),
   CONSTRAINT `FK_RefreshTokens_AdminUsers` FOREIGN KEY (`AdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -478,7 +530,7 @@ CREATE TABLE `refreshtokens` (
 
 LOCK TABLES `refreshtokens` WRITE;
 /*!40000 ALTER TABLE `refreshtokens` DISABLE KEYS */;
-INSERT INTO `refreshtokens` VALUES (1,1,'ed2acd4105747c7cd0a7c960b7034a68a3ea6a7a0ce80ad8ab8414374ce1a45ebe782ae5afe8f934ddc7b3cfd8f2079cd1ab44e97b2d418fbbaa6a52f6e9cdb9','2026-12-28 08:31:15.349',1,'2026-12-21 08:31:29.300','::1','2026-12-21 08:31:15.358');
+INSERT INTO `refreshtokens` VALUES (1,1,'7ded976d3aa92cf6a589b8f3f64b0310aa59d44b903683e7664e06b8353896ffb34b23ee2b60c6dd5b41e0524abdbfaefadd4fefbacc93ae77e9938552b20ed0','2026-12-28 09:23:43.490',1,'2026-12-21 09:23:58.382','::1','2026-12-21 09:23:43.494'),(2,1,'e0904598a3a7e9a5da52f19d0f96145ce11e342ac210098b0c7560a5718f0bcb0f5045d2a0f799eeb22de4657c062f17c723c495b522f9ed3bc9148cf5a45388','2026-12-28 09:31:03.496',1,'2026-12-21 09:31:22.195','::1','2026-12-21 09:31:03.499'),(3,1,'7cc67206d23bd8cc635d718b24d507c611432ff774b128141fc0ab26bb4a1a2c8853edb83e9172f7980080431f66d52d00dcc1f29ff6138d336edb84ef30705f','2026-12-28 09:31:37.291',1,'2026-12-21 09:33:24.150','::1','2026-12-21 09:31:37.291'),(4,1,'cd90f1ee1abd4be0103aa181665bb00712a040522fe522480132bd2aa3d392a913bd5f68015bd4627db9c168f7b0d445a9a637c3b5d8ef934bc6f6a9bbc18b69','2026-12-28 09:39:39.774',1,'2026-12-21 09:47:04.088','::1','2026-12-21 09:39:39.778'),(5,1,'c2b4c5538ba97311a7511d7499eff68001ab1ec1671f45c15abda633faf71e4cb9d6116e4554f8e7023ae4e6ea72481a1f7fb758ee497b38ceaec2534e8cfb68','2026-12-28 09:52:15.187',0,NULL,'::1','2026-12-21 09:52:15.191'),(6,1,'46bf66394a9a6c437f178fc1f3f29c8387a145c2128623b52cb3e0d50f3bfa4ebebfc4a52577b0186a3b2cb1de2930d5d28137551f8fe4770d57c6634af93308','2026-12-28 09:59:53.301',0,NULL,'127.0.0.1','2026-12-21 09:59:53.304'),(7,1,'99748a5ebfe4f775d471a7497c2de259ded81e541c76674b107cf9f32b5d1464d701fcdd8bcebed2542ec5339290b6b789a2dbea557bfa863b6ff30bb9d9eff8','2026-12-28 10:00:34.121',0,NULL,'127.0.0.1','2026-12-21 10:00:34.121'),(8,1,'ec48df3d617bb776e8d7dc6443d9c73c098b1627fae022e58ae344fe331d08a19907acaf6add9146cb1226b467e088d502053aec053026a72dbc9d94280fd994','2026-12-28 10:00:52.649',0,NULL,'127.0.0.1','2026-12-21 10:00:52.649'),(9,1,'ca377a401fa899490fc25794ee55b68f4c695454a13a64ee0d677226954ad6e65d2fd986b6b9a84098d44425db64cab34bdc67bb2e76bd3e632a4b789e667c03','2026-12-28 10:38:04.184',1,'2026-12-21 10:38:11.771','127.0.0.1','2026-12-21 10:38:04.188'),(10,1,'2ced073c6d18a698d3c1a456532e245f375b54100be8a1a05b40e3e2d22d67c84756cddb0d5b817cd748610e9e5e25255451e90353d9a0448a35dc0ca5460a5b','2026-12-28 10:45:22.187',1,'2026-12-21 10:45:31.673','49.200.183.34','2026-12-21 10:45:22.189'),(11,1,'d56d56590210ed4af40187dd884937eb8a51ad3b52f0cfee6b224df520469cf573d64cf3ea1e2f7cab0b9c52b67d136a4f482883cf8e9b6b81b44572c2383d43','2026-12-28 10:47:33.046',1,'2026-12-21 10:48:22.004','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 10:47:33.046');
 /*!40000 ALTER TABLE `refreshtokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -520,7 +572,7 @@ CREATE TABLE `restaurants` (
 
 LOCK TABLES `restaurants` WRITE;
 /*!40000 ALTER TABLE `restaurants` DISABLE KEYS */;
-INSERT INTO `restaurants` VALUES (1,'Bite','Freshly Crafted • Served at Your Table','/assets/images/restaurant-logo.svg',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,'₹','INR',1,1,1,'2026-12-21 08:28:40.769','2026-12-21 08:28:40.769');
+INSERT INTO `restaurants` VALUES (1,'Bite','Freshly Crafted • Served at Your Table','/assets/images/restaurant-logo.svg',NULL,'Gandhi Nagar','Gujarat','382420',NULL,NULL,NULL,5.00,'₹','INR',1,0,1,'2026-12-21 09:17:51.552','2026-12-21 09:52:56.341');
 /*!40000 ALTER TABLE `restaurants` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -550,7 +602,7 @@ CREATE TABLE `restaurantsettings` (
 
 LOCK TABLES `restaurantsettings` WRITE;
 /*!40000 ALTER TABLE `restaurantsettings` DISABLE KEYS */;
-INSERT INTO `restaurantsettings` VALUES (1,1,'LiveOrderPollIntervalSeconds','5','Polling interval in seconds for live order refresh','2026-12-21 08:28:40.780'),(2,1,'SoundAlertEnabled','false','Sound alert disabled','2026-12-21 08:28:40.780'),(3,1,'OrderPrefix','ORD','Prefix used when generating customer order numbers','2026-12-21 08:28:40.780'),(4,1,'AllowNewOrders','true','Master toggle to accept new QR orders','2026-12-21 08:28:40.780'),(5,1,'EstimatedPrepMinutes','20','Average order preparation time shown to customers','2026-12-21 08:28:40.780'),(6,1,'RequireCustomerOtp','false','Direct customer ordering without SMS OTP','2026-12-21 08:28:40.780');
+INSERT INTO `restaurantsettings` VALUES (1,1,'LiveOrderPollIntervalSeconds','5','Polling interval in seconds for live order refresh','2026-12-21 09:17:51.560'),(2,1,'SoundAlertEnabled','false','Sound alert disabled','2026-12-21 09:17:51.560'),(3,1,'OrderPrefix','ORD','Prefix used when generating customer order numbers','2026-12-21 09:17:51.560'),(4,1,'AllowNewOrders','true','Master toggle to accept new QR orders','2026-12-21 09:17:51.560'),(5,1,'EstimatedPrepMinutes','20','Average order preparation time shown to customers','2026-12-21 09:17:51.560'),(6,1,'RequireCustomerOtp','false','Direct customer ordering without SMS OTP','2026-12-21 09:17:51.560');
 /*!40000 ALTER TABLE `restaurantsettings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -586,7 +638,7 @@ CREATE TABLE `restauranttables` (
 
 LOCK TABLES `restauranttables` WRITE;
 /*!40000 ALTER TABLE `restauranttables` DISABLE KEYS */;
-INSERT INTO `restauranttables` VALUES (1,1,'T01','Window Table 1',2,'Ground Floor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892'),(2,1,'T02','Center Table 2',4,'Ground Floor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892'),(3,1,'T03','Family Booth 3',6,'Ground Floor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892'),(4,1,'T04','Garden Patio 4',4,'Outdoor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892'),(5,1,'T05','Lounge Table 5',4,'First Floor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892'),(6,1,'T06','Private Corner 6',8,'First Floor',1,0,'2026-12-21 08:33:51.892','2026-12-21 08:33:51.892');
+INSERT INTO `restauranttables` VALUES (1,1,'T01','Window Table 1',2,'Ground Floor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697'),(2,1,'T02','Center Table 2',4,'Ground Floor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697'),(3,1,'T03','Family Booth 3',6,'Ground Floor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697'),(4,1,'T04','Garden Patio 4',4,'Outdoor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697'),(5,1,'T05','Lounge Table 5',4,'First Floor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697'),(6,1,'T06','Private Corner 6',8,'First Floor',1,0,'2026-12-21 09:34:41.697','2026-12-21 09:34:41.697');
 /*!40000 ALTER TABLE `restauranttables` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -614,7 +666,7 @@ CREATE TABLE `roles` (
 
 LOCK TABLES `roles` WRITE;
 /*!40000 ALTER TABLE `roles` DISABLE KEYS */;
-INSERT INTO `roles` VALUES (1,'SuperAdmin','Full system administration including settings and user control',1,'2026-12-21 08:28:40.765'),(2,'Admin','Order management, menu, tables, QR codes and business reports',1,'2026-12-21 08:28:40.765');
+INSERT INTO `roles` VALUES (1,'SuperAdmin','Full system administration including settings and user control',1,'2026-12-21 09:17:51.550'),(2,'Admin','Order management, menu, tables, QR codes and business reports',1,'2026-12-21 09:17:51.550');
 /*!40000 ALTER TABLE `roles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -646,7 +698,7 @@ CREATE TABLE `tableqrcodes` (
   CONSTRAINT `FK_TableQrCodes_AdminUsers` FOREIGN KEY (`IssuedByAdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `FK_TableQrCodes_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `FK_TableQrCodes_Tables` FOREIGN KEY (`TableId`) REFERENCES `restauranttables` (`TableId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -655,6 +707,7 @@ CREATE TABLE `tableqrcodes` (
 
 LOCK TABLES `tableqrcodes` WRITE;
 /*!40000 ALTER TABLE `tableqrcodes` DISABLE KEYS */;
+INSERT INTO `tableqrcodes` VALUES (1,2,1,1,'2068629d5787910fd6c3ae0173f30b1218ac30d41f0a2b5944caa49548f6b698c0ad8736a974651f59a2dc7b998dd9b07dd032bec33b194612f534dc6ba3f847','L7FKRBiaqAT1ZEIXm9-mMg','v1.u43TYTKotFj+Y2Pd.7h/QyZKCrWAg86gHsh+7DQ==.8Io8aiQopclKXA4wIODTDtgJ5x0Vy/4Ps1jdlZXBHXgjacKFA7sG/2fFuKXVkm4o160MXT5tHSsdiSSipvVUqEAv1E+w6OshHGX6oHaZsiUb3g==',1,'2026-12-21 09:39:52.509',NULL,1),(2,1,1,1,'67c0e377540b61fd8769e981e8bc5a677551f412a27ff4373cd1886dff287f8734e645275afd1a5cd11b1d935ac6452e17157414666d12e7c83dbf5d46902682','LBTKO281EgEETIKgzYmdEQ','v1.hykkwMA1MLgoHFYr.3dVBmGGqO7Oc6o43kB38oQ==.6Zajpvxzl0BtGF+DW0TM9E/RfZ/Fr2Gusb98mjpjuKxgLVbXhuOLfkdhFy9TrscUQvmC7WBGnHtimx9oT7GsMK5A0TFgjbXghCRu10LMgIyWpw==',0,'2026-12-21 09:59:59.876','2026-12-21 10:00:34.369',1),(3,1,1,2,'a58285c7245a704e6a137d00699a2d3d352c8a85fb0fe2b8235a48aa034e728a8e298dae84d6bb87e6b7eb2d8c8683ebad9e005af473e64cccc6df01f400c417','SmNxTFnsKWHWLRcp7O2Jcw','v1.H7mKOqnQYrJRlH81.E9rmmzpdZIOK1qRpisStJg==.n9THmssBnx2XxThgdyGdcyfSttIP0Qg/3OYd5dmHx6zXmYaHAQhvcsAF/Q77RizpR7VfVJrQtHkmWQEGuxfvQhUwBi+MWvJ1KYLCAzcJalrNyQ==',1,'2026-12-21 10:00:34.369',NULL,1);
 /*!40000 ALTER TABLE `tableqrcodes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -684,7 +737,7 @@ CREATE TABLE `userroles` (
 
 LOCK TABLES `userroles` WRITE;
 /*!40000 ALTER TABLE `userroles` DISABLE KEYS */;
-INSERT INTO `userroles` VALUES (1,1,'2026-12-21 08:28:40.776',1,NULL);
+INSERT INTO `userroles` VALUES (1,1,'2026-12-21 09:17:51.555',1,NULL);
 /*!40000 ALTER TABLE `userroles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1655,6 +1708,191 @@ BEGIN
       AND o.OrderedAt >= DATE_SUB(p_TodayStartUtc, INTERVAL 11 MONTH)
     GROUP BY DATE_FORMAT(o.OrderedAt, '%Y-%m')
     ORDER BY YearMonthLabel;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_ErrorLog_GetById` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE PROCEDURE `sp_ErrorLog_GetById`(
+    IN p_ErrorLogId BIGINT
+)
+BEGIN
+    SELECT e.ErrorLogId, e.CorrelationId, e.SourceApp, e.Environment, e.Severity, e.ErrorCode,
+           e.RestaurantId, e.AdminUserId, e.Username,
+           e.HttpMethod, e.RequestPath, e.QueryString, e.StatusCode,
+           e.ControllerName, e.ActionName,
+           e.ExceptionType, e.Message, e.InnerExceptionType, e.InnerExceptionMessage,
+           e.StackTrace, e.RequestBody, e.HeadersJson,
+           e.IpAddress, e.UserAgent, e.MachineName, e.AdditionalDataJson, e.CreatedAt
+    FROM `ErrorLogs` e
+    WHERE e.ErrorLogId = p_ErrorLogId
+    LIMIT 1;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_ErrorLog_GetPaged` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE PROCEDURE `sp_ErrorLog_GetPaged`(
+    IN p_RestaurantId INT,
+    IN p_SourceApp VARCHAR(30),
+    IN p_Severity VARCHAR(20),
+    IN p_SearchTerm VARCHAR(100),
+    IN p_FromDate DATE,
+    IN p_ToDate DATE,
+    IN p_PageNumber INT,
+    IN p_PageSize INT
+)
+BEGIN
+    DECLARE v_Offset INT;
+    DECLARE v_SafePageSize INT;
+    SET v_SafePageSize = LEAST(GREATEST(COALESCE(p_PageSize, 25), 1), 200);
+    SET v_Offset = (GREATEST(COALESCE(p_PageNumber, 1), 1) - 1) * v_SafePageSize;
+
+    -- RS1: Total count
+    SELECT COUNT(*) AS TotalCount
+    FROM `ErrorLogs` e
+    WHERE (p_RestaurantId IS NULL OR e.RestaurantId = p_RestaurantId OR e.RestaurantId IS NULL)
+      AND (p_SourceApp IS NULL OR p_SourceApp = '' OR e.SourceApp = p_SourceApp)
+      AND (p_Severity IS NULL OR p_Severity = '' OR e.Severity = p_Severity)
+      AND (p_FromDate IS NULL OR DATE(e.CreatedAt) >= p_FromDate)
+      AND (p_ToDate IS NULL OR DATE(e.CreatedAt) <= p_ToDate)
+      AND (p_SearchTerm IS NULL OR p_SearchTerm = ''
+           OR COALESCE(e.CorrelationId, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR e.ExceptionType LIKE CONCAT('%', p_SearchTerm, '%')
+           OR e.Message LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.RequestPath, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.Username, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.ErrorCode, '') LIKE CONCAT('%', p_SearchTerm, '%'));
+
+    -- RS2: Paged summary rows
+    SELECT e.ErrorLogId, e.CorrelationId, e.SourceApp, e.Environment, e.Severity, e.ErrorCode,
+           e.RestaurantId, e.AdminUserId, e.Username,
+           e.HttpMethod, e.RequestPath, e.QueryString, e.StatusCode,
+           e.ControllerName, e.ActionName,
+           e.ExceptionType, e.Message, e.InnerExceptionType, e.InnerExceptionMessage,
+           e.IpAddress, e.UserAgent, e.MachineName, e.CreatedAt
+    FROM `ErrorLogs` e
+    WHERE (p_RestaurantId IS NULL OR e.RestaurantId = p_RestaurantId OR e.RestaurantId IS NULL)
+      AND (p_SourceApp IS NULL OR p_SourceApp = '' OR e.SourceApp = p_SourceApp)
+      AND (p_Severity IS NULL OR p_Severity = '' OR e.Severity = p_Severity)
+      AND (p_FromDate IS NULL OR DATE(e.CreatedAt) >= p_FromDate)
+      AND (p_ToDate IS NULL OR DATE(e.CreatedAt) <= p_ToDate)
+      AND (p_SearchTerm IS NULL OR p_SearchTerm = ''
+           OR COALESCE(e.CorrelationId, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR e.ExceptionType LIKE CONCAT('%', p_SearchTerm, '%')
+           OR e.Message LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.RequestPath, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.Username, '') LIKE CONCAT('%', p_SearchTerm, '%')
+           OR COALESCE(e.ErrorCode, '') LIKE CONCAT('%', p_SearchTerm, '%'))
+    ORDER BY e.CreatedAt DESC, e.ErrorLogId DESC
+    LIMIT v_SafePageSize OFFSET v_Offset;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_ErrorLog_Insert` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE PROCEDURE `sp_ErrorLog_Insert`(
+    IN p_CorrelationId VARCHAR(64),
+    IN p_SourceApp VARCHAR(30),
+    IN p_Environment VARCHAR(30),
+    IN p_Severity VARCHAR(20),
+    IN p_ErrorCode VARCHAR(50),
+    IN p_RestaurantId INT,
+    IN p_AdminUserId INT,
+    IN p_Username VARCHAR(100),
+    IN p_HttpMethod VARCHAR(10),
+    IN p_RequestPath VARCHAR(500),
+    IN p_QueryString VARCHAR(500),
+    IN p_StatusCode INT,
+    IN p_ControllerName VARCHAR(100),
+    IN p_ActionName VARCHAR(100),
+    IN p_ExceptionType VARCHAR(250),
+    IN p_Message VARCHAR(2000),
+    IN p_InnerExceptionType VARCHAR(250),
+    IN p_InnerExceptionMessage VARCHAR(2000),
+    IN p_StackTrace LONGTEXT,
+    IN p_RequestBody TEXT,
+    IN p_HeadersJson TEXT,
+    IN p_IpAddress VARCHAR(64),
+    IN p_UserAgent VARCHAR(500),
+    IN p_MachineName VARCHAR(100),
+    IN p_AdditionalDataJson JSON,
+    OUT p_NewErrorLogId BIGINT
+)
+BEGIN
+    INSERT INTO `ErrorLogs` (
+        `CorrelationId`, `SourceApp`, `Environment`, `Severity`, `ErrorCode`,
+        `RestaurantId`, `AdminUserId`, `Username`,
+        `HttpMethod`, `RequestPath`, `QueryString`, `StatusCode`,
+        `ControllerName`, `ActionName`,
+        `ExceptionType`, `Message`, `InnerExceptionType`, `InnerExceptionMessage`,
+        `StackTrace`, `RequestBody`, `HeadersJson`,
+        `IpAddress`, `UserAgent`, `MachineName`, `AdditionalDataJson`,
+        `CreatedAt`
+    )
+    VALUES (
+        LEFT(NULLIF(p_CorrelationId, ''), 64),
+        LEFT(COALESCE(NULLIF(p_SourceApp, ''), 'Bite.API'), 30),
+        LEFT(NULLIF(p_Environment, ''), 30),
+        LEFT(COALESCE(NULLIF(p_Severity, ''), 'Error'), 20),
+        LEFT(NULLIF(p_ErrorCode, ''), 50),
+        p_RestaurantId,
+        p_AdminUserId,
+        LEFT(NULLIF(p_Username, ''), 100),
+        LEFT(NULLIF(p_HttpMethod, ''), 10),
+        LEFT(NULLIF(p_RequestPath, ''), 500),
+        LEFT(NULLIF(p_QueryString, ''), 500),
+        p_StatusCode,
+        LEFT(NULLIF(p_ControllerName, ''), 100),
+        LEFT(NULLIF(p_ActionName, ''), 100),
+        LEFT(COALESCE(NULLIF(p_ExceptionType, ''), 'System.Exception'), 250),
+        LEFT(COALESCE(NULLIF(p_Message, ''), 'Unhandled error'), 2000),
+        LEFT(NULLIF(p_InnerExceptionType, ''), 250),
+        LEFT(NULLIF(p_InnerExceptionMessage, ''), 2000),
+        p_StackTrace,
+        p_RequestBody,
+        p_HeadersJson,
+        LEFT(NULLIF(p_IpAddress, ''), 64),
+        LEFT(NULLIF(p_UserAgent, ''), 500),
+        LEFT(NULLIF(p_MachineName, ''), 100),
+        p_AdditionalDataJson,
+        UTC_TIMESTAMP(3)
+    );
+
+    SET p_NewErrorLogId = LAST_INSERT_ID();
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -3105,4 +3343,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-21 14:09:43
+-- Dump completed on 2026-12-21 16:45:43
