@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
@@ -142,6 +143,15 @@ builder.Services.AddScoped<ICommonApiService, CommonApiService>();
 builder.Services.AddSingleton<IBrandingService, BrandingService>();
 
 var app = builder.Build();
+
+// Trust reverse-proxy headers (Cloudflare Tunnel / Nginx) so Scheme=https and client IP resolve accurately
+var forwardedHeadersOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
 app.UseMiddleware<WebExceptionMiddleware>();
 app.UseMiddleware<WebSecurityHeadersMiddleware>();
