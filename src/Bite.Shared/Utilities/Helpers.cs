@@ -120,6 +120,43 @@ public static class PasswordPolicyValidator
     }
 }
 
+public static class TimeZoneHelper
+{
+    private static readonly TimeZoneInfo IstZone = ResolveIstZone();
+
+    public static DateTime NowIst => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, IstZone);
+
+    public static DateTime ToIst(DateTime utc)
+    {
+        var dt = utc.Kind == DateTimeKind.Utc ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(dt, IstZone);
+    }
+
+    public static string FormatIst(DateTime utc, string format = "dd MMM yyyy, hh:mm tt") =>
+        ToIst(utc).ToString(format, CultureInfo.InvariantCulture);
+
+    public static (DateTime StartUtc, DateTime EndUtc) GetIstDayBoundsUtc(DateTime? istDate = null)
+    {
+        var dayStartIst = (istDate ?? NowIst).Date;
+        var startUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(dayStartIst, DateTimeKind.Unspecified), IstZone);
+        var endUtc = startUtc.AddDays(1);
+        return (startUtc, endUtc);
+    }
+
+    private static TimeZoneInfo ResolveIstZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(
+                OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
+        }
+        catch
+        {
+            return TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromMinutes(330), "India Standard Time", "IST");
+        }
+    }
+}
+
 public static class OrderNumberGenerator
 {
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -127,7 +164,7 @@ public static class OrderNumberGenerator
     public static string Generate(string prefix = "ORD")
     {
         var cleanPrefix = string.IsNullOrWhiteSpace(prefix) ? "ORD" : prefix.Trim().ToUpperInvariant();
-        var datePart = DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var datePart = TimeZoneHelper.NowIst.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
         Span<byte> bytes = stackalloc byte[6];
         RandomNumberGenerator.Fill(bytes);
         Span<char> suffix = stackalloc char[6];

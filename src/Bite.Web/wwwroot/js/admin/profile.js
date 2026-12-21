@@ -92,12 +92,52 @@
             var p = $item.attr('data-pin') || '';
             if (c) $city.val(c);
             if (s) $state.val(s);
-            if (p && !$postal.val().trim()) {
+            if (p) {
                 $postal.val(p);
                 lastLookedUpPin = p;
-                setPinStatus('<i class="fa-solid fa-circle-check me-1"></i>' + AppAjax.escapeHtml(c + ', ' + s), 'text-success');
+                setPinStatus('<i class="fa-solid fa-circle-check me-1"></i>Updated PIN: <strong>' + AppAjax.escapeHtml(p) + '</strong> (' + AppAjax.escapeHtml(c + ', ' + s) + ', editable)', 'text-success');
             }
             closeMenu($cityMenu);
+        }
+
+        var cityAutoPinSeq = 0;
+        var cityAtFocus = '';
+        var stateAtFocus = '';
+        $city.on('focus', function () { cityAtFocus = ($city.val() || '').trim(); });
+        $state.on('focus', function () { stateAtFocus = ($state.val() || '').trim(); });
+
+        function syncPostalFromCityAndState(forceCheck) {
+            var c = ($city.val() || '').trim();
+            var s = ($state.val() || '').trim();
+            if (c.length < 2) return;
+            if (!forceCheck && c.toLowerCase() === cityAtFocus.toLowerCase() && s.toLowerCase() === stateAtFocus.toLowerCase()) {
+                return;
+            }
+
+            var seq = ++cityAutoPinSeq;
+            AppAjax.postJson('/Account/SuggestCities', { query: c }, { silent: true }).done(function (res) {
+                if (seq !== cityAutoPinSeq) return;
+                var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+                if (!list.length) return;
+
+                // Prefer exact city + state match, then exact city match
+                var match = list.find(function (item) {
+                    return item.postalCode
+                        && item.city.toLowerCase() === c.toLowerCase()
+                        && (!s || item.state.toLowerCase() === s.toLowerCase());
+                }) || list.find(function (item) {
+                    return item.postalCode && item.city.toLowerCase() === c.toLowerCase();
+                });
+
+                if (match && match.postalCode && $postal.val().trim() !== match.postalCode) {
+                    $postal.val(match.postalCode);
+                    lastLookedUpPin = match.postalCode;
+                    cityAtFocus = c;
+                    stateAtFocus = s || match.state;
+                    if (!s && match.state) $state.val(match.state);
+                    setPinStatus('<i class="fa-solid fa-circle-check me-1"></i>Updated PIN: <strong>' + AppAjax.escapeHtml(match.postalCode) + '</strong> for ' + AppAjax.escapeHtml(match.city + ', ' + match.state) + ' (editable)', 'text-success');
+                }
+            });
         }
 
         function selectState($item) {
@@ -221,10 +261,18 @@
         });
 
         $city.on('blur', function () {
-            window.setTimeout(function () { closeMenu($cityMenu); }, 160);
+            window.setTimeout(function () {
+                closeMenu($cityMenu);
+                syncPostalFromCityAndState();
+            }, 180);
         });
         $state.on('blur', function () {
-            window.setTimeout(function () { closeMenu($stateMenu); }, 160);
+            window.setTimeout(function () {
+                closeMenu($stateMenu);
+            }, 160);
+        });
+        $state.on('change', function () {
+            syncPostalFromCityAndState();
         });
     }
 

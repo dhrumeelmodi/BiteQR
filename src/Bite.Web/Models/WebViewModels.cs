@@ -84,8 +84,8 @@ public sealed class AdminReportPageViewModel
 {
     public string ActiveReportType { get; set; } = "daily";
     public string PageTitle { get; set; } = "Business Reports & Analytics";
-    public DateTime DefaultFromDate { get; set; } = DateTime.UtcNow.Date.AddDays(-29);
-    public DateTime DefaultToDate { get; set; } = DateTime.UtcNow.Date;
-    public int DefaultYear { get; set; } = DateTime.UtcNow.Year;
+    public DateTime DefaultFromDate { get; set; } = Bite.Shared.Utilities.TimeZoneHelper.NowIst.Date.AddDays(-29);
+    public DateTime DefaultToDate { get; set; } = Bite.Shared.Utilities.TimeZoneHelper.NowIst.Date;
+    public int DefaultYear { get; set; } = Bite.Shared.Utilities.TimeZoneHelper.NowIst.Year;
 }
 

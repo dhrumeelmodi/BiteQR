@@ -19,8 +19,7 @@ public sealed class DashboardService : IDashboardService
 
     public async Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(DashboardRequestDto request, CancellationToken cancellationToken = default)
     {
-        var todayStartUtc = DateTime.UtcNow.Date;
-        var todayEndUtc = todayStartUtc.AddDays(1);
+        var (todayStartUtc, todayEndUtc) = TimeZoneHelper.GetIstDayBoundsUtc();
 
         var sets = await _db.ExecuteMultipleResultSetsAsync("sp_Dashboard_GetSummary",
         [
@@ -114,10 +113,11 @@ public sealed class ReportService : IReportService
     public async Task<ApiResponse<TabularReportDto>> GetReportAsync(ReportFilterRequestDto request, CancellationToken cancellationToken = default)
     {
         var type = (request.ReportType ?? "daily").Trim().ToLowerInvariant();
-        var fromDate = (request.FromDate ?? DateTime.UtcNow.AddDays(-29)).Date;
-        var toDate = (request.ToDate ?? DateTime.UtcNow).Date;
-        var reportDate = (request.ReportDate ?? DateTime.UtcNow).Date;
-        var year = request.Year ?? DateTime.UtcNow.Year;
+        var nowIst = TimeZoneHelper.NowIst;
+        var fromDate = (request.FromDate ?? nowIst.AddDays(-29)).Date;
+        var toDate = (request.ToDate ?? nowIst).Date;
+        var reportDate = (request.ReportDate ?? nowIst).Date;
+        var year = request.Year ?? nowIst.Year;
 
         if (fromDate > toDate)
         {
@@ -470,19 +470,6 @@ public sealed class ReportService : IReportService
         });
     }
 
-    private static string FormatIst(DateTime utc)
-    {
-        var dt = utc.Kind == DateTimeKind.Utc ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
-        try
-        {
-            var tz = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
-            return TimeZoneInfo.ConvertTimeFromUtc(dt, tz).ToString("dd MMM yyyy, hh:mm tt");
-        }
-        catch
-        {
-            return dt.AddHours(5).AddMinutes(30).ToString("dd MMM yyyy, hh:mm tt");
-        }
-    }
+    private static string FormatIst(DateTime utc) => TimeZoneHelper.FormatIst(utc);
 }
 

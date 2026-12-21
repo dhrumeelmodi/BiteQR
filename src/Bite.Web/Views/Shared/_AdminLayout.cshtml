@@ -34,9 +34,9 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="bg-admin">
-    <a class="skip-link" href="#admin-main-content">Skip to main content</a>
+    <a class="skip-link d-print-none" href="#admin-main-content">Skip to main content</a>
 
-    <div class="admin-backdrop d-lg-none" id="admin-sidebar-backdrop"></div>
+    <div class="admin-backdrop d-lg-none d-print-none" id="admin-sidebar-backdrop"></div>
 
     <div class="admin-shell d-flex">
         <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar navigation">
@@ -154,7 +154,7 @@
     </div>
 
     <!-- Mobile Thumb Bottom Dock (< 992px) -->
-    <nav class="admin-mobile-dock d-lg-none" aria-label="Mobile quick navigation">
+    <nav class="admin-mobile-dock d-lg-none d-print-none" aria-label="Mobile quick navigation">
         <a href="/Admin/Dashboard" class="dock-item @(controller == "Admin" ? "active" : "")">
             <i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Home</span>
         </a>
@@ -266,7 +266,7 @@
         </div>
     </div>
 
-    <div id="global-loading-overlay" class="loading-overlay d-none" role="status" aria-live="polite" aria-label="Loading">
+    <div id="global-loading-overlay" class="loading-overlay d-none d-print-none" role="status" aria-live="polite" aria-label="Loading">
         <div class="loading-card">
             <div class="spinner-border spinner-border-sm text-teal" aria-hidden="true"></div>
             <span class="fw-semibold small text-dark">Processing...</span>

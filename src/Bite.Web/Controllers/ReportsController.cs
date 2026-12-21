@@ -70,7 +70,7 @@ public sealed class ReportsController : AdminControllerBase
         }
 
         var safeType = (request.ReportType ?? "report").Replace(" ", "-").ToLowerInvariant();
-        var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmm");
+        var stamp = Bite.Shared.Utilities.TimeZoneHelper.NowIst.ToString("yyyyMMdd-HHmm");
 
         return request.Format switch
         {

@@ -26,9 +26,26 @@ window.AppAjax = (function ($) {
 
     function formatUtcDateTime(iso) {
         if (!iso) return '-';
-        var d = new Date(iso);
+        var raw = String(iso);
+        // Ensure ISO timestamps without timezone suffix are parsed as UTC before converting to IST
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw) && !/[Z+-]\d{2}:?\d{2}$/i.test(raw) && !/Z$/i.test(raw)) {
+            raw += 'Z';
+        }
+        var d = new Date(raw);
         if (isNaN(d.getTime())) return escapeHtml(iso);
-        return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+        try {
+            return d.toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }) + ' IST';
+        } catch (_) {
+            return d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) + ' IST';
+        }
     }
 
     function showAlert(message, type, options) {

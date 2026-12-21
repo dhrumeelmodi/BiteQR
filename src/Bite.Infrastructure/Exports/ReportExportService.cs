@@ -5,6 +5,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
+using Bite.Shared.Utilities;
 
 namespace Bite.Infrastructure.Exports;
 
@@ -22,7 +23,7 @@ public sealed class ReportExportService : IReportExportService
     {
         var sb = new StringBuilder();
         sb.AppendLine($"# {EscapeCsv(report.ReportTitle)}");
-        sb.AppendLine($"# Period: {EscapeCsv(report.PeriodDescription)}");
+        sb.AppendLine($"# Period: {EscapeCsv(report.PeriodDescription)} | Generated (IST): {TimeZoneHelper.FormatIst(report.GeneratedAtUtc)}");
         sb.AppendLine(string.Join(',', report.Columns.Select(EscapeCsv)));
 
         foreach (var row in report.Rows)
@@ -53,7 +54,7 @@ public sealed class ReportExportService : IReportExportService
         sheet.Cell(1, 1).Style.Font.FontSize = 14;
         sheet.Range(1, 1, 1, Math.Max(1, report.Columns.Count)).Merge();
 
-        sheet.Cell(2, 1).Value = $"Period: {report.PeriodDescription} | Generated (IST): {ToIst(report.GeneratedAtUtc):dd MMM yyyy, hh:mm tt}";
+        sheet.Cell(2, 1).Value = $"Period: {report.PeriodDescription} | Generated (IST): {TimeZoneHelper.ToIst(report.GeneratedAtUtc):dd MMM yyyy, hh:mm tt}";
         sheet.Cell(2, 1).Style.Font.Italic = true;
         sheet.Cell(2, 1).Style.Font.FontColor = XLColor.DarkGray;
         sheet.Range(2, 1, 2, Math.Max(1, report.Columns.Count)).Merge();
@@ -129,7 +130,7 @@ public sealed class ReportExportService : IReportExportService
                             c.Item().Text(report.ReportTitle).SemiBold().FontSize(12);
                             c.Item().Text($"Period: {report.PeriodDescription}").FontSize(8.5f).FontColor(Colors.Grey.Darken1);
                         });
-                        row.ConstantItem(170).AlignRight().Text($"Generated (IST):\n{ToIst(report.GeneratedAtUtc):dd MMM yyyy, hh:mm tt}").FontSize(8).FontColor(Colors.Grey.Darken1);
+                        row.ConstantItem(170).AlignRight().Text($"Generated (IST):\n{TimeZoneHelper.ToIst(report.GeneratedAtUtc):dd MMM yyyy, hh:mm tt}").FontSize(8).FontColor(Colors.Grey.Darken1);
                     });
                     col.Item().PaddingVertical(6).LineHorizontal(1).LineColor("#0F766E");
                 });
@@ -201,21 +202,6 @@ public sealed class ReportExportService : IReportExportService
                 });
             });
         }).GeneratePdf();
-    }
-
-    private static DateTime ToIst(DateTime utc)
-    {
-        var dt = utc.Kind == DateTimeKind.Utc ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
-        try
-        {
-            var tz = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
-            return TimeZoneInfo.ConvertTimeFromUtc(dt, tz);
-        }
-        catch
-        {
-            return dt.AddHours(5).AddMinutes(30);
-        }
     }
 
     private static string EscapeCsv(string? value)
