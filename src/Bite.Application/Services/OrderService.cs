@@ -133,7 +133,15 @@ public sealed class OrderService : IOrderService
         if (loaded.Success && loaded.Data is not null)
         {
             await _notifier.NotifyNewOrderAsync(loaded.Data, cancellationToken).ConfigureAwait(false);
-            await _audit.LogAsync(request.RestaurantId, null, "Customer", "ORDER_CREATED", "Order", loaded.Data.OrderNumber, correlationId, null, null, cancellationToken);
+            var orderDetailsJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                customerName = loaded.Data.CustomerName,
+                customerMobile = loaded.Data.CustomerMobile,
+                customerEmail = loaded.Data.CustomerEmail,
+                tableNumber = loaded.Data.TableNumber,
+                grandTotal = loaded.Data.GrandTotal
+            });
+            await _audit.LogAsync(request.RestaurantId, null, "Customer", "ORDER_CREATED", "Order", loaded.Data.OrderNumber, correlationId, request.ClientIpAddress, orderDetailsJson, cancellationToken);
             loaded.Message = "Order placed successfully!";
             loaded.CorrelationId = correlationId;
         }
@@ -248,7 +256,15 @@ public sealed class OrderService : IOrderService
         if (loaded.Success && loaded.Data is not null)
         {
             await _notifier.NotifyOrderStatusChangedAsync(loaded.Data, cancellationToken).ConfigureAwait(false);
-            await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin", "ORDER_STATUS_UPDATED", "Order", loaded.Data.OrderNumber, correlationId, null, null, cancellationToken);
+            var statusDetailsJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                customerName = loaded.Data.CustomerName,
+                customerMobile = loaded.Data.CustomerMobile,
+                tableNumber = loaded.Data.TableNumber,
+                newStatus = request.NewStatus.ToString(),
+                remarks = request.Remarks
+            });
+            await _audit.LogAsync(request.RestaurantId, request.AdminUserId, "Admin", "ORDER_STATUS_UPDATED", "Order", loaded.Data.OrderNumber, correlationId, null, statusDetailsJson, cancellationToken);
             loaded.Message = $"Order status updated to {request.NewStatus}.";
         }
 

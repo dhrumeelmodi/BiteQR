@@ -27,12 +27,6 @@
                 <button type="button" class="btn btn-teal btn-sm" id="btn-print-guide">
                     <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Handbook
                 </button>
-                @if (User.IsInRole(Bite.Domain.Constants.RoleNames.SuperAdmin))
-                {
-                    <a href="/Guide/Developer" class="btn btn-outline-teal btn-sm">
-                        <i class="fa-solid fa-code me-1" aria-hidden="true"></i>Developer Guide
-                    </a>
-                }
             </div>
             <div class="mt-3">
                 <label for="guide-search" class="visually-hidden">Search help topics</label>
@@ -98,9 +92,45 @@
 </section>
 
 <!-- SuperAdmin vs Admin Comparison -->
-<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="roles superadmin admin owner staff permissions difference access audit logs branding api health">
-    <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-user-shield text-teal me-2" aria-hidden="true"></i>Owner (SuperAdmin) vs Staff (Admin) Access</h2>
-    <p class="small text-muted mb-3">Every account has one of two roles so daily staff can run service smoothly while protecting important business settings.</p>
+<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="roles superadmin admin owner staff permissions difference access audit logs branding api health who">
+    <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-user-shield text-teal me-2" aria-hidden="true"></i>Difference Between Admin &amp; SuperAdmin</h2>
+    <p class="small text-muted mb-3">Both roles can run daily restaurant operations smoothly, while only <strong>SuperAdmin</strong> controls owner-level settings, staff accounts, and security records.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="border rounded-4 p-3 h-100" style="background:#f4fbfa;border-color:#b3e1dc !important;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-teal text-white rounded-pill px-3 py-1 fw-bold">SuperAdmin</span>
+                    <span class="small fw-semibold text-dark">Owner / Main Controller</span>
+                </div>
+                <p class="small text-muted mb-2"><strong>Best for:</strong> Restaurant owner, founder, or trusted IT lead.</p>
+                <ul class="small text-dark mb-0 ps-3 d-flex flex-column gap-1">
+                    <li>Has <strong>full control</strong> over the entire system.</li>
+                    <li>Can add, edit, disable, unlock, or remove <strong>Admin</strong> staff accounts (and change roles).</li>
+                    <li>Can edit <strong>restaurant branding</strong>, logo, GST %, address (PIN auto-fill), dietary mode (Pure Veg), and prep-time visibility.</li>
+                    <li>Can inspect <strong>Audit Logs</strong> (including customer order details &amp; device IP) and <strong>Error Logs</strong>.</li>
+                    <li>Can run full <strong>API Health</strong> checks including restricted SuperAdmin endpoints.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="border rounded-4 p-3 h-100 bg-light">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-secondary text-white rounded-pill px-3 py-1 fw-bold">Admin</span>
+                    <span class="small fw-semibold text-dark">Staff / Counter Manager</span>
+                </div>
+                <p class="small text-muted mb-2"><strong>Best for:</strong> Floor managers, cashiers, kitchen supervisors, and daily staff.</p>
+                <ul class="small text-dark mb-0 ps-3 d-flex flex-column gap-1">
+                    <li>Runs <strong>everyday service</strong>: Dashboard, Live Orders, Tables &amp; QR Codes, Categories, Menu Items, and Reports.</li>
+                    <li>Can update <strong>only their own</strong> name, email, and password in <em>My Profile</em>.</li>
+                    <li>Can <strong>view</strong> restaurant branding and the staff list, but <strong>cannot change</strong> them.</li>
+                    <li><strong>Cannot</strong> add/edit/delete staff accounts, access Audit Logs, or view Error Logs.</li>
+                    <li>Keeps daily operations fast while preventing accidental changes to critical business settings.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
     <div class="table-responsive">
         <table class="table table-sm align-middle small mb-0 mobile-cards">
             <thead>
@@ -112,7 +142,7 @@
             </thead>
             <tbody>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables, Categories, Menu Items, Reports &amp; API Health Check</td>
+                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables &amp; QR Codes, Categories, Menu Items &amp; Reports</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                 </tr>
@@ -122,7 +152,7 @@
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Yes</span></td>
                 </tr>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Edit Restaurant Logo, Tagline, GST, Address (with PIN Auto-Fill), Dietary Mode &amp; Prep Time Toggle</td>
+                    <td class="mobile-card-title fw-semibold">Edit Restaurant Logo, Tagline, GST, Address (PIN Auto-Fill), Dietary Mode &amp; Prep Time Toggle</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-light text-muted border rounded-pill px-2 py-1">View Only</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
                 </tr>
@@ -132,9 +162,14 @@
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
                 </tr>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Audit Logs (Who Changed What &amp; When), Error Logs &amp; Developer Guide</td>
+                    <td class="mobile-card-title fw-semibold">Audit Logs (Who Changed What, Customer Details &amp; IP) &amp; Error Logs</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1">No Access</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Full Control</span></td>
+                </tr>
+                <tr>
+                    <td class="mobile-card-title fw-semibold">API Health Monitor (Button beside <code>Live</code>)</td>
+                    <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Standard Checks</span></td>
+                    <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">All Checks (Incl. Logs)</span></td>
                 </tr>
             </tbody>
         </table>

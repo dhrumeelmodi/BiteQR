@@ -74,21 +74,21 @@
 
 <!-- Friendly Human-Readable Audit Detail Modal -->
 <div class="modal fade" id="auditDetailModal" tabindex="-1" aria-labelledby="auditDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:600px;">
+        <div class="modal-content overflow-hidden">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-2 min-w-0">
-                    <span id="ad-icon-wrap" class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:40px;height:40px;font-size:1rem;"></span>
+                    <span id="ad-icon-wrap" class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:42px;height:42px;font-size:1.05rem;"></span>
                     <div class="min-w-0">
                         <h2 class="modal-title h6 fw-bold mb-0 text-truncate" id="auditDetailModalLabel">Activity Details</h2>
-                        <div class="small text-muted" id="ad-event-sub">Event #-</div>
+                        <div class="small text-muted text-truncate" id="ad-event-sub">Event #-</div>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="audit-detail-body"></div>
+            <div class="modal-body" id="audit-detail-body" style="overflow-wrap:anywhere;"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-teal w-100 w-sm-auto" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-teal px-4" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

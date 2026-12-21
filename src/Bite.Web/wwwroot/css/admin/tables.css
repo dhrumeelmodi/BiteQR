@@ -34,16 +34,129 @@
     font-weight: 600;
 }
 
+.qr-print-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 40%),
+        radial-gradient(circle at 85% 85%, rgba(11, 110, 102, 0.10) 0%, rgba(11, 110, 102, 0) 42%),
+        #f2f6f6;
+}
 .qr-standee {
     max-width: 440px;
-    border: 2px solid #0b6e66 !important;
-    background: linear-gradient(180deg, #f4fbfa 0%, #ffffff 32%);
+    border-radius: 1.75rem;
+    overflow: hidden;
+    background: #ffffff;
+    border: 2px solid #0b6e66;
+    box-shadow: 0 24px 60px -20px rgba(6, 78, 71, 0.28), 0 6px 18px rgba(15, 23, 42, 0.06);
 }
+.qr-standee-header {
+    background: linear-gradient(145deg, #0d7a71 0%, #064e48 100%);
+    padding: 1.85rem 1.5rem 1.55rem;
+    position: relative;
+}
+.qr-brand-logo-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: #ffffff;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.14);
+}
+.qr-brand-logo {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+}
+.qr-standee-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(204, 251, 241, 0.92);
+}
+.qr-standee-body {
+    padding: 1.75rem 1.5rem 1.35rem;
+    background: #ffffff;
+}
+.qr-frame {
+    position: relative;
+    display: inline-block;
+    padding: 1rem;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #d5e8e6;
+    box-shadow: 0 10px 30px -12px rgba(11, 110, 102, 0.18);
+}
+.qr-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: #0b6e66;
+    border-style: solid;
+    pointer-events: none;
+}
+.qr-tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 14px; }
+.qr-tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-top-right-radius: 14px; }
+.qr-bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-bottom-left-radius: 14px; }
+.qr-br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 14px; }
 .qr-print-img {
-    width: 280px;
-    height: 280px;
+    width: 256px;
+    height: 256px;
+    display: block;
     image-rendering: pixelated;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+.qr-table-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #e9f6f4;
+    color: #0b6e66;
+    border: 1px solid #b3e1dc;
+    border-radius: 999px;
+    padding: 0.25rem 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.qr-table-title {
+    font-size: clamp(2.1rem, 7vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    line-height: 1.08;
+}
+.qr-info-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #f4f7f8;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 0.26rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #334155;
+}
+.qr-steps-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #475569;
+}
+.qr-standee-footer {
+    background: #f4faf9;
+    border-top: 1px solid #d5e8e6;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.75rem;
+    color: #475569;
 }
 
 @media (max-width: 575.98px) {
@@ -51,9 +164,21 @@
         flex: 1 1 calc(50% - 0.5rem);
         text-align: center;
     }
+    .qr-standee-header { padding: 1.45rem 1.15rem 1.25rem; }
+    .qr-standee-body { padding: 1.35rem 1rem 1.1rem; }
+    .qr-print-img { width: 220px; height: 220px; }
 }
 
 @media print {
-    body { background: #ffffff !important; padding: 0 !important; }
-    .qr-standee { box-shadow: none !important; border: 2px solid #0b6e66 !important; }
+    body, .qr-print-page {
+        background: #ffffff !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .qr-standee {
+        box-shadow: none !important;
+        border: 2px solid #0b6e66 !important;
+        page-break-inside: avoid;
+    }
 }

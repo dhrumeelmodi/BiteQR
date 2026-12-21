@@ -408,6 +408,7 @@ public sealed class CreateOrderRequestDto
     public string MobileNumber { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? SpecialInstructions { get; set; }
+    public string? ClientIpAddress { get; set; }
     public List<OrderItemRequestDto> Items { get; set; } = [];
 }
 
@@ -612,6 +613,11 @@ public sealed class AuditLogDto
     public string? IpAddress { get; set; }
     public string? DetailsJson { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? CustomerName { get; set; }
+    public string? CustomerMobile { get; set; }
+    public string? CustomerEmail { get; set; }
+    public string? TableNumber { get; set; }
+    public decimal? OrderGrandTotal { get; set; }
 }
 
 // ---------------------- ERROR LOGS ----------------------

@@ -87,12 +87,6 @@
                 <a class="nav-link admin-nav-link @(controller == "Guide" && action == "Index" ? "active" : "")" href="/Guide/Index">
                     <i class="fa-solid fa-book-open-reader fa-fw" aria-hidden="true"></i><span>User Guide</span>
                 </a>
-                @if (User.IsInRole(Bite.Domain.Constants.RoleNames.SuperAdmin))
-                {
-                    <a class="nav-link admin-nav-link @(controller == "Guide" && action == "Developer" ? "active" : "")" href="/Guide/Developer">
-                        <i class="fa-solid fa-code fa-fw" aria-hidden="true"></i><span>Developer Guide</span>
-                    </a>
-                }
             </nav>
 
             <div class="sidebar-profile p-3">

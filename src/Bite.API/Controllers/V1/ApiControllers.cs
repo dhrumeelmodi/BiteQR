@@ -92,6 +92,7 @@ public sealed class OrdersController : ControllerBase
     [EnableRateLimiting("orders")]
     public async Task<IActionResult> Create([FromBody] CreateOrderRequestDto request, CancellationToken ct)
     {
+        request.ClientIpAddress ??= HttpContext.Connection.RemoteIpAddress?.ToString();
         var result = await _orderService.CreateOrderAsync(request, HttpContext.TraceIdentifier, ct);
         return result.Success ? Ok(result) : BadRequest(result);
     }

@@ -281,6 +281,7 @@ public sealed class CustomerController : Controller
                 MobileNumber = mobile,
                 Email = email,
                 SpecialInstructions = notes,
+                ClientIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
                 Items = cart.Select(i => new OrderItemRequestDto { FoodItemId = i.FoodItemId, Quantity = i.Quantity }).ToList()
             },
             cancellationToken: ct);

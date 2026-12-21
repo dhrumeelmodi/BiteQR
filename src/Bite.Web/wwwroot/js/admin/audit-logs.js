@@ -40,7 +40,13 @@
         dietaryMode: 'Menu Dietary Mode',
         showPrepTime: 'Show Prep Time',
         logoChanged: 'Logo Updated',
+        customerName: 'Customer Name',
+        customerMobile: 'Customer Mobile',
+        customerEmail: 'Customer Email',
         tableNumber: 'Table Number',
+        grandTotal: 'Order Total',
+        newStatus: 'Updated Status',
+        remarks: 'Remarks',
         roleName: 'Role',
         fullName: 'Full Name',
         email: 'Email',
@@ -94,6 +100,9 @@
         if (key === 'taxRatePercent') {
             var n = Number(val);
             return n === 0 ? '0% (Disabled)' : n + '%';
+        }
+        if (key === 'grandTotal') {
+            return AppAjax.formatCurrency(val);
         }
         if (key === 'dietaryMode') {
             if (String(val) === 'PureVeg') return 'Pure Veg Only';
@@ -173,8 +182,22 @@
                 }
 
                 var html = rowsCache.map(function (r) {
-                    var whoSub = AppAjax.escapeHtml(r.actorType) +
-                        (r.actorUsername && r.actorUsername !== '-' ? ' &bull; @' + AppAjax.escapeHtml(r.actorUsername) : '');
+                    var isCustomer = String(r.actorType || '').toLowerCase() === 'customer';
+                    var displayWho = (isCustomer && r.customerName) ? r.customerName : (r.actorName || 'System');
+                    var whoSub;
+                    if (isCustomer) {
+                        whoSub = 'Customer' + (r.customerMobile ? ' &bull; ' + AppAjax.escapeHtml(r.customerMobile) : '');
+                    } else {
+                        whoSub = AppAjax.escapeHtml(r.actorType) +
+                            (r.actorUsername && r.actorUsername !== '-' ? ' &bull; @' + AppAjax.escapeHtml(r.actorUsername) : '');
+                    }
+                    var recordExtra = '';
+                    if (r.entityType === 'Order' && (r.tableNumber || r.orderGrandTotal !== null && r.orderGrandTotal !== undefined)) {
+                        var parts = [];
+                        if (r.tableNumber) parts.push('Table ' + AppAjax.escapeHtml(r.tableNumber));
+                        if (r.orderGrandTotal !== null && r.orderGrandTotal !== undefined) parts.push(AppAjax.formatCurrency(r.orderGrandTotal));
+                        recordExtra = '<div class="text-muted" style="font-size:0.74rem;">' + parts.join(' &bull; ') + '</div>';
+                    }
                     var ipLabel = formatIp(r.ipAddress);
 
                     return '<tr>' +
@@ -186,11 +209,11 @@
                             '</div>' +
                             '<span class="d-none d-md-inline small text-muted">' + AppAjax.formatUtcDateTime(r.createdAt) + '</span>' +
                         '</td>' +
-                        '<td data-label="Who"><div><div class="fw-semibold small">' + AppAjax.escapeHtml(r.actorName) + '</div>' +
+                        '<td data-label="Who"><div class="min-w-0"><div class="fw-semibold small">' + AppAjax.escapeHtml(displayWho) + '</div>' +
                             '<div class="text-muted" style="font-size:0.74rem;">' + whoSub + '</div></div></td>' +
                         '<td data-label="Activity" class="d-none d-md-table-cell">' + actionBadge(r.action) + '</td>' +
-                        '<td data-label="Record" class="small">' + formatEntity(r.entityType, r.entityId) + '</td>' +
-                        '<td data-label="Device IP" class="small text-muted">' + AppAjax.escapeHtml(ipLabel) + '</td>' +
+                        '<td data-label="Record" class="small"><div>' + formatEntity(r.entityType, r.entityId) + '</div>' + recordExtra + '</td>' +
+                        '<td data-label="Device IP" class="small text-muted" style="max-width:175px;word-break:break-all;">' + AppAjax.escapeHtml(ipLabel) + '</td>' +
                         '<td class="text-end mobile-card-actions">' +
                             '<button type="button" class="btn btn-sm btn-outline-teal btn-view-detail" data-id="' + r.auditLogId + '">' +
                                 '<i class="fa-regular fa-eye me-1" aria-hidden="true"></i>View' +
@@ -206,18 +229,63 @@
 
     function openDetailModal(row) {
         var meta = describeAction(row.action);
+        var isCustomer = String(row.actorType || '').toLowerCase() === 'customer';
+        var displayWho = (isCustomer && row.customerName) ? row.customerName : (row.actorName || 'System');
+        var whoSub = isCustomer
+            ? ('Customer' + (row.customerMobile ? ' • ' + row.customerMobile : ''))
+            : (row.actorType + (row.actorUsername && row.actorUsername !== '-' ? ' • @' + row.actorUsername : ''));
+
         $('#ad-icon-wrap').attr('class', 'd-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 ' + toneClasses(meta.tone))
             .html('<i class="fa-solid ' + meta.icon + '" aria-hidden="true"></i>');
         $('#auditDetailModalLabel').text(meta.label);
         $('#ad-event-sub').text('Activity #' + row.auditLogId + ' • ' + AppAjax.formatUtcDateTime(row.createdAt));
 
+        var customerCard = '';
+        if (row.customerName || row.customerMobile || row.customerEmail || row.tableNumber || (row.orderGrandTotal !== null && row.orderGrandTotal !== undefined)) {
+            customerCard =
+                '<div class="mt-3">' +
+                    '<div class="small fw-bold text-dark mb-1"><i class="fa-solid fa-user text-teal me-1" aria-hidden="true"></i>Customer &amp; Order Information</div>' +
+                    '<div class="rounded-3 border bg-light px-3">' +
+                        (row.customerName ? '<div class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom small"><span class="text-muted flex-shrink-0">Customer Name</span><span class="fw-semibold text-end text-dark text-break">' + AppAjax.escapeHtml(row.customerName) + '</span></div>' : '') +
+                        (row.customerMobile ? '<div class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom small"><span class="text-muted flex-shrink-0">Mobile Number</span><span class="fw-semibold text-end text-dark">' + AppAjax.escapeHtml(row.customerMobile) + '</span></div>' : '') +
+                        (row.customerEmail ? '<div class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom small"><span class="text-muted flex-shrink-0">Email</span><span class="fw-semibold text-end text-dark text-break">' + AppAjax.escapeHtml(row.customerEmail) + '</span></div>' : '') +
+                        (row.tableNumber ? '<div class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom small"><span class="text-muted flex-shrink-0">Table</span><span class="fw-semibold text-end text-dark">Table ' + AppAjax.escapeHtml(row.tableNumber) + '</span></div>' : '') +
+                        (row.orderGrandTotal !== null && row.orderGrandTotal !== undefined ? '<div class="d-flex justify-content-between align-items-start gap-3 py-2 small"><span class="text-muted flex-shrink-0">Order Total</span><span class="fw-bold text-end text-teal">' + AppAjax.formatCurrency(row.orderGrandTotal) + '</span></div>' : '') +
+                    '</div>' +
+                '</div>';
+        }
+
         var html =
-            '<div class="row g-2 mb-2 small">' +
-                '<div class="col-6"><div class="rounded-3 border p-2 h-100"><div class="text-muted" style="font-size:0.72rem;">Performed By</div><div class="fw-bold">' + AppAjax.escapeHtml(row.actorName) + '</div><div class="text-muted" style="font-size:0.72rem;">' + AppAjax.escapeHtml(row.actorType) + (row.actorUsername && row.actorUsername !== '-' ? ' • @' + AppAjax.escapeHtml(row.actorUsername) : '') + '</div></div></div>' +
-                '<div class="col-6"><div class="rounded-3 border p-2 h-100"><div class="text-muted" style="font-size:0.72rem;">Affected Record</div><div class="fw-bold">' + formatEntity(row.entityType, row.entityId) + '</div><div class="text-muted" style="font-size:0.72rem;">IP: ' + AppAjax.escapeHtml(formatIp(row.ipAddress)) + '</div></div></div>' +
+            '<div class="row g-2 mb-3 small">' +
+                '<div class="col-12 col-sm-6">' +
+                    '<div class="rounded-3 border bg-white p-3 h-100">' +
+                        '<div class="text-muted text-uppercase fw-bold mb-1" style="font-size:0.68rem;letter-spacing:0.04em;">Performed By</div>' +
+                        '<div class="fw-bold text-dark text-break">' + AppAjax.escapeHtml(displayWho) + '</div>' +
+                        '<div class="text-muted small text-break">' + AppAjax.escapeHtml(whoSub) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="col-12 col-sm-6">' +
+                    '<div class="rounded-3 border bg-white p-3 h-100">' +
+                        '<div class="text-muted text-uppercase fw-bold mb-1" style="font-size:0.68rem;letter-spacing:0.04em;">Affected Record</div>' +
+                        '<div class="fw-bold text-dark text-break">' + formatEntity(row.entityType, row.entityId) + '</div>' +
+                        '<div class="text-muted small">' + AppAjax.formatUtcDateTime(row.createdAt) + '</div>' +
+                    '</div>' +
+                '</div>' +
             '</div>' +
-            renderChangesHtml(row.detailsJson) +
-            (row.correlationId ? '<div class="mt-3 pt-2 border-top small text-muted d-flex justify-content-between gap-2"><span>Trace ID</span><code style="font-size:0.72rem;word-break:break-all;">' + AppAjax.escapeHtml(row.correlationId) + '</code></div>' : '');
+            '<div class="rounded-3 border bg-light px-3 mb-2 small">' +
+                '<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 gap-sm-3 py-2' + (row.correlationId ? ' border-bottom' : '') + '">' +
+                    '<span class="text-muted fw-semibold flex-shrink-0">Device IP</span>' +
+                    '<code class="text-dark bg-white border rounded px-2 py-1 text-sm-end" style="font-size:0.76rem;word-break:break-all;overflow-wrap:anywhere;">' + AppAjax.escapeHtml(formatIp(row.ipAddress)) + '</code>' +
+                '</div>' +
+                (row.correlationId
+                    ? '<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 gap-sm-3 py-2">' +
+                          '<span class="text-muted fw-semibold flex-shrink-0">Trace ID</span>' +
+                          '<code class="text-danger bg-white border rounded px-2 py-1 text-sm-end" style="font-size:0.75rem;word-break:break-all;overflow-wrap:anywhere;">' + AppAjax.escapeHtml(row.correlationId) + '</code>' +
+                      '</div>'
+                    : '') +
+            '</div>' +
+            customerCard +
+            renderChangesHtml(row.detailsJson);
 
         $('#audit-detail-body').html(html);
         detailModal.show();

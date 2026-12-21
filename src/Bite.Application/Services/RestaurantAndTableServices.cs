@@ -87,7 +87,14 @@ public sealed class AuditLogService : IAuditLogService
                 CorrelationId = r.GetNullableString("CorrelationId"),
                 IpAddress = r.GetNullableString("IpAddress"),
                 DetailsJson = r.GetNullableString("DetailsJson"),
-                CreatedAt = r.GetDateTime("CreatedAt")
+                CreatedAt = r.GetDateTime("CreatedAt"),
+                CustomerName = r.GetNullableString("CustomerName"),
+                CustomerMobile = r.GetNullableString("CustomerMobile"),
+                CustomerEmail = r.GetNullableString("CustomerEmail"),
+                TableNumber = r.GetNullableString("TableNumber"),
+                OrderGrandTotal = r.TryGetValue("OrderGrandTotal", out var gt) && gt is not null && gt is not DBNull
+                    ? Convert.ToDecimal(gt, System.Globalization.CultureInfo.InvariantCulture)
+                    : null
             }).ToList()
             : [];
 

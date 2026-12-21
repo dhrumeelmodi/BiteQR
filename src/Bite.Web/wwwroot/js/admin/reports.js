@@ -87,11 +87,38 @@
         });
     }
 
+    var defaultFilters = {};
+
+    function captureDefaults() {
+        defaultFilters = {
+            reportType: $('#report-type').val() || 'daily',
+            reportDate: $('#report-date').val() || '',
+            fromDate: $('#from-date').val() || '',
+            toDate: $('#to-date').val() || '',
+            year: $('#report-year').val() || String(new Date().getFullYear())
+        };
+    }
+
+    function resetFilters() {
+        $('#report-type').val(defaultFilters.reportType || 'daily');
+        if (window.AppAjax && typeof window.AppAjax.refreshSelect === 'function') {
+            window.AppAjax.refreshSelect('#report-type');
+        }
+        $('#report-date').val(defaultFilters.reportDate || '');
+        $('#from-date').val(defaultFilters.fromDate || '');
+        $('#to-date').val(defaultFilters.toDate || '');
+        $('#report-year').val(defaultFilters.year || String(new Date().getFullYear()));
+        toggleFilterInputs();
+        runReport();
+    }
+
     $(function () {
+        captureDefaults();
         toggleFilterInputs();
         runReport();
         $('#report-type').on('change', function () { toggleFilterInputs(); runReport(); });
         $('#report-filter-form').on('submit', function (e) { e.preventDefault(); runReport(); });
+        $('#btn-reset-report').on('click', resetFilters);
         $('.btn-export').on('click', function () { exportReport($(this).data('format')); });
     });
 })(jQuery);

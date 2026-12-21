@@ -156,7 +156,7 @@ public sealed class ReportService : IReportService
             ReportTitle = "Daily Order Report",
             ReportType = "daily",
             PeriodDescription = $"{date:yyyy-MM-dd}",
-            Columns = ["Order #", "Table", "Customer", "Mobile", "Status", "Subtotal (₹)", "Tax (₹)", "Total (₹)", "Ordered (UTC)"],
+            Columns = ["Order #", "Table", "Customer", "Mobile", "Status", "Subtotal (₹)", "Tax (₹)", "Total (₹)", "Ordered (IST)"],
             Rows = rows.Select(r => new List<string>
             {
                 r.GetString("OrderNumber"),
@@ -167,7 +167,7 @@ public sealed class ReportService : IReportService
                 r.GetDecimal("SubtotalAmount").ToString("N2"),
                 r.GetDecimal("TaxAmount").ToString("N2"),
                 r.GetDecimal("GrandTotal").ToString("N2"),
-                r.GetDateTime("OrderedAt").ToString("yyyy-MM-dd HH:mm")
+                FormatIst(r.GetDateTime("OrderedAt"))
             }).ToList()
         };
 
@@ -415,7 +415,7 @@ public sealed class ReportService : IReportService
             ReportTitle = "Cancelled Orders Report",
             ReportType = "cancelled",
             PeriodDescription = $"{from:yyyy-MM-dd} to {to:yyyy-MM-dd}",
-            Columns = ["Order #", "Table", "Customer", "Mobile", "Amount (₹)", "Reason", "Ordered (UTC)", "Cancelled (UTC)"],
+            Columns = ["Order #", "Table", "Customer", "Mobile", "Amount (₹)", "Reason", "Ordered (IST)", "Cancelled (IST)"],
             Rows = set.Rows.Select(r => new List<string>
             {
                 r.GetString("OrderNumber"),
@@ -424,8 +424,8 @@ public sealed class ReportService : IReportService
                 r.GetString("MobileNumber"),
                 r.GetDecimal("CancelledAmount").ToString("N2"),
                 r.GetNullableString("CancelReason") ?? "-",
-                r.GetDateTime("OrderedAt").ToString("yyyy-MM-dd HH:mm"),
-                r.GetNullableDateTime("CancelledAt")?.ToString("yyyy-MM-dd HH:mm") ?? "-"
+                FormatIst(r.GetDateTime("OrderedAt")),
+                r.GetNullableDateTime("CancelledAt") is DateTime cAt ? FormatIst(cAt) : "-"
             }).ToList(),
             Summary = new Dictionary<string, string>
             {
@@ -449,7 +449,7 @@ public sealed class ReportService : IReportService
             ReportTitle = "Customer-Wise Order Report",
             ReportType = "customer-wise",
             PeriodDescription = $"{from:yyyy-MM-dd} to {to:yyyy-MM-dd}",
-            Columns = ["Customer", "Mobile", "Email", "Total Orders", "Completed", "Cancelled", "Completed Spend (₹)", "Last Order (UTC)"],
+            Columns = ["Customer", "Mobile", "Email", "Total Orders", "Completed", "Cancelled", "Completed Spend (₹)", "Last Order (IST)"],
             Rows = set.Rows.Select(r => new List<string>
             {
                 r.GetString("CustomerName"),
@@ -459,7 +459,7 @@ public sealed class ReportService : IReportService
                 r.GetInt32("CompletedOrders").ToString(),
                 r.GetInt32("CancelledOrders").ToString(),
                 r.GetDecimal("TotalSpentCompleted").ToString("N2"),
-                r.GetDateTime("LastOrderAt").ToString("yyyy-MM-dd HH:mm")
+                FormatIst(r.GetDateTime("LastOrderAt"))
             }).ToList(),
             Summary = new Dictionary<string, string>
             {
@@ -468,6 +468,21 @@ public sealed class ReportService : IReportService
                 ["Total Completed Spend"] = CurrencyHelper.Format(set.Rows.Sum(r => r.GetDecimal("TotalSpentCompleted")))
             }
         });
+    }
+
+    private static string FormatIst(DateTime utc)
+    {
+        var dt = utc.Kind == DateTimeKind.Utc ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        try
+        {
+            var tz = TimeZoneInfo.FindSystemTimeZoneById(
+                OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
+            return TimeZoneInfo.ConvertTimeFromUtc(dt, tz).ToString("dd MMM yyyy, hh:mm tt");
+        }
+        catch
+        {
+            return dt.AddHours(5).AddMinutes(30).ToString("dd MMM yyyy, hh:mm tt");
+        }
     }
 }
 
