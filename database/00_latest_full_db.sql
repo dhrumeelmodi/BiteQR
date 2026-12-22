@@ -19,8 +19,6 @@
 -- Current Database: `FirstTestDB`
 --
 
-/*!40000 DROP DATABASE IF EXISTS `FirstTestDB`*/;
-
 CREATE DATABASE /*!32312 IF NOT EXISTS*/ `FirstTestDB` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 
 USE `FirstTestDB`;
@@ -102,7 +100,7 @@ CREATE TABLE `adminusers` (
 
 LOCK TABLES `adminusers` WRITE;
 /*!40000 ALTER TABLE `adminusers` DISABLE KEYS */;
-INSERT INTO `adminusers` VALUES (1,1,'superadmin','superadmin@bite.local','Super Admin','PBKDF2$SHA512$210000$a73M4BDpBuhwfEs2jjdMbw==$7OhBb4SzfmOLWygOEdBYATa6m8PZl5hElsaVgVRommM=',0,NULL,'2026-12-22 06:46:37.293',1,0,'2026-12-21 09:17:51.553','2026-12-22 06:46:37.293'),(2,1,'staffuser','stafftest@gmail.com','staff','PBKDF2$SHA512$210000$+KHkjSxSOx4gNDjOZ01DBQ==$5Kq+xadhzr1nsKOqGy95nnyvlv0tRNdjvMOy4N/p9X8=',0,NULL,'2026-12-21 12:38:31.540',1,0,'2026-12-21 12:26:45.159','2026-12-21 12:38:31.540');
+INSERT INTO `adminusers` VALUES (1,1,'superadmin','superadmin@bite.local','Super Admin','PBKDF2$SHA512$210000$a73M4BDpBuhwfEs2jjdMbw==$7OhBb4SzfmOLWygOEdBYATa6m8PZl5hElsaVgVRommM=',0,NULL,'2026-12-22 12:26:11.201',1,0,'2026-12-21 09:17:51.553','2026-12-22 12:26:11.201'),(2,1,'staffuser','stafftest@gmail.com','staff','PBKDF2$SHA512$210000$+KHkjSxSOx4gNDjOZ01DBQ==$5Kq+xadhzr1nsKOqGy95nnyvlv0tRNdjvMOy4N/p9X8=',0,NULL,'2026-12-21 12:38:31.540',1,0,'2026-12-21 12:26:45.159','2026-12-21 12:38:31.540');
 /*!40000 ALTER TABLE `adminusers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -131,7 +129,7 @@ CREATE TABLE `auditlogs` (
   KEY `FK_AuditLogs_AdminUsers` (`AdminUserId`),
   CONSTRAINT `FK_AuditLogs_AdminUsers` FOREIGN KEY (`AdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `FK_AuditLogs_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=78 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -140,7 +138,7 @@ CREATE TABLE `auditlogs` (
 
 LOCK TABLES `auditlogs` WRITE;
 /*!40000 ALTER TABLE `auditlogs` DISABLE KEYS */;
-INSERT INTO `auditlogs` VALUES (1,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','4000000a-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:36.516'),(2,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000001a-000d-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:43.496'),(3,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000010-000d-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:03.505'),(4,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','40000010-0005-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:24.133'),(5,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:37.292'),(6,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000025-0009-ff00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 0}','2026-12-21 09:31:58.110'),(7,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000023-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:39:39.782'),(8,1,1,'Admin','QR_REGENERATED','TableQrCode','2',NULL,NULL,NULL,'2026-12-21 09:39:52.515'),(9,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT005','40000030-000d-fa00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:30.841'),(10,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000021-000d-fe00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:47.450'),(11,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000033-0008-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:49.296'),(12,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003c-0009-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:50.997'),(13,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003f-000b-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:55.109'),(14,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT007','4000008a-0007-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:10.697'),(15,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000030-000b-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:34.662'),(16,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000048-000f-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:41.378'),(17,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000020-000a-f100-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:46:41.129'),(18,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f700-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:52:15.196'),(19,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000030-0009-fd00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:52:56.349'),(20,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC4:00000004','127.0.0.1',NULL,'2026-12-21 09:59:53.310'),(21,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 09:59:59.881'),(22,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC5:00000002','127.0.0.1',NULL,'2026-12-21 10:00:34.123'),(23,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 10:00:34.371'),(24,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC5:00000013',NULL,NULL,'2026-12-21 10:00:34.677'),(25,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC6:00000002','127.0.0.1',NULL,'2026-12-21 10:00:52.651'),(26,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000004',NULL,NULL,'2026-12-21 10:00:52.703'),(27,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000005',NULL,NULL,'2026-12-21 10:00:52.735'),(28,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000006',NULL,NULL,'2026-12-21 10:00:52.754'),(29,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000007',NULL,NULL,'2026-12-21 10:00:52.771'),(30,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9PS8QU0K:00000037','127.0.0.1',NULL,'2026-12-21 10:38:04.193'),(31,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALFA:00000009','49.200.183.34',NULL,'2026-12-21 10:45:02.670'),(32,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALF6:0000000C','49.200.183.34',NULL,'2026-12-21 10:45:09.713'),(33,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9TL4ALF6:00000010','49.200.183.34',NULL,'2026-12-21 10:45:22.192'),(34,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9UT716JC:00000013','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 10:47:33.048'),(35,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000035-000d-fe00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:02:41.122'),(36,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-SQR8G2','40000042-0009-f900-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:03:17.015'),(37,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-GC3MJ8','40000088-0007-ee00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:03:33.241'),(38,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-KLTJLN','4000006d-000d-fe00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:13:30.539'),(39,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000005c-000f-f900-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:24:04.679'),(40,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-SQR8G2','40000010-0005-f700-b63f-84710c7967bb',NULL,'{\"remarks\": \"cancel this one\", \"newStatus\": \"Cancelled\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-21 12:24:15.508'),(41,1,1,'Admin','ADMIN_CREATED','AdminUser','2','40000077-000b-f500-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:26:45.164'),(42,1,2,'Admin','LOGIN_SUCCESS','AdminUser','2','40000050-000d-fc00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:38:31.597'),(43,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000009c-000d-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:38:59.808'),(44,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000096-000d-fb00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 12:39:19.549'),(45,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000083-000b-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:41:56.163'),(46,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7P7:0000000C','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 13:01:49.767'),(47,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7PD:00000011',NULL,NULL,'2026-12-21 13:02:21.512'),(48,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:00000037',NULL,NULL,'2026-12-21 13:02:49.747'),(49,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:00000039',NULL,NULL,'2026-12-21 13:02:51.378'),(50,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:0000003B',NULL,NULL,'2026-12-21 13:02:52.032'),(51,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:0000003D',NULL,NULL,'2026-12-21 13:02:52.717'),(52,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 13:03:26.469'),(53,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7PJ:00000028','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 13:07:34.570'),(54,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7Q2:00000009','2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca',NULL,'2026-12-21 13:27:21.096'),(55,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','0HNQVC99NT7Q7:00000008','2409:40c1:18:9708:3d5d:d8d4:da65:938d',NULL,'2026-12-21 13:30:33.117'),(56,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7Q7:0000000E','2409:40c1:18:9708:3d5d:d8d4:da65:938d',NULL,'2026-12-21 13:30:42.660'),(57,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7QO:00000004','2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca',NULL,'2026-12-21 16:34:22.540'),(58,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7QO:0000001A','2405:201:2004:4815:41f1:dafa:c25c:c8b',NULL,'2026-12-21 16:36:11.674'),(59,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7RG:00000011','2405:201:2004:4815:41f1:dafa:c25c:c8b',NULL,'2026-12-21 17:11:40.104'),(60,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000009-0008-f900-b63f-84710c7967bb','::1',NULL,'2026-12-22 06:09:03.705'),(61,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000027-0008-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-22 06:46:37.344');
+INSERT INTO `auditlogs` VALUES (1,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','4000000a-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:36.516'),(2,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000001a-000d-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:23:43.496'),(3,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000010-000d-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:03.505'),(4,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','40000010-0005-ff00-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:24.133'),(5,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:31:37.292'),(6,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000025-0009-ff00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 0}','2026-12-21 09:31:58.110'),(7,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000023-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:39:39.782'),(8,1,1,'Admin','QR_REGENERATED','TableQrCode','2',NULL,NULL,NULL,'2026-12-21 09:39:52.515'),(9,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT005','40000030-000d-fa00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:30.841'),(10,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000021-000d-fe00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:47.450'),(11,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','40000033-0008-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:49.296'),(12,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003c-0009-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:50.997'),(13,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT008','4000003f-000b-f600-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:42:55.109'),(14,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT007','4000008a-0007-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:10.697'),(15,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000030-000b-f400-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:34.662'),(16,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BIT006','40000048-000f-ff00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 09:43:41.378'),(17,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000020-000a-f100-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:46:41.129'),(18,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000012-0009-f700-b63f-84710c7967bb','::1',NULL,'2026-12-21 09:52:15.196'),(19,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000030-0009-fd00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 09:52:56.349'),(20,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC4:00000004','127.0.0.1',NULL,'2026-12-21 09:59:53.310'),(21,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 09:59:59.881'),(22,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC5:00000002','127.0.0.1',NULL,'2026-12-21 10:00:34.123'),(23,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 10:00:34.371'),(24,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC5:00000013',NULL,NULL,'2026-12-21 10:00:34.677'),(25,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV94K22DC6:00000002','127.0.0.1',NULL,'2026-12-21 10:00:52.651'),(26,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000004',NULL,NULL,'2026-12-21 10:00:52.703'),(27,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000005',NULL,NULL,'2026-12-21 10:00:52.735'),(28,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000006',NULL,NULL,'2026-12-21 10:00:52.754'),(29,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-BK6K27','0HNQV94K22DC6:00000007',NULL,NULL,'2026-12-21 10:00:52.771'),(30,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9PS8QU0K:00000037','127.0.0.1',NULL,'2026-12-21 10:38:04.193'),(31,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALFA:00000009','49.200.183.34',NULL,'2026-12-21 10:45:02.670'),(32,NULL,NULL,'Admin','LOGIN_FAILED_UNKNOWN','AdminUser',NULL,'0HNQV9TL4ALF6:0000000C','49.200.183.34',NULL,'2026-12-21 10:45:09.713'),(33,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9TL4ALF6:00000010','49.200.183.34',NULL,'2026-12-21 10:45:22.192'),(34,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQV9UT716JC:00000013','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 10:47:33.048'),(35,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000035-000d-fe00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:02:41.122'),(36,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-SQR8G2','40000042-0009-f900-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:03:17.015'),(37,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-GC3MJ8','40000088-0007-ee00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:03:33.241'),(38,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-KLTJLN','4000006d-000d-fe00-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:13:30.539'),(39,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000005c-000f-f900-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:24:04.679'),(40,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-SQR8G2','40000010-0005-f700-b63f-84710c7967bb',NULL,'{\"remarks\": \"cancel this one\", \"newStatus\": \"Cancelled\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-21 12:24:15.508'),(41,1,1,'Admin','ADMIN_CREATED','AdminUser','2','40000077-000b-f500-b63f-84710c7967bb',NULL,NULL,'2026-12-21 12:26:45.164'),(42,1,2,'Admin','LOGIN_SUCCESS','AdminUser','2','40000050-000d-fc00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:38:31.597'),(43,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000009c-000d-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:38:59.808'),(44,1,1,'Admin','RESTAURANT_BRANDING_UPDATED','Restaurant','1','40000096-000d-fb00-b63f-84710c7967bb',NULL,'{\"name\": \"Bite\", \"dietaryMode\": \"All\", \"logoChanged\": true, \"currencyCode\": \"INR\", \"showPrepTime\": false, \"taxRatePercent\": 5}','2026-12-21 12:39:19.549'),(45,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000083-000b-f600-b63f-84710c7967bb','::1',NULL,'2026-12-21 12:41:56.163'),(46,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7P7:0000000C','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 13:01:49.767'),(47,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7PD:00000011',NULL,NULL,'2026-12-21 13:02:21.512'),(48,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:00000037',NULL,NULL,'2026-12-21 13:02:49.747'),(49,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:00000039',NULL,NULL,'2026-12-21 13:02:51.378'),(50,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:0000003B',NULL,NULL,'2026-12-21 13:02:52.032'),(51,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-K7QKQS','0HNQVC99NT7P8:0000003D',NULL,NULL,'2026-12-21 13:02:52.717'),(52,1,1,'Admin','QR_REGENERATED','TableQrCode','1',NULL,NULL,NULL,'2026-12-21 13:03:26.469'),(53,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7PJ:00000028','2409:40c1:6425:99af:21fa:5506:64d4:499f',NULL,'2026-12-21 13:07:34.570'),(54,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7Q2:00000009','2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca',NULL,'2026-12-21 13:27:21.096'),(55,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','0HNQVC99NT7Q7:00000008','2409:40c1:18:9708:3d5d:d8d4:da65:938d',NULL,'2026-12-21 13:30:33.117'),(56,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7Q7:0000000E','2409:40c1:18:9708:3d5d:d8d4:da65:938d',NULL,'2026-12-21 13:30:42.660'),(57,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7QO:00000004','2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca',NULL,'2026-12-21 16:34:22.540'),(58,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7QO:0000001A','2405:201:2004:4815:41f1:dafa:c25c:c8b',NULL,'2026-12-21 16:36:11.674'),(59,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNQVC99NT7RG:00000011','2405:201:2004:4815:41f1:dafa:c25c:c8b',NULL,'2026-12-21 17:11:40.104'),(60,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000009-0008-f900-b63f-84710c7967bb','::1',NULL,'2026-12-22 06:09:03.705'),(61,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000027-0008-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-22 06:46:37.344'),(62,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000098-0009-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-22 07:06:24.754'),(63,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000086-000d-fc00-b63f-84710c7967bb','::1',NULL,'2026-12-22 07:13:10.895'),(64,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','400000a0-0009-fd00-b63f-84710c7967bb','::1',NULL,'2026-12-22 07:14:23.261'),(65,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','4000009b-000b-fa00-b63f-84710c7967bb','::1',NULL,'2026-12-22 10:07:29.026'),(66,1,1,'Admin','LOGIN_FAILED_PASSWORD','AdminUser','1','0HNR049RS4QN6:0000000A','202.179.156.2',NULL,'2026-12-22 11:56:44.747'),(67,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','0HNR049RS4QN6:0000000E','202.179.156.2',NULL,'2026-12-22 11:56:54.637'),(68,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-KLTJLN','0HNR049RS4QN5:0000001B',NULL,'{\"remarks\": null, \"newStatus\": \"Accepted\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-22 11:57:08.077'),(69,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-KLTJLN','0HNR049RS4QN5:0000001D',NULL,'{\"remarks\": null, \"newStatus\": \"Preparing\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-22 11:57:09.972'),(70,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-KLTJLN','0HNR049RS4QN5:0000001F',NULL,'{\"remarks\": null, \"newStatus\": \"Ready\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-22 11:57:10.591'),(71,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-KLTJLN','0HNR049RS4QN5:00000021',NULL,'{\"remarks\": null, \"newStatus\": \"Completed\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-22 11:57:11.837'),(72,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000117-0009-f600-b63f-84710c7967bb','::1',NULL,'2026-12-22 12:00:18.356'),(73,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261222-9JN36A','40000042-000a-f900-b63f-84710c7967bb','::1','{\"grandTotal\": 7959.0, \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerEmail\": \"dhrumel@gmail.com\", \"customerMobile\": \"8460050036\"}','2026-12-22 12:02:35.394'),(74,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','400000fc-000d-f600-b63f-84710c7967bb','::1',NULL,'2026-12-22 12:09:44.629'),(75,1,1,'Admin','ORDER_STATUS_UPDATED','Order','ORD-20261221-GC3MJ8','40000081-0006-fa00-b63f-84710c7967bb',NULL,'{\"remarks\": \"Cancelled by admin\", \"newStatus\": \"Cancelled\", \"tableNumber\": \"T01\", \"customerName\": \"dhrumeel\", \"customerMobile\": \"8460050036\"}','2026-12-22 12:09:49.718'),(76,1,NULL,'Customer','ORDER_CREATED','Order','ORD-20261222-DTCRLF','400000c2-0009-fd00-b63f-84710c7967bb','::1','{\"grandTotal\": 882.0, \"tableNumber\": \"T01\", \"customerName\": \"dhrumil\", \"customerEmail\": null, \"customerMobile\": \"9856998569\"}','2026-12-22 12:11:00.811'),(77,1,1,'Admin','LOGIN_SUCCESS','AdminUser','1','40000049-0007-fa00-b63f-84710c7967bb','::1',NULL,'2026-12-22 12:26:11.257');
 /*!40000 ALTER TABLE `auditlogs` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -203,7 +201,7 @@ CREATE TABLE `customers` (
   UNIQUE KEY `UQ_Customers_Rest_Mobile` (`RestaurantId`,`MobileNumber`),
   KEY `IX_Customers_Name` (`RestaurantId`,`CustomerName`),
   CONSTRAINT `FK_Customers_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -212,7 +210,7 @@ CREATE TABLE `customers` (
 
 LOCK TABLES `customers` WRITE;
 /*!40000 ALTER TABLE `customers` DISABLE KEYS */;
-INSERT INTO `customers` VALUES (1,1,'Aarav Patel','9825012345','aarav@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(2,1,'Meera Shah','9898011223','meera@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(3,1,'Rohan Desai','9727099887',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(4,1,'Priya Mehta','9876543210','priya@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(5,1,'Kabir Joshi','9909988776',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(7,1,'dhrumeel','8460050036','dhrumeel@gmail.com','2026-12-21 12:03:16.971','2026-12-21 12:13:30.530'),(8,1,'Dhrumeel','6985361564',NULL,'2026-12-21 13:02:21.490','2026-12-21 13:02:21.490');
+INSERT INTO `customers` VALUES (1,1,'Aarav Patel','9825012345','aarav@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(2,1,'Meera Shah','9898011223','meera@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(3,1,'Rohan Desai','9727099887',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(4,1,'Priya Mehta','9876543210','priya@example.local','2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(5,1,'Kabir Joshi','9909988776',NULL,'2026-12-21 09:34:41.707','2026-12-21 09:34:41.707'),(7,1,'dhrumeel','8460050036','dhrumel@gmail.com','2026-12-21 12:03:16.971','2026-12-22 12:02:35.370'),(8,1,'Dhrumeel','6985361564',NULL,'2026-12-21 13:02:21.490','2026-12-21 13:02:21.490'),(9,1,'dhrumil','9856998569',NULL,'2026-12-22 12:11:00.794','2026-12-22 12:11:00.794');
 /*!40000 ALTER TABLE `customers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -343,7 +341,7 @@ CREATE TABLE `fooditems` (
 
 LOCK TABLES `fooditems` WRITE;
 /*!40000 ALTER TABLE `fooditems` DISABLE KEYS */;
-INSERT INTO `fooditems` VALUES (1,1,1,'Paneer Tikka Platter','Char-grilled cottage cheese cubes marinated in smoked hung curd and spices.',280.00,1,'/assets/images/food-starter.svg',NULL,15,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(2,1,1,'Crispy Corn & Pepper','Golden sweet corn kernels tossed with cracked pepper, scallions and lime.',220.00,4,'/assets/images/food-starter.svg',NULL,12,1,0,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(3,1,1,'Chicken Malai Kebab','Succulent chicken morsels roasted in creamy cardamom cashew marinade.',340.00,2,'/assets/images/food-nonveg.svg',NULL,18,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(4,1,2,'Butter Paneer Masala','Velvety tomato-cashew gravy finished with cultured butter and kasuri methi.',360.00,1,'/assets/images/food-main.svg',NULL,20,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(5,1,2,'Dal Makhani Signature','24-hour slow-simmered black lentils with roasted garlic and cream.',310.00,1,'/assets/images/food-main.svg',NULL,15,1,0,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(6,1,2,'Classic Butter Chicken','Tandoor-roasted chicken tikka simmered in rich spiced makhani sauce.',420.00,2,'/assets/images/food-nonveg.svg',NULL,22,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(7,1,3,'Garlic Butter Naan','Clay-oven leavened flatbread brushed with garlic herb butter.',75.00,1,'/assets/images/food-bread.svg',NULL,8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(8,1,3,'Hyderabadi Veg Biryani','Long-grain basmati rice layered with saffron, mint and seasonal vegetables.',330.00,1,'/assets/images/food-bread.svg',NULL,20,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(9,1,3,'Chicken Dum Biryani','Aromatic sealed-pot biryani served with roasted cumin raita.',390.00,2,'/assets/images/food-nonveg.svg',NULL,25,1,0,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(10,1,4,'Fresh Mint Lime Cooler','Chilled soda infused with crushed garden mint, lime juice and black salt.',140.00,4,'/assets/images/food-drink.svg',NULL,5,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(11,1,4,'Mango Kesaria Lassi','Thick churned yogurt smoothie blended with Alphonso mango and saffron.',165.00,1,'/assets/images/food-drink.svg',NULL,6,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(12,1,5,'Warm Gulab Jamun','Cardamom-scented milk dumplings soaked in warm rose-saffron syrup.',150.00,1,'/assets/images/food-dessert.svg',NULL,8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705');
+INSERT INTO `fooditems` VALUES (1,1,1,'Paneer Tikka Platter','Char-grilled cottage cheese cubes marinated in smoked hung curd and spices.',280.00,1,'/assets/images/food-starter.svg',NULL,15,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(2,1,1,'Crispy Corn & Pepper','Golden sweet corn kernels tossed with cracked pepper, scallions and lime.',220.00,4,'/assets/images/food-starter.svg','/uploads/food-videos/vid_20261222_1e24ac0c5c92d97bb49454bf.mp4',12,1,1,0,1,0,'2026-12-21 09:34:41.705','2026-12-22 12:01:07.924'),(3,1,1,'Chicken Malai Kebab','Succulent chicken morsels roasted in creamy cardamom cashew marinade.',340.00,2,'/assets/images/food-nonveg.svg',NULL,18,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(4,1,2,'Butter Paneer Masala','Velvety tomato-cashew gravy finished with cultured butter and kasuri methi.',360.00,1,'/assets/images/food-main.svg',NULL,20,1,1,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(5,1,2,'Dal Makhani Signature','24-hour slow-simmered black lentils with roasted garlic and cream.',310.00,1,'/assets/images/food-main.svg',NULL,15,1,0,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(6,1,2,'Classic Butter Chicken','Tandoor-roasted chicken tikka simmered in rich spiced makhani sauce.',420.00,2,'/assets/images/food-nonveg.svg',NULL,22,1,1,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(7,1,3,'Garlic Butter Naan','Clay-oven leavened flatbread brushed with garlic herb butter.',75.00,1,'/assets/images/food-bread.svg',NULL,8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(8,1,3,'Hyderabadi Veg Biryani','Long-grain basmati rice layered with saffron, mint and seasonal vegetables.',330.00,1,'/assets/images/food-bread.svg',NULL,20,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(9,1,3,'Chicken Dum Biryani','Aromatic sealed-pot biryani served with roasted cumin raita.',390.00,2,'/assets/images/food-nonveg.svg',NULL,25,1,0,3,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(10,1,4,'Fresh Mint Lime Cooler','Chilled soda infused with crushed garden mint, lime juice and black salt.',140.00,4,'/assets/images/food-drink.svg',NULL,5,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(11,1,4,'Mango Kesaria Lassi','Thick churned yogurt smoothie blended with Alphonso mango and saffron.',165.00,1,'/assets/images/food-drink.svg',NULL,6,1,1,2,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705'),(12,1,5,'Warm Gulab Jamun','Cardamom-scented milk dumplings soaked in warm rose-saffron syrup.',150.00,1,'/assets/images/food-dessert.svg',NULL,8,1,0,1,1,0,'2026-12-21 09:34:41.705','2026-12-21 09:34:41.705');
 /*!40000 ALTER TABLE `fooditems` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -370,7 +368,7 @@ CREATE TABLE `orderitems` (
   CONSTRAINT `FK_OrderItems_Orders` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`OrderId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `CHK_OrderItems_Money` CHECK (((`UnitPriceSnapshot` >= 0.00) and (`LineTotal` >= 0.00))),
   CONSTRAINT `CHK_OrderItems_Qty` CHECK (((`Quantity` >= 1) and (`Quantity` <= 100)))
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -379,7 +377,7 @@ CREATE TABLE `orderitems` (
 
 LOCK TABLES `orderitems` WRITE;
 /*!40000 ALTER TABLE `orderitems` DISABLE KEYS */;
-INSERT INTO `orderitems` VALUES (1,1,1,'Paneer Tikka Platter',1,280.00,1,280.00),(2,1,4,'Butter Paneer Masala',1,360.00,1,360.00),(3,2,6,'Classic Butter Chicken',2,420.00,1,420.00),(4,2,7,'Garlic Butter Naan',1,75.00,2,150.00),(5,2,8,'Hyderabadi Veg Biryani',1,325.00,1,325.00),(6,3,9,'Chicken Dum Biryani',2,390.00,2,780.00),(7,4,3,'Chicken Malai Kebab',2,340.00,1,340.00),(8,5,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(9,5,11,'Mango Kesaria Lassi',1,165.00,1,165.00),(10,6,6,'Classic Butter Chicken',2,420.00,1,420.00),(11,6,3,'Chicken Malai Kebab',2,340.00,1,340.00),(12,7,4,'Butter Paneer Masala',1,360.00,1,360.00),(13,7,12,'Warm Gulab Jamun',1,150.00,1,150.00),(14,8,2,'Crispy Corn & Pepper',4,220.00,2,440.00),(15,8,10,'Fresh Mint Lime Cooler',4,140.00,1,140.00),(16,9,1,'Paneer Tikka Platter',1,280.00,1,280.00),(17,9,5,'Dal Makhani Signature',1,310.00,1,310.00),(18,9,10,'Fresh Mint Lime Cooler',4,120.00,1,120.00),(19,10,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(20,10,7,'Garlic Butter Naan',1,75.00,1,75.00),(21,10,12,'Warm Gulab Jamun',1,130.00,1,130.00),(24,12,1,'Paneer Tikka Platter',1,280.00,3,840.00),(25,13,1,'Paneer Tikka Platter',1,280.00,3,840.00),(26,14,1,'Paneer Tikka Platter',1,280.00,1,280.00),(27,15,3,'Chicken Malai Kebab',2,340.00,1,340.00);
+INSERT INTO `orderitems` VALUES (1,1,1,'Paneer Tikka Platter',1,280.00,1,280.00),(2,1,4,'Butter Paneer Masala',1,360.00,1,360.00),(3,2,6,'Classic Butter Chicken',2,420.00,1,420.00),(4,2,7,'Garlic Butter Naan',1,75.00,2,150.00),(5,2,8,'Hyderabadi Veg Biryani',1,325.00,1,325.00),(6,3,9,'Chicken Dum Biryani',2,390.00,2,780.00),(7,4,3,'Chicken Malai Kebab',2,340.00,1,340.00),(8,5,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(9,5,11,'Mango Kesaria Lassi',1,165.00,1,165.00),(10,6,6,'Classic Butter Chicken',2,420.00,1,420.00),(11,6,3,'Chicken Malai Kebab',2,340.00,1,340.00),(12,7,4,'Butter Paneer Masala',1,360.00,1,360.00),(13,7,12,'Warm Gulab Jamun',1,150.00,1,150.00),(14,8,2,'Crispy Corn & Pepper',4,220.00,2,440.00),(15,8,10,'Fresh Mint Lime Cooler',4,140.00,1,140.00),(16,9,1,'Paneer Tikka Platter',1,280.00,1,280.00),(17,9,5,'Dal Makhani Signature',1,310.00,1,310.00),(18,9,10,'Fresh Mint Lime Cooler',4,120.00,1,120.00),(19,10,8,'Hyderabadi Veg Biryani',1,330.00,1,330.00),(20,10,7,'Garlic Butter Naan',1,75.00,1,75.00),(21,10,12,'Warm Gulab Jamun',1,130.00,1,130.00),(24,12,1,'Paneer Tikka Platter',1,280.00,3,840.00),(25,13,1,'Paneer Tikka Platter',1,280.00,3,840.00),(26,14,1,'Paneer Tikka Platter',1,280.00,1,280.00),(27,15,3,'Chicken Malai Kebab',2,340.00,1,340.00),(28,16,2,'Crispy Corn & Pepper',4,220.00,3,660.00),(29,16,3,'Chicken Malai Kebab',2,340.00,1,340.00),(30,16,1,'Paneer Tikka Platter',1,280.00,1,280.00),(31,16,6,'Classic Butter Chicken',2,420.00,15,6300.00),(32,17,1,'Paneer Tikka Platter',1,280.00,3,840.00);
 /*!40000 ALTER TABLE `orderitems` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -422,7 +420,7 @@ CREATE TABLE `orders` (
   CONSTRAINT `FK_Orders_Restaurants` FOREIGN KEY (`RestaurantId`) REFERENCES `restaurants` (`RestaurantId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `FK_Orders_Tables` FOREIGN KEY (`TableId`) REFERENCES `restauranttables` (`TableId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `CHK_Orders_Amounts` CHECK (((`SubtotalAmount` >= 0.00) and (`TaxAmount` >= 0.00) and (`GrandTotal` >= 0.00)))
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -431,7 +429,7 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES (1,'ORD-20261217-BIT001',1,1,1,5,1,640.00,0.00,0.00,640.00,NULL,NULL,'2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(2,'ORD-20261218-BIT002',1,2,2,5,1,895.00,0.00,0.00,895.00,'Extra butter on naan',NULL,'2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(3,'ORD-20261219-BIT003',1,5,4,5,1,780.00,0.00,0.00,780.00,NULL,NULL,'2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(4,'ORD-20261220-BIT004',1,6,5,6,1,340.00,0.00,0.00,340.00,NULL,'Guest changed mind','2026-12-20 09:34:41.708',NULL,NULL,NULL,NULL,'2026-12-20 09:34:41.708','2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(5,'ORD-20261221-BIT005',1,1,1,5,1,495.00,0.00,0.00,495.00,'Serve lassi chilled',NULL,'2026-12-21 08:54:41.708','2026-12-21 08:57:41.708','2026-12-21 09:02:41.708','2026-12-21 09:24:41.708','2026-12-21 09:42:30.831',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:30.831'),(6,'ORD-20261221-BIT006',1,2,2,5,1,760.00,0.00,0.00,760.00,'Medium spicy',NULL,'2026-12-21 09:12:41.708','2026-12-21 09:14:41.708','2026-12-21 09:18:41.708','2026-12-21 09:43:34.658','2026-12-21 09:43:41.333',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:43:41.333'),(7,'ORD-20261221-BIT007',1,3,3,6,1,510.00,0.00,0.00,510.00,NULL,'order can','2026-12-21 09:24:41.708','2026-12-21 09:26:41.708',NULL,NULL,NULL,'2026-12-21 09:43:10.649','2026-12-21 09:34:41.708','2026-12-21 09:43:10.649'),(8,'ORD-20261221-BIT008',1,4,4,5,1,580.00,0.00,0.00,580.00,'Less oil, no onions',NULL,'2026-12-21 09:32:41.708','2026-12-21 09:42:47.382','2026-12-21 09:42:49.248','2026-12-21 09:42:50.949','2026-12-21 09:42:55.064',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:55.064'),(9,'ORD-20261221-BIT009',1,5,3,5,1,710.00,0.00,0.00,710.00,'Served hot',NULL,'2026-12-21 08:04:42.179','2026-12-21 08:07:42.179','2026-12-21 08:14:42.179','2026-12-21 08:32:42.179','2026-12-21 08:39:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179'),(10,'ORD-20261221-BIT010',1,6,5,5,1,535.00,0.00,0.00,535.00,NULL,NULL,'2026-12-21 07:04:42.179','2026-12-21 07:08:42.179','2026-12-21 07:16:42.179','2026-12-21 07:34:42.179','2026-12-21 07:42:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179'),(12,'ORD-20261221-SQR8G2',1,1,7,6,1,840.00,5.00,42.00,882.00,NULL,'cancel this one','2026-12-21 12:03:16.977',NULL,NULL,NULL,NULL,'2026-12-21 12:24:15.491','2026-12-21 12:03:16.977','2026-12-21 12:24:15.491'),(13,'ORD-20261221-GC3MJ8',1,1,7,1,1,840.00,5.00,42.00,882.00,NULL,NULL,'2026-12-21 12:03:33.237',NULL,NULL,NULL,NULL,NULL,'2026-12-21 12:03:33.237','2026-12-21 12:03:33.238'),(14,'ORD-20261221-KLTJLN',1,1,7,1,1,280.00,5.00,14.00,294.00,NULL,NULL,'2026-12-21 12:13:30.531',NULL,NULL,NULL,NULL,NULL,'2026-12-21 12:13:30.531','2026-12-21 12:13:30.534'),(15,'ORD-20261221-K7QKQS',1,2,8,5,1,340.00,5.00,17.00,357.00,NULL,NULL,'2026-12-21 13:02:21.493','2026-12-21 13:02:49.699','2026-12-21 13:02:51.331','2026-12-21 13:02:51.987','2026-12-21 13:02:52.672',NULL,'2026-12-21 13:02:21.493','2026-12-21 13:02:52.672');
+INSERT INTO `orders` VALUES (1,'ORD-20261217-BIT001',1,1,1,5,1,640.00,0.00,0.00,640.00,NULL,NULL,'2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708','2026-12-17 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(2,'ORD-20261218-BIT002',1,2,2,5,1,895.00,0.00,0.00,895.00,'Extra butter on naan',NULL,'2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708','2026-12-18 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(3,'ORD-20261219-BIT003',1,5,4,5,1,780.00,0.00,0.00,780.00,NULL,NULL,'2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708','2026-12-19 09:34:41.708',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(4,'ORD-20261220-BIT004',1,6,5,6,1,340.00,0.00,0.00,340.00,NULL,'Guest changed mind','2026-12-20 09:34:41.708',NULL,NULL,NULL,NULL,'2026-12-20 09:34:41.708','2026-12-21 09:34:41.708','2026-12-21 09:34:41.708'),(5,'ORD-20261221-BIT005',1,1,1,5,1,495.00,0.00,0.00,495.00,'Serve lassi chilled',NULL,'2026-12-21 08:54:41.708','2026-12-21 08:57:41.708','2026-12-21 09:02:41.708','2026-12-21 09:24:41.708','2026-12-21 09:42:30.831',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:30.831'),(6,'ORD-20261221-BIT006',1,2,2,5,1,760.00,0.00,0.00,760.00,'Medium spicy',NULL,'2026-12-21 09:12:41.708','2026-12-21 09:14:41.708','2026-12-21 09:18:41.708','2026-12-21 09:43:34.658','2026-12-21 09:43:41.333',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:43:41.333'),(7,'ORD-20261221-BIT007',1,3,3,6,1,510.00,0.00,0.00,510.00,NULL,'order can','2026-12-21 09:24:41.708','2026-12-21 09:26:41.708',NULL,NULL,NULL,'2026-12-21 09:43:10.649','2026-12-21 09:34:41.708','2026-12-21 09:43:10.649'),(8,'ORD-20261221-BIT008',1,4,4,5,1,580.00,0.00,0.00,580.00,'Less oil, no onions',NULL,'2026-12-21 09:32:41.708','2026-12-21 09:42:47.382','2026-12-21 09:42:49.248','2026-12-21 09:42:50.949','2026-12-21 09:42:55.064',NULL,'2026-12-21 09:34:41.708','2026-12-21 09:42:55.064'),(9,'ORD-20261221-BIT009',1,5,3,5,1,710.00,0.00,0.00,710.00,'Served hot',NULL,'2026-12-21 08:04:42.179','2026-12-21 08:07:42.179','2026-12-21 08:14:42.179','2026-12-21 08:32:42.179','2026-12-21 08:39:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179'),(10,'ORD-20261221-BIT010',1,6,5,5,1,535.00,0.00,0.00,535.00,NULL,NULL,'2026-12-21 07:04:42.179','2026-12-21 07:08:42.179','2026-12-21 07:16:42.179','2026-12-21 07:34:42.179','2026-12-21 07:42:42.179',NULL,'2026-12-21 09:34:42.179','2026-12-21 09:34:42.179'),(12,'ORD-20261221-SQR8G2',1,1,7,6,1,840.00,5.00,42.00,882.00,NULL,'cancel this one','2026-12-21 12:03:16.977',NULL,NULL,NULL,NULL,'2026-12-21 12:24:15.491','2026-12-21 12:03:16.977','2026-12-21 12:24:15.491'),(13,'ORD-20261221-GC3MJ8',1,1,7,6,1,840.00,5.00,42.00,882.00,NULL,'Cancelled by admin','2026-12-21 12:03:33.237',NULL,NULL,NULL,NULL,'2026-12-22 12:09:49.702','2026-12-21 12:03:33.237','2026-12-22 12:09:49.702'),(14,'ORD-20261221-KLTJLN',1,1,7,5,1,280.00,5.00,14.00,294.00,NULL,NULL,'2026-12-21 12:13:30.531','2026-12-22 11:57:08.062','2026-12-22 11:57:09.969','2026-12-22 11:57:10.588','2026-12-22 11:57:11.792',NULL,'2026-12-21 12:13:30.531','2026-12-22 11:57:11.792'),(15,'ORD-20261221-K7QKQS',1,2,8,5,1,340.00,5.00,17.00,357.00,NULL,NULL,'2026-12-21 13:02:21.493','2026-12-21 13:02:49.699','2026-12-21 13:02:51.331','2026-12-21 13:02:51.987','2026-12-21 13:02:52.672',NULL,'2026-12-21 13:02:21.493','2026-12-21 13:02:52.672'),(16,'ORD-20261222-9JN36A',1,1,7,1,1,7580.00,5.00,379.00,7959.00,'Make ASAP!',NULL,'2026-12-22 12:02:35.375',NULL,NULL,NULL,NULL,NULL,'2026-12-22 12:02:35.375','2026-12-22 12:02:35.380'),(17,'ORD-20261222-DTCRLF',1,1,9,1,1,840.00,5.00,42.00,882.00,NULL,NULL,'2026-12-22 12:11:00.797',NULL,NULL,NULL,NULL,NULL,'2026-12-22 12:11:00.797','2026-12-22 12:11:00.805');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -455,7 +453,7 @@ CREATE TABLE `orderstatushistory` (
   KEY `FK_OrderStatusHistory_AdminUsers` (`ChangedByAdminUserId`),
   CONSTRAINT `FK_OrderStatusHistory_AdminUsers` FOREIGN KEY (`ChangedByAdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `FK_OrderStatusHistory_Orders` FOREIGN KEY (`OrderId`) REFERENCES `orders` (`OrderId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -464,7 +462,7 @@ CREATE TABLE `orderstatushistory` (
 
 LOCK TABLES `orderstatushistory` WRITE;
 /*!40000 ALTER TABLE `orderstatushistory` DISABLE KEYS */;
-INSERT INTO `orderstatushistory` VALUES (1,1,NULL,1,NULL,'Order placed directly by customer','2026-12-17 09:34:41.711'),(2,1,1,5,1,'Completed & served','2026-12-17 09:34:41.711'),(3,2,NULL,1,NULL,'Order placed directly by customer','2026-12-18 09:34:41.711'),(4,2,1,5,1,'Completed & served','2026-12-18 09:34:41.711'),(5,3,NULL,1,NULL,'Order placed directly by customer','2026-12-19 09:34:41.711'),(6,3,1,5,1,'Completed & served','2026-12-19 09:34:41.711'),(7,4,NULL,1,NULL,'Order placed directly by customer','2026-12-20 09:34:41.711'),(8,4,1,6,1,'Guest changed mind','2026-12-20 09:34:41.711'),(9,5,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:54:41.711'),(10,5,1,4,1,'Ready for table T01','2026-12-21 09:24:41.711'),(11,6,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:12:41.711'),(12,6,1,3,1,'Preparing in kitchen','2026-12-21 09:18:41.711'),(13,7,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:24:41.711'),(14,7,1,2,1,'Accepted by counter','2026-12-21 09:26:41.711'),(15,8,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:32:41.711'),(16,9,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:04:42.181'),(17,9,1,5,1,'Completed & served','2026-12-21 08:39:42.181'),(18,10,NULL,1,NULL,'Order placed directly by customer','2026-12-21 07:04:42.181'),(19,10,1,5,1,'Completed & served','2026-12-21 07:42:42.181'),(20,5,4,5,1,NULL,'2026-12-21 09:42:30.831'),(21,8,1,2,1,NULL,'2026-12-21 09:42:47.447'),(22,8,2,3,1,NULL,'2026-12-21 09:42:49.291'),(23,8,3,4,1,NULL,'2026-12-21 09:42:50.950'),(24,8,4,5,1,NULL,'2026-12-21 09:42:55.064'),(25,7,2,6,1,'order can','2026-12-21 09:43:10.650'),(26,6,3,4,1,NULL,'2026-12-21 09:43:34.658'),(27,6,4,5,1,NULL,'2026-12-21 09:43:41.374'),(33,12,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:03:16.980'),(34,13,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:03:33.238'),(35,14,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:13:30.532'),(36,12,1,6,1,'cancel this one','2026-12-21 12:24:15.492'),(37,15,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 13:02:21.501'),(38,15,1,2,1,NULL,'2026-12-21 13:02:49.741'),(39,15,2,3,1,NULL,'2026-12-21 13:02:51.374'),(40,15,3,4,1,NULL,'2026-12-21 13:02:52.028'),(41,15,4,5,1,NULL,'2026-12-21 13:02:52.714');
+INSERT INTO `orderstatushistory` VALUES (1,1,NULL,1,NULL,'Order placed directly by customer','2026-12-17 09:34:41.711'),(2,1,1,5,1,'Completed & served','2026-12-17 09:34:41.711'),(3,2,NULL,1,NULL,'Order placed directly by customer','2026-12-18 09:34:41.711'),(4,2,1,5,1,'Completed & served','2026-12-18 09:34:41.711'),(5,3,NULL,1,NULL,'Order placed directly by customer','2026-12-19 09:34:41.711'),(6,3,1,5,1,'Completed & served','2026-12-19 09:34:41.711'),(7,4,NULL,1,NULL,'Order placed directly by customer','2026-12-20 09:34:41.711'),(8,4,1,6,1,'Guest changed mind','2026-12-20 09:34:41.711'),(9,5,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:54:41.711'),(10,5,1,4,1,'Ready for table T01','2026-12-21 09:24:41.711'),(11,6,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:12:41.711'),(12,6,1,3,1,'Preparing in kitchen','2026-12-21 09:18:41.711'),(13,7,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:24:41.711'),(14,7,1,2,1,'Accepted by counter','2026-12-21 09:26:41.711'),(15,8,NULL,1,NULL,'Order placed directly by customer','2026-12-21 09:32:41.711'),(16,9,NULL,1,NULL,'Order placed directly by customer','2026-12-21 08:04:42.181'),(17,9,1,5,1,'Completed & served','2026-12-21 08:39:42.181'),(18,10,NULL,1,NULL,'Order placed directly by customer','2026-12-21 07:04:42.181'),(19,10,1,5,1,'Completed & served','2026-12-21 07:42:42.181'),(20,5,4,5,1,NULL,'2026-12-21 09:42:30.831'),(21,8,1,2,1,NULL,'2026-12-21 09:42:47.447'),(22,8,2,3,1,NULL,'2026-12-21 09:42:49.291'),(23,8,3,4,1,NULL,'2026-12-21 09:42:50.950'),(24,8,4,5,1,NULL,'2026-12-21 09:42:55.064'),(25,7,2,6,1,'order can','2026-12-21 09:43:10.650'),(26,6,3,4,1,NULL,'2026-12-21 09:43:34.658'),(27,6,4,5,1,NULL,'2026-12-21 09:43:41.374'),(33,12,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:03:16.980'),(34,13,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:03:33.238'),(35,14,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 12:13:30.532'),(36,12,1,6,1,'cancel this one','2026-12-21 12:24:15.492'),(37,15,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-21 13:02:21.501'),(38,15,1,2,1,NULL,'2026-12-21 13:02:49.741'),(39,15,2,3,1,NULL,'2026-12-21 13:02:51.374'),(40,15,3,4,1,NULL,'2026-12-21 13:02:52.028'),(41,15,4,5,1,NULL,'2026-12-21 13:02:52.714'),(42,14,1,2,1,NULL,'2026-12-22 11:57:08.063'),(43,14,2,3,1,NULL,'2026-12-22 11:57:09.969'),(44,14,3,4,1,NULL,'2026-12-22 11:57:10.589'),(45,14,4,5,1,NULL,'2026-12-22 11:57:11.833'),(46,16,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-22 12:02:35.376'),(47,13,1,6,1,'Cancelled by admin','2026-12-22 12:09:49.703'),(48,17,NULL,1,NULL,'Order placed by customer via QR menu','2026-12-22 12:11:00.799');
 /*!40000 ALTER TABLE `orderstatushistory` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -522,7 +520,7 @@ CREATE TABLE `refreshtokens` (
   KEY `IX_RefreshTokens_AdminUserId` (`AdminUserId`),
   KEY `IX_RefreshTokens_ExpiresAtUtc` (`ExpiresAtUtc`),
   CONSTRAINT `FK_RefreshTokens_AdminUsers` FOREIGN KEY (`AdminUserId`) REFERENCES `adminusers` (`AdminUserId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -531,7 +529,7 @@ CREATE TABLE `refreshtokens` (
 
 LOCK TABLES `refreshtokens` WRITE;
 /*!40000 ALTER TABLE `refreshtokens` DISABLE KEYS */;
-INSERT INTO `refreshtokens` VALUES (1,1,'7ded976d3aa92cf6a589b8f3f64b0310aa59d44b903683e7664e06b8353896ffb34b23ee2b60c6dd5b41e0524abdbfaefadd4fefbacc93ae77e9938552b20ed0','2026-12-28 09:23:43.490',1,'2026-12-21 09:23:58.382','::1','2026-12-21 09:23:43.494'),(2,1,'e0904598a3a7e9a5da52f19d0f96145ce11e342ac210098b0c7560a5718f0bcb0f5045d2a0f799eeb22de4657c062f17c723c495b522f9ed3bc9148cf5a45388','2026-12-28 09:31:03.496',1,'2026-12-21 09:31:22.195','::1','2026-12-21 09:31:03.499'),(3,1,'7cc67206d23bd8cc635d718b24d507c611432ff774b128141fc0ab26bb4a1a2c8853edb83e9172f7980080431f66d52d00dcc1f29ff6138d336edb84ef30705f','2026-12-28 09:31:37.291',1,'2026-12-21 09:33:24.150','::1','2026-12-21 09:31:37.291'),(4,1,'cd90f1ee1abd4be0103aa181665bb00712a040522fe522480132bd2aa3d392a913bd5f68015bd4627db9c168f7b0d445a9a637c3b5d8ef934bc6f6a9bbc18b69','2026-12-28 09:39:39.774',1,'2026-12-21 09:47:04.088','::1','2026-12-21 09:39:39.778'),(5,1,'c2b4c5538ba97311a7511d7499eff68001ab1ec1671f45c15abda633faf71e4cb9d6116e4554f8e7023ae4e6ea72481a1f7fb758ee497b38ceaec2534e8cfb68','2026-12-28 09:52:15.187',0,NULL,'::1','2026-12-21 09:52:15.191'),(6,1,'46bf66394a9a6c437f178fc1f3f29c8387a145c2128623b52cb3e0d50f3bfa4ebebfc4a52577b0186a3b2cb1de2930d5d28137551f8fe4770d57c6634af93308','2026-12-28 09:59:53.301',0,NULL,'127.0.0.1','2026-12-21 09:59:53.304'),(7,1,'99748a5ebfe4f775d471a7497c2de259ded81e541c76674b107cf9f32b5d1464d701fcdd8bcebed2542ec5339290b6b789a2dbea557bfa863b6ff30bb9d9eff8','2026-12-28 10:00:34.121',0,NULL,'127.0.0.1','2026-12-21 10:00:34.121'),(8,1,'ec48df3d617bb776e8d7dc6443d9c73c098b1627fae022e58ae344fe331d08a19907acaf6add9146cb1226b467e088d502053aec053026a72dbc9d94280fd994','2026-12-28 10:00:52.649',0,NULL,'127.0.0.1','2026-12-21 10:00:52.649'),(9,1,'ca377a401fa899490fc25794ee55b68f4c695454a13a64ee0d677226954ad6e65d2fd986b6b9a84098d44425db64cab34bdc67bb2e76bd3e632a4b789e667c03','2026-12-28 10:38:04.184',1,'2026-12-21 10:38:11.771','127.0.0.1','2026-12-21 10:38:04.188'),(10,1,'2ced073c6d18a698d3c1a456532e245f375b54100be8a1a05b40e3e2d22d67c84756cddb0d5b817cd748610e9e5e25255451e90353d9a0448a35dc0ca5460a5b','2026-12-28 10:45:22.187',1,'2026-12-21 10:45:31.673','49.200.183.34','2026-12-21 10:45:22.189'),(11,1,'d56d56590210ed4af40187dd884937eb8a51ad3b52f0cfee6b224df520469cf573d64cf3ea1e2f7cab0b9c52b67d136a4f482883cf8e9b6b81b44572c2383d43','2026-12-28 10:47:33.046',1,'2026-12-21 10:48:22.004','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 10:47:33.046'),(12,1,'e463cc23fff0f4026303b0309025a25efd850f61bc1a99f7da9e13208142329b62b099c6bf514f6d67ce946c0ff1cf96e56e583ac7f9735fcab029dd5caf5915','2026-12-28 12:02:41.114',0,NULL,'::1','2026-12-21 12:02:41.118'),(13,1,'d94922ad83cb8c8ecdea6d649c1cd89c74863d9d263ff5cad0903bfa0c0443d8cb16f30c9bc049f5c6a63e5561a231b257a204da4f636fe4c38346341429f2e1','2026-12-28 12:24:04.670',0,NULL,'::1','2026-12-21 12:24:04.674'),(14,2,'0fc51086a54b4703715fb26fb13d6491b5d49d4522d38c8fbb546e2112bca70ccb95ef8b9fbb0912aa20a287970d33e88a5ae78a7d46fdd995152a5764a483ba','2026-12-28 12:38:31.585',1,'2026-12-21 12:38:57.589','::1','2026-12-21 12:38:31.590'),(15,1,'50995b3ef6d4fe97f8f350016b32c3e9764070dac1de7c5f5b1bba03dd7e2c14f91d5eb6e5310aba821bef8876801ddfc271de6c924c5cf234d8f098bc3236b8','2026-12-28 12:38:59.806',1,'2026-12-21 12:39:24.687','::1','2026-12-21 12:38:59.806'),(16,1,'b665729b87cc6bed791f84733095427139d9448cf1fd73ca3555154727d301dc1449d986fbaa8bd34d2722a70a3b0d2cb84404a11ef19b0a85146a48d8bccc62','2026-12-28 12:41:56.155',1,'2026-12-21 12:41:59.384','::1','2026-12-21 12:41:56.159'),(17,1,'7c35235822c4e3f47106c4999dfe9a4681e563660359ff343a405eb1e0eaf2615d5777707fc9ad828d9fdbd950cd7f7d0d84d1c9e2b0e613e7f9ef1816e82769','2026-12-28 13:01:49.761',1,'2026-12-21 13:05:42.620','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 13:01:49.763'),(18,1,'01661e5836288f79d90c3d6afca20ae0f332f4b093f59a1f1d7928fc46d905c316002b40c97124c8c9394fc10ff69d5bcbb9426930c3426fe7a8882780435df4','2026-12-28 13:07:34.569',1,'2026-12-21 13:08:02.578','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 13:07:34.568'),(19,1,'ecde92a10873fac3f5042d8cef8414815f80f7051920773f74e9446cfe42695be23606789f4d977216dbaa5f3e19b405c8480fac813fd87024c143e9bfcd1c43','2026-12-28 13:27:21.094',0,NULL,'2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca','2026-12-21 13:27:21.094'),(20,1,'d3641c58ce175d011f959a0d569f394278812d6c5f20ee650aeb66a13bad489438e72cfc9a10cd04e90e73217b79df24c29ea50aab8968c6d33ec27593fbc3c4','2026-12-28 13:30:42.657',1,'2026-12-21 13:38:50.128','2409:40c1:18:9708:3d5d:d8d4:da65:938d','2026-12-21 13:30:42.657'),(21,1,'1e37e6e9616b69ed7606785c934cb04e0ab0451ad987f2245701ff3bbd3154d811bf7eaae213de8d3a4c1d50f6bc523fa768b98e6e00951619f43a144ffbdac2','2026-12-28 16:34:22.539',0,NULL,'2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca','2026-12-21 16:34:22.538'),(22,1,'97671a3bf61127f12a11d3ca049b73d4d11496cd2333c6b37824ad700a934b0418c8f201624517e258f7c171dee72542b120a1b206aeadd36f5563c56b139bf1','2026-12-28 16:36:11.673',0,NULL,'2405:201:2004:4815:41f1:dafa:c25c:c8b','2026-12-21 16:36:11.673'),(23,1,'0a3b694d5d09da23853ff46424678c9b8288cd4db82ac2f0f8e75c9f44f0332871ed0214b3da2a670ea53196bf711d0f32462a05e0662a4c7e0b7d1cb819607d','2026-12-28 17:11:40.102',0,NULL,'2405:201:2004:4815:41f1:dafa:c25c:c8b','2026-12-21 17:11:40.102'),(24,1,'3d37f3e1fbf7023819fa7f85a2512b0cdf6ba46af69fbdf239a0f127c33a8b843ec4fd04e8dd227f8a80176a630780468b12017e34bd95f44c579c171703584b','2026-12-29 06:09:03.696',1,'2026-12-22 06:09:48.473','::1','2026-12-22 06:09:03.700'),(25,1,'1f7f44f6254d6cfb77654be559a1809442858afc58e0905dd0de20d2865d1540f557c80cf3dd639883d4bc44069b7c50c0864bfce9e80512da0118bad1953f9e','2026-12-29 06:46:37.334',1,'2026-12-22 06:47:45.289','::1','2026-12-22 06:46:37.338');
+INSERT INTO `refreshtokens` VALUES (1,1,'7ded976d3aa92cf6a589b8f3f64b0310aa59d44b903683e7664e06b8353896ffb34b23ee2b60c6dd5b41e0524abdbfaefadd4fefbacc93ae77e9938552b20ed0','2026-12-28 09:23:43.490',1,'2026-12-21 09:23:58.382','::1','2026-12-21 09:23:43.494'),(2,1,'e0904598a3a7e9a5da52f19d0f96145ce11e342ac210098b0c7560a5718f0bcb0f5045d2a0f799eeb22de4657c062f17c723c495b522f9ed3bc9148cf5a45388','2026-12-28 09:31:03.496',1,'2026-12-21 09:31:22.195','::1','2026-12-21 09:31:03.499'),(3,1,'7cc67206d23bd8cc635d718b24d507c611432ff774b128141fc0ab26bb4a1a2c8853edb83e9172f7980080431f66d52d00dcc1f29ff6138d336edb84ef30705f','2026-12-28 09:31:37.291',1,'2026-12-21 09:33:24.150','::1','2026-12-21 09:31:37.291'),(4,1,'cd90f1ee1abd4be0103aa181665bb00712a040522fe522480132bd2aa3d392a913bd5f68015bd4627db9c168f7b0d445a9a637c3b5d8ef934bc6f6a9bbc18b69','2026-12-28 09:39:39.774',1,'2026-12-21 09:47:04.088','::1','2026-12-21 09:39:39.778'),(5,1,'c2b4c5538ba97311a7511d7499eff68001ab1ec1671f45c15abda633faf71e4cb9d6116e4554f8e7023ae4e6ea72481a1f7fb758ee497b38ceaec2534e8cfb68','2026-12-28 09:52:15.187',0,NULL,'::1','2026-12-21 09:52:15.191'),(6,1,'46bf66394a9a6c437f178fc1f3f29c8387a145c2128623b52cb3e0d50f3bfa4ebebfc4a52577b0186a3b2cb1de2930d5d28137551f8fe4770d57c6634af93308','2026-12-28 09:59:53.301',0,NULL,'127.0.0.1','2026-12-21 09:59:53.304'),(7,1,'99748a5ebfe4f775d471a7497c2de259ded81e541c76674b107cf9f32b5d1464d701fcdd8bcebed2542ec5339290b6b789a2dbea557bfa863b6ff30bb9d9eff8','2026-12-28 10:00:34.121',0,NULL,'127.0.0.1','2026-12-21 10:00:34.121'),(8,1,'ec48df3d617bb776e8d7dc6443d9c73c098b1627fae022e58ae344fe331d08a19907acaf6add9146cb1226b467e088d502053aec053026a72dbc9d94280fd994','2026-12-28 10:00:52.649',0,NULL,'127.0.0.1','2026-12-21 10:00:52.649'),(9,1,'ca377a401fa899490fc25794ee55b68f4c695454a13a64ee0d677226954ad6e65d2fd986b6b9a84098d44425db64cab34bdc67bb2e76bd3e632a4b789e667c03','2026-12-28 10:38:04.184',1,'2026-12-21 10:38:11.771','127.0.0.1','2026-12-21 10:38:04.188'),(10,1,'2ced073c6d18a698d3c1a456532e245f375b54100be8a1a05b40e3e2d22d67c84756cddb0d5b817cd748610e9e5e25255451e90353d9a0448a35dc0ca5460a5b','2026-12-28 10:45:22.187',1,'2026-12-21 10:45:31.673','49.200.183.34','2026-12-21 10:45:22.189'),(11,1,'d56d56590210ed4af40187dd884937eb8a51ad3b52f0cfee6b224df520469cf573d64cf3ea1e2f7cab0b9c52b67d136a4f482883cf8e9b6b81b44572c2383d43','2026-12-28 10:47:33.046',1,'2026-12-21 10:48:22.004','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 10:47:33.046'),(12,1,'e463cc23fff0f4026303b0309025a25efd850f61bc1a99f7da9e13208142329b62b099c6bf514f6d67ce946c0ff1cf96e56e583ac7f9735fcab029dd5caf5915','2026-12-28 12:02:41.114',0,NULL,'::1','2026-12-21 12:02:41.118'),(13,1,'d94922ad83cb8c8ecdea6d649c1cd89c74863d9d263ff5cad0903bfa0c0443d8cb16f30c9bc049f5c6a63e5561a231b257a204da4f636fe4c38346341429f2e1','2026-12-28 12:24:04.670',0,NULL,'::1','2026-12-21 12:24:04.674'),(14,2,'0fc51086a54b4703715fb26fb13d6491b5d49d4522d38c8fbb546e2112bca70ccb95ef8b9fbb0912aa20a287970d33e88a5ae78a7d46fdd995152a5764a483ba','2026-12-28 12:38:31.585',1,'2026-12-21 12:38:57.589','::1','2026-12-21 12:38:31.590'),(15,1,'50995b3ef6d4fe97f8f350016b32c3e9764070dac1de7c5f5b1bba03dd7e2c14f91d5eb6e5310aba821bef8876801ddfc271de6c924c5cf234d8f098bc3236b8','2026-12-28 12:38:59.806',1,'2026-12-21 12:39:24.687','::1','2026-12-21 12:38:59.806'),(16,1,'b665729b87cc6bed791f84733095427139d9448cf1fd73ca3555154727d301dc1449d986fbaa8bd34d2722a70a3b0d2cb84404a11ef19b0a85146a48d8bccc62','2026-12-28 12:41:56.155',1,'2026-12-21 12:41:59.384','::1','2026-12-21 12:41:56.159'),(17,1,'7c35235822c4e3f47106c4999dfe9a4681e563660359ff343a405eb1e0eaf2615d5777707fc9ad828d9fdbd950cd7f7d0d84d1c9e2b0e613e7f9ef1816e82769','2026-12-28 13:01:49.761',1,'2026-12-21 13:05:42.620','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 13:01:49.763'),(18,1,'01661e5836288f79d90c3d6afca20ae0f332f4b093f59a1f1d7928fc46d905c316002b40c97124c8c9394fc10ff69d5bcbb9426930c3426fe7a8882780435df4','2026-12-28 13:07:34.569',1,'2026-12-21 13:08:02.578','2409:40c1:6425:99af:21fa:5506:64d4:499f','2026-12-21 13:07:34.568'),(19,1,'ecde92a10873fac3f5042d8cef8414815f80f7051920773f74e9446cfe42695be23606789f4d977216dbaa5f3e19b405c8480fac813fd87024c143e9bfcd1c43','2026-12-28 13:27:21.094',0,NULL,'2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca','2026-12-21 13:27:21.094'),(20,1,'d3641c58ce175d011f959a0d569f394278812d6c5f20ee650aeb66a13bad489438e72cfc9a10cd04e90e73217b79df24c29ea50aab8968c6d33ec27593fbc3c4','2026-12-28 13:30:42.657',1,'2026-12-21 13:38:50.128','2409:40c1:18:9708:3d5d:d8d4:da65:938d','2026-12-21 13:30:42.657'),(21,1,'1e37e6e9616b69ed7606785c934cb04e0ab0451ad987f2245701ff3bbd3154d811bf7eaae213de8d3a4c1d50f6bc523fa768b98e6e00951619f43a144ffbdac2','2026-12-28 16:34:22.539',0,NULL,'2409:40c1:5446:6ee:29aa:92cf:e1f2:43ca','2026-12-21 16:34:22.538'),(22,1,'97671a3bf61127f12a11d3ca049b73d4d11496cd2333c6b37824ad700a934b0418c8f201624517e258f7c171dee72542b120a1b206aeadd36f5563c56b139bf1','2026-12-28 16:36:11.673',0,NULL,'2405:201:2004:4815:41f1:dafa:c25c:c8b','2026-12-21 16:36:11.673'),(23,1,'0a3b694d5d09da23853ff46424678c9b8288cd4db82ac2f0f8e75c9f44f0332871ed0214b3da2a670ea53196bf711d0f32462a05e0662a4c7e0b7d1cb819607d','2026-12-28 17:11:40.102',0,NULL,'2405:201:2004:4815:41f1:dafa:c25c:c8b','2026-12-21 17:11:40.102'),(24,1,'3d37f3e1fbf7023819fa7f85a2512b0cdf6ba46af69fbdf239a0f127c33a8b843ec4fd04e8dd227f8a80176a630780468b12017e34bd95f44c579c171703584b','2026-12-29 06:09:03.696',1,'2026-12-22 06:09:48.473','::1','2026-12-22 06:09:03.700'),(25,1,'1f7f44f6254d6cfb77654be559a1809442858afc58e0905dd0de20d2865d1540f557c80cf3dd639883d4bc44069b7c50c0864bfce9e80512da0118bad1953f9e','2026-12-29 06:46:37.334',1,'2026-12-22 06:47:45.289','::1','2026-12-22 06:46:37.338'),(26,1,'97f347f5b56eb41bb6bd6cd8a11160b2667569ffe177c8f872450b033c545ba21177243f5e84ece74891e993a50d7f606db7ff3444ddb36f3227bdb98d90eaee','2026-12-29 07:06:24.742',0,NULL,'::1','2026-12-22 07:06:24.748'),(27,1,'f801239ae7063a205322ddd45ac337f2a087f1f1d59b48194f833c5604a5a6f83269b9fd94edceb963a1c0d7a6e1738ecf6aef2486b2d15ba83c523bdd5498a2','2026-12-29 07:13:10.886',1,'2026-12-22 07:14:20.937','::1','2026-12-22 07:13:10.891'),(28,1,'1bbb565edff1e4056811ea91acc05484e5be64ae8ca6e4e31ba93b595509e198124647a34fc64dadf2c110ada57708870a943a95f5838f8de3d4111d723b75f5','2026-12-29 07:14:23.259',1,'2026-12-22 07:15:21.349','::1','2026-12-22 07:14:23.259'),(29,1,'a5e4839f5b381f0ada389ac4ddd9983aa29883f0bbfd8f950c239dfc3fc839be9dbeb8e08054394037a8e388789ef137a2c100a42a23dac1f4f05f806891c26a','2026-12-29 10:07:29.015',1,'2026-12-22 10:07:47.895','::1','2026-12-22 10:07:29.020'),(30,1,'e5e671a11620cdcbc0c391c67e8495d01cf1703ebe68028fa678867bc6f2b78197eb810c4699a8efed9644a714a5e9adddae1a249905dc8b6972a4367d8ba2c4','2026-12-29 11:56:54.630',1,'2026-12-22 11:57:57.880','202.179.156.2','2026-12-22 11:56:54.634'),(31,1,'26fab0c3a9501fdbffa7f4b17e1454a154579e5a7fb654413d6d365bc9943580c70746551ea1b8dbf137c99334ed127d55d84b16e1268382bd215e65ee7c8c20','2026-12-29 12:00:18.348',1,'2026-12-22 12:04:13.153','::1','2026-12-22 12:00:18.351'),(32,1,'9dc0e3c5f6b4acd6f3c3e966109e16b5770555729589cbcecc2e872676fbc8885e465b632ea2284e59bd680f93995ce2f5a2c72399babd109fdc0c3dd3f0981c','2026-12-29 12:09:44.619',1,'2026-12-22 12:11:21.686','::1','2026-12-22 12:09:44.623'),(33,1,'18316d5847f2ef7ae8770a2c53138e1f397d96fd57e7891ab51fbb894849132abbdfefa58b6b4fda1dde01449603921732a96bb29dfb1c9597d9723d110d1d2a','2026-12-29 12:26:11.246',1,'2026-12-22 12:30:30.945','::1','2026-12-22 12:26:11.251');
 /*!40000 ALTER TABLE `refreshtokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -759,7 +757,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AdminOtp_GetLatest`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AdminOtp_GetLatest`(
     IN p_Email VARCHAR(150),
     IN p_Purpose TINYINT UNSIGNED
 )
@@ -789,7 +787,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AdminOtp_MarkConsumed`(IN p_AdminOtpId BIGINT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AdminOtp_MarkConsumed`(IN p_AdminOtpId BIGINT)
 BEGIN
     UPDATE AdminOtpVerifications
     SET IsConsumed = 1,
@@ -811,7 +809,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AdminOtp_RecordAttempt`(IN p_AdminOtpId BIGINT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AdminOtp_RecordAttempt`(IN p_AdminOtpId BIGINT)
 BEGIN
     UPDATE AdminOtpVerifications
     SET AttemptCount = AttemptCount + 1
@@ -832,7 +830,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AdminOtp_Save`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AdminOtp_Save`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_Email VARCHAR(150),
@@ -874,7 +872,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_Authenticate`(IN p_UsernameOrEmail VARCHAR(150))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_Authenticate`(IN p_UsernameOrEmail VARCHAR(150))
 BEGIN
     SELECT u.AdminUserId, u.RestaurantId, u.Username, u.Email, u.FullName, u.PasswordHash,
            u.FailedLoginAttempts, u.LockoutEndUtc, u.LastLoginAt, u.IsActive, u.IsDeleted,
@@ -903,7 +901,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_Create`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_Create`(
     IN p_RestaurantId INT,
     IN p_Username VARCHAR(80),
     IN p_Email VARCHAR(150),
@@ -948,7 +946,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_GetAllByRestaurant`(IN p_RestaurantId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_GetAllByRestaurant`(IN p_RestaurantId INT)
 BEGIN
     SELECT u.AdminUserId, u.RestaurantId, u.Username, u.Email, u.FullName,
            COALESCE(r.RoleName, 'Admin') AS RoleName,
@@ -976,7 +974,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_GetByEmail`(IN p_Email VARCHAR(150))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_GetByEmail`(IN p_Email VARCHAR(150))
 BEGIN
     SELECT u.AdminUserId, u.RestaurantId, u.Username, u.Email, u.FullName, u.PasswordHash,
            u.FailedLoginAttempts, u.LockoutEndUtc, u.LastLoginAt, u.IsActive, u.IsDeleted,
@@ -1005,7 +1003,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_GetById`(IN p_AdminUserId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_GetById`(IN p_AdminUserId INT)
 BEGIN
     SELECT u.AdminUserId, u.RestaurantId, u.Username, u.Email, u.FullName, u.PasswordHash,
            u.FailedLoginAttempts, u.LockoutEndUtc, u.LastLoginAt, u.IsActive, u.IsDeleted,
@@ -1033,7 +1031,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_RecordFailedLogin`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_RecordFailedLogin`(
     IN p_AdminUserId INT,
     IN p_MaxAttempts INT,
     IN p_LockoutMinutes INT
@@ -1064,7 +1062,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_ResetLoginFailures`(IN p_AdminUserId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_ResetLoginFailures`(IN p_AdminUserId INT)
 BEGIN
     UPDATE AdminUsers
     SET FailedLoginAttempts = 0,
@@ -1088,7 +1086,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_RevokeAllRefreshTokens`(IN p_AdminUserId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_RevokeAllRefreshTokens`(IN p_AdminUserId INT)
 BEGIN
     UPDATE RefreshTokens
     SET IsRevoked = 1, RevokedAtUtc = UTC_TIMESTAMP(3)
@@ -1109,7 +1107,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_SetActive`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_SetActive`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_IsActive TINYINT(1)
@@ -1137,7 +1135,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_SoftDelete`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_SoftDelete`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT
 )
@@ -1169,7 +1167,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_UnlockAccount`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_UnlockAccount`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT
 )
@@ -1197,7 +1195,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_UpdateBySuperAdmin`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_UpdateBySuperAdmin`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_FullName VARCHAR(120),
@@ -1250,7 +1248,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_UpdatePasswordHash`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_UpdatePasswordHash`(
     IN p_AdminUserId INT,
     IN p_PasswordHash VARCHAR(350)
 )
@@ -1275,7 +1273,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Admin_UpdateProfile`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Admin_UpdateProfile`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_FullName VARCHAR(120),
@@ -1305,7 +1303,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AuditLog_GetPaged`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AuditLog_GetPaged`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_ActorType VARCHAR(30),
@@ -1387,7 +1385,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_AuditLog_Insert`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_AuditLog_Insert`(
     IN p_RestaurantId INT,
     IN p_AdminUserId INT,
     IN p_ActorType VARCHAR(30),
@@ -1423,7 +1421,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_Create`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_Create`(
     IN p_RestaurantId INT,
     IN p_CategoryName VARCHAR(100),
     IN p_Description VARCHAR(300),
@@ -1451,7 +1449,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_GetAll`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_GetAll`(
     IN p_RestaurantId INT,
     IN p_IncludeInactive TINYINT(1)
 )
@@ -1481,7 +1479,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_GetById`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_GetById`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT
 )
@@ -1511,7 +1509,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_SetActive`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_SetActive`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT,
     IN p_IsActive TINYINT(1)
@@ -1539,7 +1537,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_SoftDelete`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_SoftDelete`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT,
     OUT p_Deleted TINYINT(1)
@@ -1574,7 +1572,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Category_Update`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Category_Update`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT,
     IN p_CategoryName VARCHAR(100),
@@ -1608,7 +1606,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Customer_CreateOrGet`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Customer_CreateOrGet`(
     IN p_RestaurantId INT,
     IN p_CustomerName VARCHAR(120),
     IN p_MobileNumber VARCHAR(20),
@@ -1651,7 +1649,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Dashboard_GetSummary`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Dashboard_GetSummary`(
     IN p_RestaurantId INT,
     IN p_TodayStartUtc DATETIME(3),
     IN p_TodayEndUtc DATETIME(3)
@@ -1740,7 +1738,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_ErrorLog_GetById`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_ErrorLog_GetById`(
     IN p_ErrorLogId BIGINT
 )
 BEGIN
@@ -1770,7 +1768,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_ErrorLog_GetPaged`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_ErrorLog_GetPaged`(
     IN p_RestaurantId INT,
     IN p_SourceApp VARCHAR(30),
     IN p_Severity VARCHAR(20),
@@ -1840,7 +1838,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_ErrorLog_Insert`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_ErrorLog_Insert`(
     IN p_CorrelationId VARCHAR(64),
     IN p_SourceApp VARCHAR(30),
     IN p_Environment VARCHAR(30),
@@ -1925,7 +1923,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_Create`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_Create`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT,
     IN p_ItemName VARCHAR(150),
@@ -1969,7 +1967,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_GetAll`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_GetAll`(
     IN p_RestaurantId INT,
     IN p_CategoryId INT,
     IN p_IncludeInactive TINYINT(1),
@@ -2023,7 +2021,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_GetById`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_GetById`(
     IN p_RestaurantId INT,
     IN p_FoodItemId INT
 )
@@ -2054,7 +2052,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_GetPublicMenu`(IN p_RestaurantId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_GetPublicMenu`(IN p_RestaurantId INT)
 BEGIN
     DECLARE v_DietaryMode TINYINT UNSIGNED DEFAULT 1;
     SELECT COALESCE(DietaryMode, 1) INTO v_DietaryMode
@@ -2095,7 +2093,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_SetAvailability`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_SetAvailability`(
     IN p_RestaurantId INT,
     IN p_FoodItemId INT,
     IN p_IsAvailable TINYINT(1)
@@ -2120,7 +2118,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_SoftDelete`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_SoftDelete`(
     IN p_RestaurantId INT,
     IN p_FoodItemId INT
 )
@@ -2144,7 +2142,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_FoodItem_Update`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_FoodItem_Update`(
     IN p_RestaurantId INT,
     IN p_FoodItemId INT,
     IN p_CategoryId INT,
@@ -2194,7 +2192,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_AddItem`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_AddItem`(
     IN p_OrderId BIGINT,
     IN p_RestaurantId INT,
     IN p_FoodItemId INT,
@@ -2240,7 +2238,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_Create`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_Create`(
     IN p_OrderNumber VARCHAR(32),
     IN p_RestaurantId INT,
     IN p_TableId INT,
@@ -2280,7 +2278,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetById`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetById`(
     IN p_RestaurantId INT,
     IN p_OrderId BIGINT
 )
@@ -2326,7 +2324,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetByNumber`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetByNumber`(
     IN p_RestaurantId INT,
     IN p_OrderNumber VARCHAR(32)
 )
@@ -2356,7 +2354,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetByStatus`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetByStatus`(
     IN p_RestaurantId INT,
     IN p_Status TINYINT UNSIGNED,
     IN p_SearchTerm VARCHAR(100),
@@ -2434,7 +2432,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetCancelledReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetCancelledReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2465,7 +2463,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetCategoryWiseReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetCategoryWiseReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2500,7 +2498,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetCustomerWiseReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetCustomerWiseReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2534,7 +2532,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetDailyReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetDailyReport`(
     IN p_RestaurantId INT,
     IN p_ReportDate DATE
 )
@@ -2576,7 +2574,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetDailyRevenueReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetDailyRevenueReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2599,7 +2597,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetDateWiseReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetDateWiseReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2635,7 +2633,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetFoodItemWiseReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetFoodItemWiseReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2671,7 +2669,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetMonthlyReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetMonthlyReport`(
     IN p_RestaurantId INT,
     IN p_Year INT
 )
@@ -2708,7 +2706,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetTableWiseReport`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetTableWiseReport`(
     IN p_RestaurantId INT,
     IN p_FromDate DATE,
     IN p_ToDate DATE
@@ -2742,7 +2740,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_GetYearlyReport`(IN p_RestaurantId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_GetYearlyReport`(IN p_RestaurantId INT)
 BEGIN
     SELECT YEAR(o.OrderedAt) AS ReportYear,
            COUNT(*) AS TotalOrders,
@@ -2773,7 +2771,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_RecalculateTotals`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_RecalculateTotals`(
     IN p_OrderId BIGINT,
     OUT p_Subtotal DECIMAL(12,2),
     OUT p_TaxAmount DECIMAL(12,2),
@@ -2810,7 +2808,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Order_UpdateStatus`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Order_UpdateStatus`(
     IN p_RestaurantId INT,
     IN p_OrderId BIGINT,
     IN p_ExpectedCurrentStatus TINYINT UNSIGNED,
@@ -2862,7 +2860,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_RefreshToken_GetByHash`(IN p_TokenHash VARCHAR(128))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_RefreshToken_GetByHash`(IN p_TokenHash VARCHAR(128))
 BEGIN
     SELECT rt.RefreshTokenId, rt.AdminUserId, rt.TokenHash, rt.ExpiresAtUtc, rt.IsRevoked,
            rt.RevokedAtUtc, u.RestaurantId, u.Username, u.FullName, u.IsActive,
@@ -2890,7 +2888,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_RefreshToken_Revoke`(IN p_TokenHash VARCHAR(128))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_RefreshToken_Revoke`(IN p_TokenHash VARCHAR(128))
 BEGIN
     UPDATE RefreshTokens
     SET IsRevoked = 1, RevokedAtUtc = UTC_TIMESTAMP(3)
@@ -2911,7 +2909,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_RefreshToken_Save`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_RefreshToken_Save`(
     IN p_AdminUserId INT,
     IN p_TokenHash VARCHAR(128),
     IN p_ExpiresAtUtc DATETIME(3),
@@ -2936,7 +2934,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Restaurant_GetById`(IN p_RestaurantId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Restaurant_GetById`(IN p_RestaurantId INT)
 BEGIN
     SELECT RestaurantId, Name, Tagline, LogoPath, Address, City, State, PostalCode,
            Phone, Email, GstNumber, TaxRatePercent, CurrencySymbol, CurrencyCode,
@@ -2960,7 +2958,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Restaurant_UpdateBranding`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Restaurant_UpdateBranding`(
     IN p_RestaurantId INT,
     IN p_Name VARCHAR(150),
     IN p_Tagline VARCHAR(250),
@@ -3013,7 +3011,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Setting_GetAll`(IN p_RestaurantId INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Setting_GetAll`(IN p_RestaurantId INT)
 BEGIN
     SELECT SettingId, RestaurantId, SettingKey, SettingValue, Description, UpdatedAt
     FROM RestaurantSettings
@@ -3035,7 +3033,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Setting_Upsert`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Setting_Upsert`(
     IN p_RestaurantId INT,
     IN p_SettingKey VARCHAR(80),
     IN p_SettingValue VARCHAR(500),
@@ -3064,7 +3062,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_TableQr_SaveAndRotate`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_TableQr_SaveAndRotate`(
     IN p_RestaurantId INT,
     IN p_TableId INT,
     IN p_TokenHash VARCHAR(128),
@@ -3111,7 +3109,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_Create`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_Create`(
     IN p_RestaurantId INT,
     IN p_TableNumber VARCHAR(20),
     IN p_TableLabel VARCHAR(80),
@@ -3139,7 +3137,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_GetAll`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_GetAll`(
     IN p_RestaurantId INT,
     IN p_IncludeInactive TINYINT(1)
 )
@@ -3174,7 +3172,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_GetById`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_GetById`(
     IN p_RestaurantId INT,
     IN p_TableId INT
 )
@@ -3209,7 +3207,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_GetByQrTokenHash`(IN p_TokenHash VARCHAR(128))
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_GetByQrTokenHash`(IN p_TokenHash VARCHAR(128))
 BEGIN
     SELECT t.TableId, t.RestaurantId, t.TableNumber, t.TableLabel, t.Capacity,
            t.FloorZone, t.IsActive AS TableIsActive,
@@ -3238,7 +3236,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_GetOrderHistory`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_GetOrderHistory`(
     IN p_RestaurantId INT,
     IN p_TableId INT,
     IN p_Limit INT
@@ -3268,7 +3266,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_SetActive`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_SetActive`(
     IN p_RestaurantId INT,
     IN p_TableId INT,
     IN p_IsActive TINYINT(1)
@@ -3296,7 +3294,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_SoftDelete`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_SoftDelete`(
     IN p_RestaurantId INT,
     IN p_TableId INT
 )
@@ -3324,7 +3322,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE PROCEDURE `sp_Table_Update`(
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_Table_Update`(
     IN p_RestaurantId INT,
     IN p_TableId INT,
     IN p_TableNumber VARCHAR(20),
@@ -3360,4 +3358,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-22 12:23:34
+-- Dump completed on 2026-12-22 18:14:07
