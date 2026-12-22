@@ -79,6 +79,7 @@ public sealed class ApplicationSettings
     public string TimeZoneDisplay { get; set; } = "India Standard Time";
     public string OrderPrefix { get; set; } = "ORD";
     public long MaxImageUploadBytes { get; set; } = 15 * 1024 * 1024;
+    public long MaxVideoUploadBytes { get; set; } = 50 * 1024 * 1024;
     public int SessionTimeoutMinutes { get; set; } = 60;
     public string CopyrightText { get; set; } = string.Empty;
     public string DevelopedBy { get; set; } = string.Empty;

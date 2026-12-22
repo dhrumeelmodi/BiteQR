@@ -99,5 +99,38 @@
             var $wrap = $btn.closest('.menu-cart-action');
             sendCartDelta(itemId, delta, $wrap.find('button'));
         });
+
+        var videoModalEl = document.getElementById('recipeVideoModal');
+        var videoPlayer = document.getElementById('recipe-video-player');
+        var videoModal = videoModalEl ? bootstrap.Modal.getOrCreateInstance(videoModalEl) : null;
+
+        $(document).on('click', '.btn-watch-video', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!videoModal || !videoPlayer) return;
+            var $btn = $(this);
+            var videoUrl = String($btn.data('video') || '');
+            if (!videoUrl) return;
+
+            $('#recipeVideoModalLabel').text(String($btn.data('title') || 'Dish Video'));
+            var desc = String($btn.data('desc') || '');
+            $('#recipe-video-desc').text(desc).toggleClass('d-none', !desc);
+
+            videoPlayer.src = videoUrl;
+            videoPlayer.load();
+            videoModal.show();
+            var playPromise = videoPlayer.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () { /* autoplay may be blocked by browser */ });
+            }
+        });
+
+        if (videoModalEl && videoPlayer) {
+            videoModalEl.addEventListener('hidden.bs.modal', function () {
+                videoPlayer.pause();
+                videoPlayer.removeAttribute('src');
+                videoPlayer.load();
+            });
+        }
     });
 })(jQuery);

@@ -99,6 +99,18 @@
                         {
                             <span class="featured-badge position-absolute top-0 end-0 m-2"><i class="fa-solid fa-star me-1" aria-hidden="true"></i>Popular</span>
                         }
+                        @if (!string.IsNullOrWhiteSpace(item.VideoPath))
+                        {
+                            <button type="button"
+                                    class="btn-watch-video position-absolute bottom-0 start-0 m-2"
+                                    data-video="@item.VideoPath"
+                                    data-title="@item.ItemName"
+                                    data-desc="@(item.Description ?? "")"
+                                    aria-label="Watch preparation video for @item.ItemName">
+                                <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                                <span>Watch Video</span>
+                            </button>
+                        }
                     </div>
                     <div class="card-body d-flex flex-column p-3 p-md-4">
                         @{
@@ -159,6 +171,27 @@
         <a href="/Customer/Cart" class="btn btn-light btn-sm fw-bold text-teal rounded-pill px-3 text-nowrap flex-shrink-0">
             View Cart <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
         </a>
+    </div>
+</div>
+
+<!-- Dish Recipe / Process Video Modal -->
+<div class="modal fade" id="recipeVideoModal" tabindex="-1" aria-labelledby="recipeVideoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content overflow-hidden border-0 shadow-lg">
+            <div class="modal-header py-3">
+                <div class="min-w-0">
+                    <div class="small text-teal fw-bold text-uppercase" style="letter-spacing:0.06em;">
+                        <i class="fa-solid fa-clapperboard me-1" aria-hidden="true"></i>Preparation Video
+                    </div>
+                    <h2 class="modal-title h5 fw-bold mb-0 text-truncate" id="recipeVideoModalLabel">Dish Video</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close video"></button>
+            </div>
+            <div class="modal-body p-0 bg-dark">
+                <video id="recipe-video-player" class="recipe-video-player w-100 d-block" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="px-3 py-2 bg-light border-top small text-muted" id="recipe-video-desc"></div>
+        </div>
     </div>
 </div>
 

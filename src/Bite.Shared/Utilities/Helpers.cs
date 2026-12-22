@@ -81,10 +81,21 @@ public static class SafeFileNameHelper
         ".jpg", ".jpeg", ".png", ".webp"
     };
 
+    private static readonly HashSet<string> AllowedVideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4", ".webm"
+    };
+
     public static bool IsAllowedImageExtension(string fileName)
     {
         var ext = Path.GetExtension(fileName);
         return !string.IsNullOrWhiteSpace(ext) && AllowedImageExtensions.Contains(ext);
+    }
+
+    public static bool IsAllowedVideoExtension(string fileName)
+    {
+        var ext = Path.GetExtension(fileName);
+        return !string.IsNullOrWhiteSpace(ext) && AllowedVideoExtensions.Contains(ext);
     }
 
     public static string GenerateSafeImageFileName(string originalFileName)
@@ -97,6 +108,18 @@ public static class SafeFileNameHelper
 
         var randomHex = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
         return $"item_{DateTime.UtcNow:yyyyMMdd}_{randomHex}{ext}";
+    }
+
+    public static string GenerateSafeVideoFileName(string originalFileName)
+    {
+        var ext = Path.GetExtension(originalFileName).ToLowerInvariant();
+        if (!AllowedVideoExtensions.Contains(ext))
+        {
+            throw new InvalidOperationException("Unsupported video file extension.");
+        }
+
+        var randomHex = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
+        return $"vid_{DateTime.UtcNow:yyyyMMdd}_{randomHex}{ext}";
     }
 }
 

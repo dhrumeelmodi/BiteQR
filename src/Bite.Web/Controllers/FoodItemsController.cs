@@ -79,6 +79,36 @@ public sealed class FoodItemsController : AdminControllerBase
     }
 
     [HttpPost]
+    [RequestSizeLimit(55 * 1024 * 1024)]
+    public async Task<IActionResult> UploadVideo(IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest(ApiResponse.Fail("Please choose a video file (MP4 or WEBM).", ErrorCodes.FileValidationFailed));
+        }
+
+        await using var stream = file.OpenReadStream();
+        var (isValid, error) = await _fileValidator.ValidateVideoAsync(stream, file.FileName, file.Length, _appSettings.MaxVideoUploadBytes, ct);
+        if (!isValid)
+        {
+            return BadRequest(ApiResponse.Fail(error ?? "Invalid video file.", ErrorCodes.FileValidationFailed));
+        }
+
+        var safeFileName = SafeFileNameHelper.GenerateSafeVideoFileName(file.FileName);
+        var uploadDir = Path.Combine(_env.WebRootPath, "uploads", "food-videos");
+        Directory.CreateDirectory(uploadDir);
+        var targetPath = Path.Combine(uploadDir, safeFileName);
+
+        stream.Position = 0;
+        await using (var fs = new FileStream(targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+        {
+            await stream.CopyToAsync(fs, ct);
+        }
+
+        return Ok(ApiResponse<object>.Ok(new { videoPath = $"/uploads/food-videos/{safeFileName}" }, "Recipe video uploaded securely."));
+    }
+
+    [HttpPost]
     public async Task<IActionResult> Save([FromBody] FoodItemSaveRequestDto request, CancellationToken ct)
     {
         request.RestaurantId = GetRestaurantId();

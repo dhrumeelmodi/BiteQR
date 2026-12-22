@@ -20,12 +20,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.AddServerHeader = false;
-    options.Limits.MaxRequestBodySize = 16 * 1024 * 1024; // 16 MB (allows 15 MB uploads + multipart overhead)
+    options.Limits.MaxRequestBodySize = 55 * 1024 * 1024; // 55 MB (allows 50 MB recipe videos + multipart overhead)
 });
 
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 16 * 1024 * 1024;
+    options.MultipartBodyLengthLimit = 55 * 1024 * 1024;
 });
 
 // Strongly typed options

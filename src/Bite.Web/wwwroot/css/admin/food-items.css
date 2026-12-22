@@ -1,5 +1,12 @@
 .item-thumb { width: 48px; height: 48px; object-fit: cover; }
 .item-preview { width: 88px; height: 60px; object-fit: cover; }
+.item-video-preview {
+    width: 100%;
+    max-width: 420px;
+    max-height: 240px;
+    display: block;
+    object-fit: contain;
+}
 
 @media (max-width: 767.98px) {
     .item-thumb { width: 54px; height: 54px; }

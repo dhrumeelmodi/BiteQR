@@ -348,6 +348,7 @@ public sealed class FoodItemSaveRequestDto
     public decimal Price { get; set; }
     public FoodType FoodType { get; set; } = FoodType.Veg;
     public string? ImagePath { get; set; }
+    public string? VideoPath { get; set; }
     public int PreparationMinutes { get; set; } = 15;
     public bool IsAvailable { get; set; } = true;
     public bool IsFeatured { get; set; }
@@ -374,6 +375,7 @@ public sealed class FoodItemDto
     public FoodType FoodType { get; set; }
     public string FoodTypeLabel => FoodType.ToString();
     public string? ImagePath { get; set; }
+    public string? VideoPath { get; set; }
     public int PreparationMinutes { get; set; }
     public bool IsAvailable { get; set; }
     public bool IsFeatured { get; set; }

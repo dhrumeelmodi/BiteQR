@@ -64,6 +64,7 @@ public interface IOrderNotificationBroadcaster
 public interface IFileSecurityValidator
 {
     Task<(bool IsValid, string? ErrorMessage)> ValidateImageAsync(Stream fileStream, string originalFileName, long fileLength, long maxBytes, CancellationToken cancellationToken = default);
+    Task<(bool IsValid, string? ErrorMessage)> ValidateVideoAsync(Stream fileStream, string originalFileName, long fileLength, long maxBytes, CancellationToken cancellationToken = default);
 }
 
 public interface IReportExportService

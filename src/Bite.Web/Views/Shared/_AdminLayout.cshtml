@@ -133,20 +133,8 @@
                     <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong>. All rights reserved.</span>
                     @if (hasDevCredit || hasDesignCredit)
                     {
-                        <span class="d-flex flex-wrap justify-content-center justify-content-sm-end gap-2">
-                            @if (hasDevCredit)
-                            {
-                                <span>Developed by <strong>@appCfg.DevelopedBy</strong></span>
-                            }
-                            @if (hasDevCredit && hasDesignCredit)
-                            {
-                                <span aria-hidden="true">&bull;</span>
-                            }
-                            @if (hasDesignCredit)
-                            {
-                                <span>Designed by <strong>@appCfg.DesignedBy</strong></span>
-                            }
-                        </span>
+                        var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;
+                        <span>Developed and Designed By <strong>@creditName</strong></span>
                     }
                 </footer>
             </main>

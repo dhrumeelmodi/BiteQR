@@ -58,5 +58,55 @@ public sealed class FileSecurityValidator : IFileSecurityValidator
             ? (true, null)
             : (false, "File content does not match the declared image type.");
     }
+
+    public async Task<(bool IsValid, string? ErrorMessage)> ValidateVideoAsync(
+        Stream fileStream,
+        string originalFileName,
+        long fileLength,
+        long maxBytes,
+        CancellationToken cancellationToken = default)
+    {
+        if (fileLength <= 0)
+        {
+            return (false, "Uploaded video file is empty.");
+        }
+
+        if (fileLength > maxBytes)
+        {
+            return (false, $"Video size exceeds the maximum allowed limit of {maxBytes / (1024 * 1024)} MB.");
+        }
+
+        if (string.IsNullOrWhiteSpace(originalFileName) || originalFileName.Contains("..") || !SafeFileNameHelper.IsAllowedVideoExtension(originalFileName))
+        {
+            return (false, "Only MP4 and WEBM video files are permitted.");
+        }
+
+        var header = new byte[12];
+        var originalPos = fileStream.CanSeek ? fileStream.Position : 0;
+        var bytesRead = await fileStream.ReadAsync(header.AsMemory(0, header.Length), cancellationToken).ConfigureAwait(false);
+        if (fileStream.CanSeek)
+        {
+            fileStream.Position = originalPos;
+        }
+
+        if (bytesRead < 8)
+        {
+            return (false, "Uploaded video header is invalid.");
+        }
+
+        var ext = Path.GetExtension(originalFileName).ToLowerInvariant();
+        var validSignature = ext switch
+        {
+            // ISO BMFF / MP4: bytes 4..7 are ASCII "ftyp"
+            ".mp4" => header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p',
+            // WebM / Matroska EBML header: 1A 45 DF A3
+            ".webm" => header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3,
+            _ => false
+        };
+
+        return validSignature
+            ? (true, null)
+            : (false, "File content does not match the declared video format (MP4/WEBM).");
+    }
 }
 

@@ -7,6 +7,7 @@
     var isPureVeg = brand.DietaryMode == RestaurantDietaryMode.PureVeg;
     var isVegOnly = isPureVeg || brand.DietaryMode == RestaurantDietaryMode.VegAndVegan;
     var maxUploadMb = Math.Max(1, (int)Math.Round(AppSettingsOptions.Value.MaxImageUploadBytes / 1048576.0));
+    var maxVideoMb = Math.Max(1, (int)Math.Round(AppSettingsOptions.Value.MaxVideoUploadBytes / 1048576.0));
 }
 @section Styles {
     <link rel="stylesheet" href="/css/admin/food-items.css" />
@@ -42,6 +43,7 @@
                 <div class="modal-body">
                     <input type="hidden" id="item-id" value="0" autocomplete="off" />
                     <input type="hidden" id="item-image-path" value="" autocomplete="off" />
+                    <input type="hidden" id="item-video-path" value="" autocomplete="off" />
                     <div class="row g-3">
                         <div class="col-md-7">
                             <label for="item-name" class="form-label fw-semibold">Item Name <span class="text-danger">*</span></label>
@@ -84,6 +86,23 @@
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
                             <img id="item-preview" src="/assets/images/food-main.svg" alt="Dish preview" class="item-preview rounded border" />
+                        </div>
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3 bg-light">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <label for="item-video-file" class="form-label fw-semibold mb-0">
+                                        <i class="fa-solid fa-clapperboard text-teal me-1" aria-hidden="true"></i>Recipe / Process Video <span class="text-muted small fw-normal">(Optional &bull; MP4/WEBM, max @maxVideoMb MB)</span>
+                                    </label>
+                                    <button type="button" id="btn-remove-video" class="btn btn-outline-danger btn-sm d-none">
+                                        <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Remove Video
+                                    </button>
+                                </div>
+                                <input id="item-video-file" type="file" class="form-control form-control-sm" accept=".mp4,.webm,video/mp4,video/webm" autocomplete="off" />
+                                <div class="form-text">Show customers how this dish is freshly prepared (e.g., Paneer Tikka grill process).</div>
+                                <div id="item-video-preview-wrap" class="mt-2 d-none">
+                                    <video id="item-video-preview" class="item-video-preview rounded-3 border bg-dark" controls playsinline preload="metadata"></video>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-12 d-flex flex-wrap gap-4 pt-2">
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="item-available" checked autocomplete="off" /><label class="form-check-label" for="item-available">Available Now</label></div>

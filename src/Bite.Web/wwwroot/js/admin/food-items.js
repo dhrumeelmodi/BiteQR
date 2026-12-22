@@ -4,6 +4,28 @@
     var itemsCache = [];
     var modal;
 
+    function setVideoPreview(videoPath) {
+        var player = document.getElementById('item-video-preview');
+        if (videoPath) {
+            $('#item-video-path').val(videoPath);
+            $('#item-video-preview-wrap').removeClass('d-none');
+            $('#btn-remove-video').removeClass('d-none');
+            if (player) {
+                player.src = videoPath;
+                player.load();
+            }
+        } else {
+            $('#item-video-path').val('');
+            $('#item-video-preview-wrap').addClass('d-none');
+            $('#btn-remove-video').addClass('d-none');
+            if (player) {
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+            }
+        }
+    }
+
     function loadCategories() {
         return AppAjax.postJson('/FoodCategories/List', {}, { silent: true }).done(function (res) {
             var cats = (res && res.data) || [];
@@ -33,8 +55,11 @@
                 var availBtn = i.isAvailable
                     ? '<button type="button" class="btn btn-sm btn-success-subtle text-success border btn-toggle-avail" data-id="' + i.foodItemId + '" data-next="false">In Stock</button>'
                     : '<button type="button" class="btn btn-sm btn-outline-danger btn-toggle-avail" data-id="' + i.foodItemId + '" data-next="true">Sold Out</button>';
+                var videoChip = i.videoPath
+                    ? ' <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill ms-1" style="font-size:0.66rem;" title="Has recipe video"><i class="fa-solid fa-play me-1" aria-hidden="true"></i>Video</span>'
+                    : '';
                 return '<tr>' +
-                    '<td class="mobile-card-title"><div class="d-flex align-items-center gap-3"><img src="' + img + '" alt="" class="item-thumb rounded-3 border flex-shrink-0" /><div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">' + AppAjax.escapeHtml(i.itemName) + '</div><div class="small text-muted">~' + i.preparationMinutes + ' mins &bull; ' + AppAjax.escapeHtml(i.categoryName) + '</div></div><div class="d-md-none fw-bold text-teal tabular-nums flex-shrink-0">' + AppAjax.formatCurrency(i.price) + '</div></div></td>' +
+                    '<td class="mobile-card-title"><div class="d-flex align-items-center gap-3"><img src="' + img + '" alt="" class="item-thumb rounded-3 border flex-shrink-0" /><div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">' + AppAjax.escapeHtml(i.itemName) + videoChip + '</div><div class="small text-muted">~' + i.preparationMinutes + ' mins &bull; ' + AppAjax.escapeHtml(i.categoryName) + '</div></div><div class="d-md-none fw-bold text-teal tabular-nums flex-shrink-0">' + AppAjax.formatCurrency(i.price) + '</div></div></td>' +
                     '<td data-label="Category" class="d-none d-md-table-cell">' + AppAjax.escapeHtml(i.categoryName) + '</td>' +
                     '<td data-label="Type">' + AppAjax.dietBadge(i.foodType) + '</td>' +
                     '<td data-label="Price" class="text-end fw-semibold d-none d-md-table-cell tabular-nums">' + AppAjax.formatCurrency(i.price) + '</td>' +
@@ -58,9 +83,10 @@
         $('#btn-new-item').on('click', function () {
             $('#itemModalLabel').text('Add Food Item');
             $('#item-id').val('0');
-            $('#item-name,#item-desc,#item-price,#item-file').val('');
+            $('#item-name,#item-desc,#item-price,#item-file,#item-video-file').val('');
             $('#item-image-path').val('/assets/images/food-main.svg');
             $('#item-preview').attr('src', '/assets/images/food-main.svg');
+            setVideoPreview('');
             $('#item-type').val('1');
             $('#item-prep').val('15');
             $('#item-available,#item-active').prop('checked', true);
@@ -85,7 +111,8 @@
             $('#item-available').prop('checked', i.isAvailable);
             $('#item-featured').prop('checked', i.isFeatured);
             $('#item-active').prop('checked', i.isActive);
-            $('#item-file').val('');
+            $('#item-file,#item-video-file').val('');
+            setVideoPreview(i.videoPath || '');
             modal.show();
         });
 
@@ -115,6 +142,43 @@
             });
         });
 
+        $('#item-video-file').on('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var fd = new FormData();
+            fd.append('file', file);
+            AppAjax.setLoading(true);
+            $.ajax({
+                url: '/FoodItems/UploadVideo',
+                type: 'POST',
+                data: fd,
+                contentType: false,
+                processData: false,
+                headers: { 'RequestVerificationToken': AppAjax.getCsrfToken() }
+            }).done(function (res) {
+                if (res && res.success && res.data && res.data.videoPath) {
+                    setVideoPreview(res.data.videoPath);
+                    AppAjax.showAlert('Recipe video uploaded securely. Click Save Item to publish.', 'success');
+                }
+            }).fail(function (xhr) {
+                AppAjax.showAlert((xhr.responseJSON && xhr.responseJSON.message) || 'Video upload failed.', 'danger');
+                $('#item-video-file').val('');
+            }).always(function () {
+                AppAjax.setLoading(false);
+            });
+        });
+
+        $('#btn-remove-video').on('click', function () {
+            $('#item-video-file').val('');
+            setVideoPreview('');
+            AppAjax.showAlert('Video removed. Click Save Item to apply.', 'info');
+        });
+
+        $('#itemModal').on('hidden.bs.modal', function () {
+            var player = document.getElementById('item-video-preview');
+            if (player) player.pause();
+        });
+
         $('#item-form').on('submit', function (e) {
             e.preventDefault();
             AppAjax.postJson('/FoodItems/Save', {
@@ -126,6 +190,7 @@
                 foodType: Number($('#item-type').val()),
                 preparationMinutes: Number($('#item-prep').val()) || 15,
                 imagePath: $('#item-image-path').val() || '/assets/images/food-main.svg',
+                videoPath: $('#item-video-path').val().trim() || null,
                 isAvailable: $('#item-available').is(':checked'),
                 isFeatured: $('#item-featured').is(':checked'),
                 isActive: $('#item-active').is(':checked'),
