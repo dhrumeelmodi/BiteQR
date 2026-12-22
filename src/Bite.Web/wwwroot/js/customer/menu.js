@@ -167,7 +167,15 @@
         $wrap.find('.swiggy-step-val').text(count);
         $wrap.find('.btn-open-customise').toggleClass('d-none', count > 0);
         $wrap.find('.swiggy-stepper').toggleClass('d-none', count <= 0);
-        $wrap.find('.customisable-hint').text(count > 0 ? 'Tap to edit' : 'Customisable');
+        var isCustomisable = String($card.attr('data-is-customisable')) === '1';
+        var $hint = $wrap.find('.customisable-hint');
+        if (count > 0) {
+            $hint.text('Tap to edit').addClass('is-edit').removeClass('d-none');
+        } else if (isCustomisable) {
+            $hint.text('Customisable').removeClass('is-edit d-none');
+        } else {
+            $hint.addClass('d-none').removeClass('is-edit');
+        }
 
         if ($card.length) {
             if (typeof pref === 'string') $card.attr('data-pref', pref);

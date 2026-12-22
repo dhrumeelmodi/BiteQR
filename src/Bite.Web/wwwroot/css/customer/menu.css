@@ -1,9 +1,8 @@
 /* ==========================================================================
-   BiteQR Customer Menu — Isolated Editorial Café Theme
-   Inspiration: Warm ivory paper, dusty rose display accents, deep espresso
-   text, fine sage-grey & taupe dividers, sparing cherry-blossom accents.
-   STRICTLY SCOPED under .customer-menu-page (and .menu-header-* slots)
-   so global / admin styles are completely untouched.
+   BiteQR Customer Menu — Cohesive Bite Design System v2 Theme
+   Uses global tokens.css palette so Menu matches Welcome, Cart, Checkout,
+   Order Confirmation, and Admin Console seamlessly.
+   STRICTLY SCOPED under .customer-menu-page (and .menu-header-* slots).
    ========================================================================== */
 
 /* Header slot pills rendered inside _Layout HeaderActions on Menu ONLY */
@@ -14,15 +13,15 @@
     min-height: 38px;
     padding: 0 12px;
     border-radius: 999px;
-    background: #FFFDF9;
-    border: 1px solid #D9D0C5;
-    color: #29211E;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
     font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
 }
 .menu-header-table i {
-    color: #B04C69;
+    color: var(--color-primary);
 }
 
 .menu-header-cart {
@@ -32,9 +31,9 @@
     min-height: 38px;
     padding: 0 13px;
     border-radius: 999px;
-    background: #B04C69;
-    border: 1px solid #9A3F5A;
-    color: #FFFFFF;
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary-hover);
+    color: var(--color-on-primary);
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
@@ -43,9 +42,9 @@
 }
 .menu-header-cart:hover,
 .menu-header-cart:focus-visible {
-    background: #9A3F5A;
-    color: #FFFFFF;
-    outline: 2px solid #D87591;
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 .menu-header-cart-count {
@@ -53,8 +52,8 @@
     height: 20px;
     padding: 0 6px;
     border-radius: 999px;
-    background: #FFFDF9;
-    color: #8F3751;
+    background: var(--color-surface);
+    color: var(--color-primary-ink);
     font-size: 11.5px;
     font-weight: 800;
     display: inline-flex;
@@ -63,26 +62,26 @@
 }
 
 /* ==========================================================================
-   Menu-Scoped Design Tokens
+   Menu-Scoped Token Aliases -> Global tokens.css (Single Source of Truth)
    ========================================================================== */
 .customer-menu-page {
-    --menu-bg: #FBF6EF;
-    --menu-surface: #FFFDF9;
-    --menu-rose: #D87591;
-    --menu-rose-strong: #B04C69;   /* WCAG AA >= 5.0:1 with white text */
-    --menu-rose-hover: #963E58;
-    --menu-rose-soft: #F3DDE3;
-    --menu-rose-ink: #8C344E;      /* Accessible rose text on ivory */
-    --menu-ink: #29211E;
-    --menu-muted: #685E58;         /* Deepened slightly for AA contrast */
-    --menu-sage: #A6A995;
-    --menu-line: #D9D0C5;
-    --menu-price: #342A25;
-    --menu-white: #FFFFFF;
-    --menu-veg: #3F7652;
-    --menu-nonveg: #A93E36;
-    --menu-font-display: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
-    --menu-font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --menu-bg: var(--color-bg);
+    --menu-surface: var(--color-surface);
+    --menu-rose: var(--color-primary);
+    --menu-rose-strong: var(--color-primary);
+    --menu-rose-hover: var(--color-primary-hover);
+    --menu-rose-soft: var(--color-primary-soft);
+    --menu-rose-ink: var(--color-primary-ink);
+    --menu-ink: var(--color-text);
+    --menu-muted: var(--color-text-2);
+    --menu-sage: var(--color-primary);
+    --menu-line: var(--color-border);
+    --menu-price: var(--color-text);
+    --menu-white: var(--color-on-primary);
+    --menu-veg: var(--color-veg);
+    --menu-nonveg: var(--color-nonveg);
+    --menu-font-display: var(--font-display);
+    --menu-font-body: var(--font-ui);
 
     background-color: var(--menu-bg);
     color: var(--menu-ink);
@@ -393,7 +392,7 @@
 
 /* Category Tabs */
 .customer-menu-page .cm-cat-strip {
-    border-top: 1px solid rgba(166, 169, 149, 0.35);
+    border-top: 1px solid rgba(47, 125, 79, 0.12);
     padding-top: 8px;
 }
 
@@ -424,7 +423,7 @@
 
 .customer-menu-page .cat-pill-tab.active {
     background-color: var(--menu-rose-soft);
-    border-color: rgba(216, 117, 145, 0.45);
+    border-color: rgba(11, 110, 102, 0.32);
     border-bottom-color: var(--menu-rose);
     color: var(--menu-rose-ink);
 }
@@ -435,7 +434,7 @@
     color: var(--menu-muted);
     padding: 1px 6px;
     border-radius: 999px;
-    background-color: rgba(217, 208, 197, 0.45);
+    background-color: rgba(11, 110, 102, 0.08);
 }
 
 .customer-menu-page .cat-pill-tab.active .cat-pill-count {
@@ -474,21 +473,25 @@
 .customer-menu-page .dish-card {
     background-color: var(--menu-surface);
     border: 1px solid var(--menu-line);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 14px;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 114px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "info media"
+        "info action";
+    column-gap: 14px;
+    row-gap: 0;
+    align-items: start;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(41, 33, 30, 0.04);
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 1px 3px rgba(28, 31, 30, 0.04);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .customer-menu-page .dish-card:hover {
     border-color: var(--menu-rose);
-    box-shadow: 0 6px 18px -10px rgba(41, 33, 30, 0.14);
+    box-shadow: 0 10px 26px -14px rgba(28, 31, 30, 0.2);
 }
 
 .customer-menu-page .dish-card:focus-visible,
@@ -509,11 +512,11 @@
 }
 
 .customer-menu-page .dish-info {
-    flex: 1 1 auto;
+    grid-area: info;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
 }
 
 .customer-menu-page .dish-badges-row {
@@ -529,14 +532,15 @@
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    background-color: var(--menu-rose-soft);
-    color: var(--menu-rose-ink);
+    background-color: var(--color-accent-soft);
+    border: 1px solid rgba(232, 163, 61, 0.4);
+    color: var(--color-accent-ink);
     font-size: 11px;
     font-weight: 700;
 }
 
 .customer-menu-page .cm-bestseller-chip i {
-    color: var(--menu-rose);
+    color: var(--color-accent);
     font-size: 9.5px;
 }
 
@@ -546,8 +550,8 @@
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    background-color: #EEF1EB;
-    border: 1px solid rgba(166, 169, 149, 0.55);
+    background-color: var(--color-success-soft);
+    border: 1px solid rgba(47, 125, 79, 0.28);
     color: var(--menu-veg);
     font-size: 11px;
     font-weight: 700;
@@ -558,18 +562,19 @@
     align-items: center;
     padding: 2px 8px;
     border-radius: 999px;
-    background-color: #EEF3EC;
-    border: 1px solid var(--menu-sage);
+    background-color: var(--color-success-soft);
+    border: 1px solid rgba(47, 125, 79, 0.35);
     color: var(--menu-veg);
     font-size: 11px;
     font-weight: 700;
 }
 
 .customer-menu-page .dish-title {
-    font-family: var(--menu-font-body);
-    font-size: 16px;
+    font-family: var(--menu-font-display);
+    font-size: 1.08rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
     color: var(--menu-ink);
     margin: 0;
     overflow-wrap: break-word;
@@ -643,24 +648,19 @@
     color: var(--menu-white);
 }
 
-/* Media column + floating Add action */
-.customer-menu-page .dish-media-col {
-    width: 114px;
-    min-width: 114px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-}
-
+/* Media frame (mobile thumbnail + desktop editorial stage) */
 .customer-menu-page .dish-img-box {
+    grid-area: media;
     position: relative;
     width: 114px;
     height: 104px;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    background-color: #F4EDE4;
+    background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F7F5F0 70%, #EFECE4 100%);
     border: 1px solid var(--menu-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .customer-menu-page .dish-img {
@@ -668,12 +668,49 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.customer-menu-page .dish-img-box.is-svg-art .dish-img {
+    object-fit: contain;
+    padding: 8px;
+}
+
+.customer-menu-page .dish-card:hover .dish-img {
+    transform: scale(1.03);
+}
+
+.customer-menu-page .dish-media-video-pill {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 2;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(228, 223, 211, 0.95);
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    color: var(--menu-rose-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(28, 31, 30, 0.08);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.customer-menu-page .dish-media-video-pill:hover {
+    background-color: var(--menu-rose-strong);
+    border-color: var(--menu-rose-strong);
+    color: var(--menu-white);
 }
 
 .customer-menu-page .dish-soldout-overlay {
     position: absolute;
     inset: 0;
-    background-color: rgba(41, 33, 30, 0.62);
+    background-color: rgba(28, 31, 30, 0.62);
     color: var(--menu-white);
     font-size: 11.5px;
     font-weight: 700;
@@ -684,40 +721,62 @@
     justify-content: center;
 }
 
+.customer-menu-page .dish-price-col {
+    grid-area: price;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.customer-menu-page .dish-meta-line {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--menu-muted);
+    letter-spacing: 0.01em;
+}
+
 .customer-menu-page .dish-action-anchor {
+    grid-area: action;
     margin-top: -16px;
     position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-self: center;
     gap: 4px;
 }
 
 .customer-menu-page .swiggy-add-btn {
     min-width: 96px;
     min-height: 40px;
-    padding: 0 14px;
+    padding: 0 16px;
     border-radius: 999px;
-    border: 1px solid var(--menu-rose-strong);
+    border: 1.5px solid var(--menu-rose-strong);
     background-color: var(--menu-white);
     color: var(--menu-rose-ink);
     font-family: var(--menu-font-body);
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    box-shadow: 0 3px 10px -4px rgba(41, 33, 30, 0.18);
+    box-shadow: 0 3px 10px -4px rgba(28, 31, 30, 0.16);
     cursor: pointer;
-    transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+    transition: background-color 160ms ease, color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
 }
 
 .customer-menu-page .swiggy-add-btn:hover {
     background-color: var(--menu-rose-strong);
     color: var(--menu-white);
+    box-shadow: 0 6px 14px -6px rgba(11, 110, 102, 0.38);
 }
 
 .customer-menu-page .swiggy-add-btn:active {
@@ -729,7 +788,7 @@
 }
 
 .customer-menu-page .swiggy-stepper {
-    min-width: 98px;
+    min-width: 102px;
     min-height: 40px;
     padding: 0 4px;
     border-radius: 999px;
@@ -738,7 +797,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 3px 10px -4px rgba(176, 76, 105, 0.45);
+    box-shadow: 0 4px 12px -4px rgba(11, 110, 102, 0.36);
 }
 
 .customer-menu-page .swiggy-step-btn {
@@ -766,19 +825,26 @@
     font-weight: 800;
 }
 
+/* Delicate background-free Customisable label (never a heavy grey box!) */
 .customer-menu-page .customisable-hint {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     color: var(--menu-muted);
-    line-height: 1.1;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.customer-menu-page .customisable-hint.is-edit {
+    color: var(--menu-rose-ink);
 }
 
 .customer-menu-page .swiggy-unavailable-pill {
     min-width: 92px;
-    min-height: 34px;
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 0 12px;
     border-radius: 999px;
-    background-color: #EFE9E0;
+    background-color: var(--color-surface-2);
     border: 1px solid var(--menu-line);
     color: var(--menu-muted);
     font-size: 11.5px;
@@ -788,51 +854,73 @@
     justify-content: center;
 }
 
-/* Desktop editorial card layout */
+/* Desktop editorial card layout — clean unified footer, zero image overlap */
 @media (min-width: 768px) {
     .customer-menu-page .dish-card {
-        flex-direction: column-reverse;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+            "media media"
+            "info info"
+            "price action";
         padding: 0;
         gap: 0;
         overflow: hidden;
         height: 100%;
+        align-items: stretch;
+        border-radius: 20px;
     }
-    .customer-menu-page .dish-media-col {
-        width: 100%;
-        min-width: 0;
-        position: relative;
+    .customer-menu-page .dish-card:hover {
+        transform: translateY(-2px);
     }
     .customer-menu-page .dish-img-box {
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 3;
+        aspect-ratio: 16 / 10;
         border-radius: 0;
         border: none;
-        border-bottom: 1px solid var(--menu-line);
+        border-bottom: 1px solid var(--color-border);
     }
-    .customer-menu-page .dish-action-anchor {
-        position: absolute;
-        bottom: 12px;
-        right: 12px;
-        margin-top: 0;
-        align-items: flex-end;
-    }
-    .customer-menu-page .customisable-hint {
-        color: var(--menu-white);
-        background: rgba(41, 33, 30, 0.58);
-        padding: 2px 8px;
-        border-radius: 999px;
+    .customer-menu-page .dish-img-box.is-svg-art .dish-img {
+        padding: 20px;
     }
     .customer-menu-page .dish-info {
         width: 100%;
-        padding: 16px 18px 18px;
-        flex: 1 1 auto;
+        padding: 16px 18px 12px;
+        gap: 7px;
     }
     .customer-menu-page .dish-title {
-        font-size: 17px;
+        font-size: 1.18rem;
+    }
+    .customer-menu-page .dish-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .customer-menu-page .dish-price-col {
+        padding: 12px 0 16px 18px;
+        border-top: 1px solid var(--color-border);
+        align-self: stretch;
+        justify-content: center;
     }
     .customer-menu-page .dish-price {
-        font-size: 16.5px;
+        font-size: 17.5px;
+    }
+    .customer-menu-page .dish-action-anchor {
+        margin-top: 0;
+        padding: 12px 18px 16px 12px;
+        border-top: 1px solid var(--color-border);
+        align-items: center;
+        justify-self: stretch;
+        justify-content: center;
+    }
+    .customer-menu-page .customisable-hint {
+        color: var(--menu-rose-ink);
+        background: transparent;
+        padding: 0;
+        border-radius: 0;
+        font-size: 10.5px;
     }
 }
 
@@ -847,12 +935,9 @@
         font-size: 12px;
     }
     .customer-menu-page .dish-card {
+        grid-template-columns: minmax(0, 1fr) 98px;
         padding: 12px;
-        gap: 10px;
-    }
-    .customer-menu-page .dish-media-col {
-        width: 98px;
-        min-width: 98px;
+        column-gap: 10px;
     }
     .customer-menu-page .dish-img-box {
         width: 98px;
@@ -941,7 +1026,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    box-shadow: 0 10px 26px -8px rgba(41, 33, 30, 0.34);
+    box-shadow: 0 10px 26px -8px rgba(28, 31, 30, 0.34);
     transition: background-color 160ms ease;
 }
 
@@ -983,7 +1068,7 @@
     position: fixed;
     inset: 0;
     z-index: 1085;
-    background-color: rgba(41, 33, 30, 0.44);
+    background-color: rgba(28, 31, 30, 0.44);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -1005,7 +1090,7 @@
     background-color: var(--menu-bg);
     border-top: 1px solid var(--menu-line);
     border-radius: 24px 24px 0 0;
-    box-shadow: 0 16px 40px -12px rgba(41, 33, 30, 0.25);
+    box-shadow: 0 16px 40px -12px rgba(28, 31, 30, 0.25);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1106,7 +1191,7 @@
 .customer-menu-page .cs-video-banner {
     margin-top: 14px;
     background-color: var(--menu-rose-soft);
-    border: 1px solid rgba(216, 117, 145, 0.45);
+    border: 1px solid rgba(11, 110, 102, 0.32);
     border-radius: 14px;
     padding: 12px 14px;
     display: flex;
@@ -1120,7 +1205,7 @@
     height: 36px;
     border-radius: 10px;
     background-color: var(--menu-white);
-    border: 1px solid rgba(216, 117, 145, 0.35);
+    border: 1px solid rgba(11, 110, 102, 0.24);
     color: var(--menu-rose-ink);
     display: inline-flex;
     align-items: center;
@@ -1206,7 +1291,7 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
-    background-color: #EFE9E0;
+    background-color: var(--color-surface-2);
     color: var(--menu-muted);
     flex-shrink: 0;
 }
@@ -1261,7 +1346,7 @@
 }
 
 .customer-menu-page .cs-pref-regular {
-    background-color: #EFE9E0;
+    background-color: var(--color-surface-2);
     color: var(--menu-ink);
 }
 
@@ -1517,7 +1602,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background-color: var(--menu-rose-soft);
-    border: 1px solid rgba(216, 117, 145, 0.55);
+    border: 1px solid rgba(11, 110, 102, 0.38);
     color: var(--menu-rose-ink);
     font-size: 11px;
     font-weight: 700;

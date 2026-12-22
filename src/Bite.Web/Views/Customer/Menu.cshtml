@@ -30,7 +30,7 @@
     };
 }
 @section Styles {
-    <link rel="stylesheet" href="/css/customer/menu.css" />
+    <link rel="stylesheet" href="/css/customer/menu.css" asp-append-version="true" />
 }
 @section HeaderActions {
     <span class="menu-header-table" aria-label="Verified dining table">
@@ -58,14 +58,14 @@
                     </h1>
                     <div class="cm-hero-rule" aria-hidden="true">
                         <span class="cm-rule-line"></span>
-                        <!-- Delicate cherry-blossom sprig accent (decorative only) -->
+                        <!-- Delicate botanical sprig accent matching app theme (decorative only) -->
                         <svg class="cm-blossom-accent" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-                            <circle cx="14" cy="7" r="3.4" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                            <circle cx="9.2" cy="11.2" r="3.2" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                            <circle cx="18.8" cy="11.2" r="3.2" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                            <circle cx="11" cy="16.5" r="3.1" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                            <circle cx="17" cy="16.5" r="3.1" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                            <circle cx="14" cy="12" r="2.1" fill="#D87591"/>
+                            <circle cx="14" cy="7" r="3.4" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                            <circle cx="9.2" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                            <circle cx="18.8" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                            <circle cx="11" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                            <circle cx="17" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                            <circle cx="14" cy="12" r="2.1" fill="#E8A33D"/>
                         </svg>
                         <span class="cm-rule-line"></span>
                     </div>
@@ -148,6 +148,7 @@
                 var itemVariant = Model.CartVariants.TryGetValue(item.FoodItemId, out var variant) ? variant : "";
                 var itemNote = Model.CartNotes.TryGetValue(item.FoodItemId, out var note) ? note : "";
                 var imgSrc = string.IsNullOrWhiteSpace(item.ImagePath) ? "/assets/images/food-main.svg" : item.ImagePath;
+                var isSvgArt = imgSrc.EndsWith(".svg", StringComparison.OrdinalIgnoreCase);
                 var hasVideo = !string.IsNullOrWhiteSpace(item.VideoPath);
                 var isMocktail = string.Equals(item.CategoryName, "Signature Mocktails", StringComparison.OrdinalIgnoreCase);
                 var isBreadAffairs = string.Equals(item.CategoryName, "Bread Affairs", StringComparison.OrdinalIgnoreCase);
@@ -157,6 +158,7 @@
                 var isShakeOrBubble = isMocktail && (item.ItemName.Contains("Shake", StringComparison.OrdinalIgnoreCase) || item.ItemName.Contains("Bubble Tea", StringComparison.OrdinalIgnoreCase));
                 var supportsJain = (item.FoodType == FoodType.Veg || item.FoodType == FoodType.Vegan) && !isMocktail && !nonJainNames.Contains(item.ItemName);
                 var variantType = isBreadAffairs ? "bread" : isThaiCurry ? "curry" : "";
+                var isCustomisable = supportsJain || !string.IsNullOrEmpty(variantType);
                 var defaultVariant = isBreadAffairs
                     ? (item.ItemName.Contains("Croissant", StringComparison.OrdinalIgnoreCase) ? "Classic Croissant" : "White Jumbo / Panini")
                     : (isThaiCurry ? "Red Curry" : "");
@@ -190,6 +192,7 @@
                          data-available="@(item.IsAvailable ? "1" : "0")"
                          data-featured="@(item.IsFeatured ? "1" : "0")"
                          data-supports-jain="@(supportsJain ? "1" : "0")"
+                         data-is-customisable="@(isCustomisable ? "1" : "0")"
                          data-variant-type="@variantType"
                          data-default-variant="@defaultVariant"
                          data-sourdough-price="@(sourdoughAvailable ? sourdoughPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0")"
@@ -201,6 +204,27 @@
                          tabindex="0"
                          role="button"
                          aria-label="@item.ItemName, @currency@item.Price.ToString("0"). Tap to customise and add.">
+
+                    <!-- Media Stage (clean, zero ADD/grey badge overlap) -->
+                    <div class="dish-img-box @(isSvgArt ? "is-svg-art" : "")">
+                        <img src="@imgSrc" alt="@item.ItemName" class="dish-img" loading="lazy" />
+                        @if (!item.IsAvailable)
+                        {
+                            <span class="dish-soldout-overlay">Sold Out</span>
+                        }
+                        @if (hasVideo)
+                        {
+                            <button type="button"
+                                    class="dish-media-video-pill btn-watch-video d-none d-md-inline-flex"
+                                    data-video="@item.VideoPath"
+                                    data-title="@item.ItemName"
+                                    data-desc="@(item.Description ?? "")"
+                                    aria-label="Watch preparation video for @item.ItemName">
+                                <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                                <span>Watch Video</span>
+                            </button>
+                        }
+                    </div>
 
                     <!-- Details Column -->
                     <div class="dish-info">
@@ -239,7 +263,7 @@
 
                         <h2 class="dish-title">@item.ItemName</h2>
 
-                        <div class="dish-price-row">
+                        <div class="dish-price-row d-md-none">
                             <span class="dish-price tabular-nums">@currency@item.Price.ToString("N2")</span>
                             @if (Model.Menu.Restaurant.ShowPrepTime)
                             {
@@ -252,7 +276,7 @@
                             <p class="dish-desc">@item.Description</p>
                         }
 
-                        <div class="dish-meta-foot">
+                        <div class="dish-meta-foot d-md-none">
                             <span class="dish-cat-label">@item.CategoryName</span>
                             @if (hasVideo)
                             {
@@ -269,42 +293,45 @@
                         </div>
                     </div>
 
-                    <!-- Media + Floating Add / Quantity Anchor -->
-                    <div class="dish-media-col">
-                        <div class="dish-img-box">
-                            <img src="@imgSrc" alt="@item.ItemName" class="dish-img" loading="lazy" />
-                            @if (!item.IsAvailable)
+                    <!-- Desktop Price Footer Column -->
+                    <div class="dish-price-col d-none d-md-flex">
+                        <span class="dish-meta-line">
+                            <span>@item.CategoryName</span>
+                            @if (Model.Menu.Restaurant.ShowPrepTime)
                             {
-                                <span class="dish-soldout-overlay">Sold Out</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>@item.PreparationMinutes mins</span>
                             }
-                        </div>
+                        </span>
+                        <span class="dish-price tabular-nums">@currency@item.Price.ToString("N2")</span>
+                    </div>
 
-                        <div class="menu-cart-action dish-action-anchor" data-id="@item.FoodItemId">
-                            @if (item.IsAvailable)
-                            {
-                                <button type="button"
-                                        class="swiggy-add-btn btn-open-customise @(itemQty > 0 ? "d-none" : "")"
-                                        data-id="@item.FoodItemId"
-                                        aria-label="Add and customise @item.ItemName">
-                                    <span>ADD</span>
-                                    <i class="fa-solid fa-plus add-plus-icon" aria-hidden="true"></i>
+                    <!-- Unified Add / Quantity Action Column -->
+                    <div class="menu-cart-action dish-action-anchor" data-id="@item.FoodItemId">
+                        @if (item.IsAvailable)
+                        {
+                            <button type="button"
+                                    class="swiggy-add-btn btn-open-customise @(itemQty > 0 ? "d-none" : "")"
+                                    data-id="@item.FoodItemId"
+                                    aria-label="Add @(isCustomisable ? "and customise " : "")@item.ItemName">
+                                <span>ADD</span>
+                                <i class="fa-solid fa-plus add-plus-icon" aria-hidden="true"></i>
+                            </button>
+                            <div class="swiggy-stepper @(itemQty > 0 ? "" : "d-none")" role="group" aria-label="Quantity for @item.ItemName">
+                                <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="-1" aria-label="Remove one @item.ItemName">
+                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
                                 </button>
-                                <div class="swiggy-stepper @(itemQty > 0 ? "" : "d-none")" role="group" aria-label="Quantity for @item.ItemName">
-                                    <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="-1" aria-label="Remove one @item.ItemName">
-                                        <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                                    </button>
-                                    <span class="swiggy-step-val tabular-nums" aria-live="polite">@itemQty</span>
-                                    <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="1" aria-label="Add one more @item.ItemName">
-                                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                                    </button>
-                                </div>
-                                <span class="customisable-hint">@(itemQty > 0 ? "Tap to edit" : "Customisable")</span>
-                            }
-                            else
-                            {
-                                <span class="swiggy-unavailable-pill">Unavailable</span>
-                            }
-                        </div>
+                                <span class="swiggy-step-val tabular-nums" aria-live="polite">@itemQty</span>
+                                <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="1" aria-label="Add one more @item.ItemName">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <span class="customisable-hint @(itemQty > 0 || isCustomisable ? "" : "d-none") @(itemQty > 0 ? "is-edit" : "")">@(itemQty > 0 ? "Tap to edit" : "Customisable")</span>
+                        }
+                        else
+                        {
+                            <span class="swiggy-unavailable-pill">Unavailable</span>
+                        }
                     </div>
                 </article>
             }
@@ -312,12 +339,12 @@
 
         <div id="menu-empty-state" class="cm-empty-state d-none">
             <svg class="cm-blossom-accent cm-empty-blossom" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-                <circle cx="14" cy="7" r="3.4" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                <circle cx="9.2" cy="11.2" r="3.2" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                <circle cx="18.8" cy="11.2" r="3.2" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                <circle cx="11" cy="16.5" r="3.1" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                <circle cx="17" cy="16.5" r="3.1" fill="#F3DDE3" stroke="#D87591" stroke-width="1"/>
-                <circle cx="14" cy="12" r="2.1" fill="#D87591"/>
+                <circle cx="14" cy="7" r="3.4" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                <circle cx="9.2" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                <circle cx="18.8" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                <circle cx="11" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                <circle cx="17" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
+                <circle cx="14" cy="12" r="2.1" fill="#E8A33D"/>
             </svg>
             <h2 class="cm-empty-title">No matching dishes found</h2>
             <p class="cm-empty-text">Try a shorter word or switch to another category.</p>
@@ -507,5 +534,5 @@
 </div>
 
 @section Scripts {
-    <script src="/js/customer/menu.js"></script>
+    <script src="/js/customer/menu.js" asp-append-version="true"></script>
 }

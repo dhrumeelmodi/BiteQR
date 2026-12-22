@@ -43,9 +43,9 @@ ALTER TABLE `errorlogs` AUTO_INCREMENT = 1;
 ALTER TABLE `fooditems` AUTO_INCREMENT = 1;
 ALTER TABLE `foodcategories` AUTO_INCREMENT = 1;
 
--- 2. Configure Restaurant #1 as Pure Veg & show prep times
+-- 2. Configure Restaurant #1 as The MESSY DOOR Cafe (Pure Veg & show prep times)
 UPDATE `restaurants`
-SET `Name` = 'Bite',
+SET `Name` = 'The MESSY DOOR Cafe',
     `DietaryMode` = 2,   -- 2 = PureVeg (hides Non-Veg/Egg everywhere)
     `ShowPrepTime` = 1,  -- Show realistic preparation times on menu
     `UpdatedAt` = UTC_TIMESTAMP(3)
