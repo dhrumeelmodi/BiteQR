@@ -34,6 +34,9 @@
         Object.keys(counts).forEach(function (k) {
             $('#cnt-' + k).text(counts[k]);
         });
+        if (window.BitePendingBadge && typeof window.BitePendingBadge.setCount === 'function') {
+            window.BitePendingBadge.setCount(counts[1]);
+        }
     }
 
     function filterOrders(orders) {

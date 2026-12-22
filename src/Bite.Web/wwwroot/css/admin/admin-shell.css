@@ -95,6 +95,59 @@
     color: #ffffff;
 }
 
+/* Pending Orders Notification Pill (Sidebar) */
+.nav-pending-badge {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+    flex-shrink: 0;
+    animation: pendingPulse 2.4s ease-out infinite;
+}
+.admin-nav-link.active .nav-pending-badge {
+    background: #ffffff;
+    color: #b91c1c;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    animation: pendingPulseLight 2.4s ease-out infinite;
+}
+.nav-pending-badge.badge-pop,
+.dock-pending-badge.badge-pop {
+    animation: pendingPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@keyframes pendingPulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+    70% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+@keyframes pendingPulseLight {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65); }
+    70% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+@keyframes pendingPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-pending-badge,
+    .admin-nav-link.active .nav-pending-badge,
+    .nav-pending-badge.badge-pop,
+    .dock-pending-badge.badge-pop {
+        animation: none !important;
+    }
+}
+
 .sidebar-profile {
     flex-shrink: 0;
     border-top: 1px solid #eef2f6;
@@ -460,6 +513,32 @@
     min-height: 46px;
 }
 .dock-item i { font-size: 1.08rem; }
+.dock-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.dock-pending-badge {
+    position: absolute;
+    top: -6px;
+    right: -11px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+}
 .dock-item.active {
     color: #0b6e66;
     background: #e9f6f4;

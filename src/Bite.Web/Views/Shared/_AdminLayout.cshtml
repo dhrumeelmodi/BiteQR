@@ -54,7 +54,9 @@
                     <i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i><span>Dashboard</span>
                 </a>
                 <a class="nav-link admin-nav-link @(controller == "Orders" ? "active" : "")" href="/Orders/Index">
-                    <i class="fa-solid fa-bell-concierge fa-fw" aria-hidden="true"></i><span>Live Orders</span>
+                    <i class="fa-solid fa-bell-concierge fa-fw" aria-hidden="true"></i>
+                    <span class="flex-grow-1">Live Orders</span>
+                    <span id="sidebar-pending-badge" class="nav-pending-badge d-none" aria-live="polite" aria-atomic="true" title="Pending orders">0</span>
                 </a>
 
                 <div class="nav-section-label mt-3">Menu &amp; Floor</div>
@@ -146,8 +148,12 @@
         <a href="/Admin/Dashboard" class="dock-item @(controller == "Admin" ? "active" : "")">
             <i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Home</span>
         </a>
-        <a href="/Orders/Index" class="dock-item @(controller == "Orders" ? "active" : "")">
-            <i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Orders</span>
+        <a href="/Orders/Index" class="dock-item position-relative @(controller == "Orders" ? "active" : "")">
+            <span class="dock-icon-wrap">
+                <i class="fa-solid fa-bell-concierge" aria-hidden="true"></i>
+                <span id="dock-pending-badge" class="dock-pending-badge d-none" aria-hidden="true">0</span>
+            </span>
+            <span>Orders</span>
         </a>
         <a href="/Tables/Index" class="dock-item @(controller == "Tables" ? "active" : "")">
             <i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>Tables</span>
