@@ -1,82 +1,99 @@
+/* ==========================================================================
+   Bite Design System v2 — Welcome (/) & Intro Splash
+   Warm paper neutrals, deep teal brand, thin saffron underline on "Order",
+   zero gradient blobs or glowing coloured shadows.
+   ========================================================================== */
+
 .hero-band {
-    background:
-        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0) 42%),
-        radial-gradient(circle at 12% 82%, rgba(11, 110, 102, 0.10) 0%, rgba(11, 110, 102, 0) 45%),
-        linear-gradient(180deg, #ffffff 0%, #f4f7f8 100%);
-    border-bottom: 1px solid #e4e9ee;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .hero-pill {
-    background: #e9f6f4;
-    color: #0b6e66;
-    border: 1px solid #b3e1dc;
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.78rem;
-    font-weight: 700;
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .hero-heading {
-    font-size: clamp(2.1rem, 4.4vw, 3.25rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    color: #0f172a;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(36px, 5vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+}
+
+/* Single allowed saffron moment on Welcome page: 2px underline under "Order" */
+.accent-underline {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
 }
 
 .hero-lead {
-    font-size: 1.06rem;
-    line-height: 1.65;
-    color: #475569;
-    max-width: 580px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--color-text-2);
+    max-width: 560px;
 }
 
 .hero-showcase {
-    border-radius: 1.35rem;
-    box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05) !important;
-    border: 1px solid #e4e9ee !important;
+    border-radius: var(--radius-lg) !important;
+    border: 1px solid var(--color-border) !important;
+    box-shadow: var(--shadow-sm) !important;
+    background: var(--color-surface);
 }
 
 .showcase-item {
-    padding: 0.65rem;
-    border-radius: 0.85rem;
-    background: #f8fafb;
-    border: 1px solid #eef2f6;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    transition: border-color var(--dur-fast) var(--ease-out);
 }
 .showcase-item:hover {
-    transform: translateX(3px);
-    border-color: #b3e1dc;
+    border-color: var(--color-primary);
 }
 .showcase-thumb {
     width: 56px;
     height: 44px;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-sm);
     object-fit: cover;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     flex-shrink: 0;
 }
 
 .step-card {
-    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08) !important;
-    border: 1px solid #e4e9ee !important;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: border-color var(--dur-fast) var(--ease-out);
 }
 .step-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14) !important;
+    border-color: var(--color-primary) !important;
 }
 .step-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 0.9rem;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.3rem;
+    font-size: 20px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
 }
 
 /* ==========================================================================
-   Premium Welcome Splash Screen (Welcome Page / ONLY)
+   Welcome Splash Screen (Welcome Page / ONLY — replays every load/refresh)
+   Restrained editorial v2 style: warm ink surface, no neon orbs/blobs
    ========================================================================== */
 .bite-splash {
     position: fixed;
@@ -87,18 +104,13 @@
     justify-content: center;
     overflow: hidden;
     padding: 24px;
-    background:
-        radial-gradient(circle at 22% 18%, rgba(45, 212, 191, 0.30) 0%, rgba(45, 212, 191, 0) 45%),
-        radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0) 48%),
-        linear-gradient(155deg, #0b655e 0%, #063d39 58%, #042b28 100%);
+    background-color: var(--color-ink-dark);
     opacity: 1;
-    transform: scale(1);
-    transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.52s;
+    transition: opacity 0.42s var(--ease-out), visibility 0.42s;
     cursor: pointer;
 }
 .bite-splash.is-leaving {
     opacity: 0;
-    transform: scale(1.04);
     visibility: hidden;
     pointer-events: none;
 }
@@ -106,52 +118,12 @@
     display: none !important;
 }
 
+/* Hide legacy neon orbs & grid for clean editorial v2 look */
+.splash-orb,
 .splash-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 36px 36px;
-    pointer-events: none;
+    display: none !important;
 }
 
-.splash-orb {
-    position: absolute;
-    border-radius: 999px;
-    filter: blur(55px);
-    opacity: 0.45;
-    pointer-events: none;
-}
-.splash-orb-1 {
-    width: 300px;
-    height: 300px;
-    top: -70px;
-    left: -60px;
-    background: #2dd4bf;
-    animation: splashFloat 5s ease-in-out infinite alternate;
-}
-.splash-orb-2 {
-    width: 340px;
-    height: 340px;
-    right: -90px;
-    bottom: -90px;
-    background: #10b981;
-    animation: splashFloat 6s ease-in-out infinite alternate-reverse;
-}
-.splash-orb-warm {
-    width: 260px;
-    height: 260px;
-    top: 52%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: #f59e0b;
-    opacity: 0.16;
-    filter: blur(70px);
-    animation: splashWarmGlow 3.2s ease-in-out infinite alternate;
-}
-
-/* Subtle floating food-order motifs around the edges */
 .splash-motifs {
     position: absolute;
     inset: 0;
@@ -164,95 +136,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 58px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(6px);
-    color: rgba(204, 251, 241, 0.56);
-    font-size: 1.35rem;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
-    animation: splashDrift 4.8s ease-in-out infinite alternate;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(231, 243, 240, 0.35);
+    font-size: 1.2rem;
 }
-.motif-1 { top: 12%; left: 9%; transform: rotate(-10deg); animation-delay: 0s; }
-.motif-2 { top: 16%; right: 11%; transform: rotate(12deg); animation-delay: 0.5s; color: rgba(253, 230, 138, 0.58); }
-.motif-3 { bottom: 16%; left: 10%; transform: rotate(8deg); animation-delay: 0.9s; color: rgba(253, 230, 138, 0.52); }
-.motif-4 { bottom: 14%; right: 9%; transform: rotate(-9deg); animation-delay: 0.3s; }
-.motif-5 { top: 48%; left: 6%; width: 50px; height: 50px; font-size: 1.15rem; transform: rotate(-6deg); animation-delay: 1.1s; }
-.motif-6 { top: 46%; right: 6%; width: 50px; height: 50px; font-size: 1.15rem; transform: rotate(10deg); animation-delay: 0.7s; color: rgba(253, 230, 138, 0.55); }
-.motif-7 { top: 28%; left: 22%; width: 48px; height: 48px; font-size: 1.1rem; transform: rotate(7deg); animation-delay: 0.4s; }
-.motif-8 { bottom: 26%; left: 24%; width: 44px; height: 44px; font-size: 1rem; transform: rotate(-14deg); animation-delay: 1.3s; color: rgba(252, 165, 165, 0.55); }
-.motif-9 { top: 26%; right: 22%; width: 46px; height: 46px; font-size: 1.05rem; transform: rotate(-8deg); animation-delay: 0.8s; }
-.motif-10 { bottom: 28%; right: 23%; width: 44px; height: 44px; font-size: 1rem; transform: rotate(12deg); animation-delay: 1.2s; color: rgba(253, 230, 138, 0.50); }
+.motif-1 { top: 14%; left: 9%; }
+.motif-2 { top: 16%; right: 11%; }
+.motif-3 { bottom: 16%; left: 10%; }
+.motif-4 { bottom: 14%; right: 9%; }
+.motif-5 { top: 48%; left: 6%; }
+.motif-6 { top: 46%; right: 6%; }
+.motif-7, .motif-8, .motif-9, .motif-10 { display: none !important; }
 
-/* Delicate rising steam wisps above the logo card */
-.splash-steam {
-    position: absolute;
-    bottom: 94%;
-    width: 6px;
-    height: 22px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(253, 230, 138, 0.55) 60%, rgba(255, 255, 255, 0) 100%);
-    filter: blur(1px);
-    opacity: 0;
-    animation: splashSteam 2s ease-in-out infinite;
-    pointer-events: none;
-}
-.splash-steam-1 { left: 38%; animation-delay: 0.2s; }
-.splash-steam-2 { left: 50%; height: 28px; animation-delay: 0.7s; }
-.splash-steam-3 { left: 62%; animation-delay: 1.1s; }
-
-/* Mini food-order journey strip under the progress bar */
-.splash-food-pills {
-    margin-top: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.55rem;
-    animation: splashRiseIn 0.6s 0.42s ease both;
-}
-.splash-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.36rem;
-    padding: 0.28rem 0.72rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: rgba(240, 253, 250, 0.92);
-}
-.splash-pill i {
-    color: #fde68a;
-    font-size: 0.7rem;
-}
-.splash-pill-dot {
-    color: rgba(204, 251, 241, 0.45);
-    font-size: 0.78rem;
-}
-
-@media (max-width: 575.98px) {
-    .splash-motif {
-        width: 44px;
-        height: 44px;
-        font-size: 1.05rem;
-        border-radius: 14px;
-        opacity: 0.85;
-    }
-    .motif-1 { top: 10%; left: 6%; }
-    .motif-2 { top: 15%; right: 6%; }
-    .motif-3 { bottom: 11%; left: 6%; }
-    .motif-4 { bottom: 13%; right: 6%; }
-    .motif-5 { top: 34%; left: 3%; width: 38px; height: 38px; font-size: 0.92rem; }
-    .motif-6 { top: 34%; right: 3%; width: 38px; height: 38px; font-size: 0.92rem; }
-    .splash-food-pills { gap: 0.35rem; }
-    .splash-pill { font-size: 0.66rem; padding: 0.24rem 0.58rem; }
-    .splash-pill-dot { display: none; }
+.splash-steam,
+.splash-ripple {
+    display: none !important;
 }
 
 .splash-skip-btn {
@@ -260,20 +162,19 @@
     top: calc(18px + env(safe-area-inset-top));
     right: calc(18px + env(safe-area-inset-right));
     z-index: 2;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(10px);
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.36rem 0.9rem;
-    border-radius: 999px;
+    min-height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-on-primary);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: background-color var(--dur-fast) var(--ease-out);
 }
 .splash-skip-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.16);
 }
 
 .splash-center {
@@ -283,144 +184,111 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    color: #ffffff;
+    color: var(--color-on-primary);
 }
 
 .splash-logo-stage {
     position: relative;
-    width: 112px;
-    height: 112px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 22px;
-}
-.splash-ripple {
-    position: absolute;
-    inset: 0;
-    border-radius: 32px;
-    border: 1.5px solid rgba(94, 234, 212, 0.55);
-    animation: splashRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    pointer-events: none;
-}
-.splash-ripple-delay {
-    animation-delay: 0.6s;
-}
-.splash-logo-card {
-    position: relative;
-    z-index: 1;
     width: 96px;
     height: 96px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow:
-        0 24px 48px -12px rgba(0, 0, 0, 0.42),
-        0 0 0 8px rgba(255, 255, 255, 0.10);
-    animation: splashPopIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    margin-bottom: 20px;
+}
+.splash-logo-card {
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    animation: splashFadeIn 0.45s var(--ease-out) both;
 }
 .splash-logo-img {
-    width: 64px;
-    height: 64px;
+    width: 58px;
+    height: 58px;
     object-fit: contain;
-    border-radius: 14px;
 }
 
 .splash-wordmark {
-    font-size: clamp(2.5rem, 8vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-    background: linear-gradient(180deg, #ffffff 0%, #ccfbf1 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: splashRiseIn 0.65s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8vw, 54px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    color: var(--color-on-primary);
+    animation: splashFadeIn 0.5s 0.08s var(--ease-out) both;
 }
 
 .splash-tagline {
     margin-top: 8px;
-    font-size: clamp(0.84rem, 2.8vw, 0.98rem);
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: rgba(255, 255, 255, 0.8);
-    animation: splashRiseIn 0.65s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.78);
+    animation: splashFadeIn 0.5s 0.16s var(--ease-out) both;
 }
 
 .splash-progress-track {
-    margin-top: 26px;
-    width: 170px;
+    margin-top: 24px;
+    width: 180px;
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: rgba(255, 255, 255, 0.16);
     overflow: hidden;
-    animation: splashRiseIn 0.6s 0.34s ease both;
 }
 .splash-progress-bar {
     height: 100%;
     width: 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #5eead4 0%, #ffffff 100%);
-    animation: splashFill 1.55s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    animation: splashFill 1.5s 0.08s var(--ease-out) forwards;
 }
 
-.splash-chip {
-    margin-top: 16px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(204, 251, 241, 0.82);
-    animation: splashRiseIn 0.6s 0.42s ease both;
+.splash-food-pills {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    animation: splashFadeIn 0.5s 0.24s var(--ease-out) both;
+}
+.splash-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+}
+.splash-pill i { color: var(--color-accent); font-size: 12px; }
+.splash-pill-dot { color: rgba(255, 255, 255, 0.35); }
+
+@media (max-width: 575.98px) {
+    .splash-motif { width: 42px; height: 42px; font-size: 1rem; }
+    .splash-pill-dot { display: none; }
 }
 
-@keyframes splashPopIn {
-    0% { opacity: 0; transform: scale(0.72) translateY(14px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-@keyframes splashRiseIn {
-    0% { opacity: 0; transform: translateY(14px); }
+@keyframes splashFadeIn {
+    0% { opacity: 0; transform: translateY(8px); }
     100% { opacity: 1; transform: translateY(0); }
-}
-@keyframes splashRipple {
-    0% { opacity: 0.65; transform: scale(0.92); }
-    100% { opacity: 0; transform: scale(1.42); }
 }
 @keyframes splashFill {
     0% { width: 0%; }
     100% { width: 100%; }
 }
-@keyframes splashFloat {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(22px, 18px); }
-}
-@keyframes splashWarmGlow {
-    0% { opacity: 0.11; transform: translate(-50%, -50%) scale(0.92); }
-    100% { opacity: 0.22; transform: translate(-50%, -50%) scale(1.08); }
-}
-@keyframes splashDrift {
-    0% { transform: translateY(0) rotate(-6deg); }
-    100% { transform: translateY(-10px) rotate(6deg); }
-}
-@keyframes splashSteam {
-    0% { opacity: 0; transform: translateY(8px) scaleX(0.9); }
-    45% { opacity: 0.65; transform: translateY(-4px) scaleX(1.1); }
-    100% { opacity: 0; transform: translateY(-18px) scaleX(0.85); }
-}
 
 @media (prefers-reduced-motion: reduce) {
-    .splash-orb, .splash-ripple, .splash-logo-card, .splash-wordmark, .splash-tagline, .splash-chip, .splash-motif, .splash-steam, .splash-food-pills {
+    .splash-logo-card, .splash-wordmark, .splash-tagline, .splash-food-pills {
         animation: none !important;
     }
-    .splash-steam {
-        display: none !important;
-    }
-    .splash-progress-bar {
-        width: 100% !important;
-        animation: none !important;
-    }
+    .splash-progress-bar { width: 100% !important; animation: none !important; }
 }
-

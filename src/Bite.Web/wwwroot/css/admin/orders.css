@@ -1,27 +1,32 @@
+/* ==========================================================================
+   Bite Design System v2 — Live Order Board (/Orders/Index)
+   High-contrast kitchen pass, fixed semantic status colors, min 16px body,
+   18px item names, 22px mono table numbers, elapsed timer badges, 56px CTAs.
+   ========================================================================== */
+
 .orders-sticky-bar {
     position: sticky;
-    top: 66px;
+    top: 68px;
     z-index: 1010;
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(12px);
-    border: 1px solid #e4e9ee !important;
-    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.14) !important;
+    background: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    box-shadow: var(--shadow-sm) !important;
 }
 
 .live-sync-badge {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
-    border-radius: 999px;
-    padding: 0.36rem 0.78rem;
-    font-size: 0.76rem;
-    font-weight: 700;
+    background: var(--color-success-soft);
+    border: 1px solid transparent;
+    color: var(--color-success);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
     white-space: nowrap;
 }
 .live-sync-badge.sync-error {
-    background: #fef2f2;
-    border-color: #fecaca;
-    color: #991b1b;
+    background: var(--color-warning-soft);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
 }
 
 .orders-chip-strip {
@@ -34,131 +39,194 @@
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
-    border: 1px solid #dbe2ea;
-    background: #f8fafc;
-    color: #334155;
-    border-radius: 999px;
-    padding: 0.34rem 0.78rem;
-    font-size: 0.78rem;
-    font-weight: 700;
+    gap: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    border-radius: var(--radius-pill);
+    padding: 8px 14px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.14s ease;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 .order-chip:hover {
-    background: #eff7f6;
-    border-color: #b3e1dc;
-    color: #0b6e66;
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary-ink);
 }
 .order-chip.active {
-    background: linear-gradient(135deg, #0d7a71 0%, #095d56 100%);
-    border-color: #095d56;
-    color: #ffffff;
-    box-shadow: 0 3px 10px rgba(11, 110, 102, 0.24);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
 }
 .chip-count {
-    min-width: 20px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 800;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(15, 23, 42, 0.08);
+    background: rgba(28, 31, 30, 0.08);
     color: inherit;
+    font-variant-numeric: tabular-nums;
 }
 .order-chip.active .chip-count {
-    background: rgba(255, 255, 255, 0.24);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.22);
+    color: var(--color-on-primary);
 }
 
+/* Order Card — High contrast, 16px+ text, 22px mono table #, 4px semantic top bar */
 .order-card {
-    border: 1px solid #e4e9ee !important;
-    border-top: 4px solid #0b6e66 !important;
-    border-radius: 1.05rem !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+    border: 1px solid var(--color-border) !important;
+    border-top: 4px solid var(--color-primary) !important;
+    border-radius: var(--radius-lg) !important;
+    background: var(--color-surface);
+    font-size: 16px;
+    box-shadow: var(--shadow-sm) !important;
 }
-.order-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.15) !important;
-}
-.order-card.order-status-1 { border-top-color: #f59e0b !important; }
-.order-card.order-status-2 { border-top-color: #0284c7 !important; }
-.order-card.order-status-3 { border-top-color: #7c3aed !important; }
-.order-card.order-status-4 { border-top-color: #0b6e66 !important; }
-.order-card.order-status-5 { border-top-color: #16a34a !important; }
-.order-card.order-status-6 { border-top-color: #dc2626 !important; }
+.order-card.order-status-1 { border-top-color: var(--color-info) !important; }
+.order-card.order-status-2 { border-top-color: var(--color-info) !important; }
+.order-card.order-status-3 { border-top-color: var(--color-warning) !important; }
+.order-card.order-status-4 { border-top-color: var(--color-success) !important; }
+.order-card.order-status-5 { border-top-color: var(--color-border-strong) !important; }
+.order-card.order-status-6 { border-top-color: var(--color-danger) !important; }
 
-/* Subtle arrival highlight for brand-new orders during live service */
-@keyframes newOrderPulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-    50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+/* Single 600ms teal outline pulse when a new kitchen order arrives */
+@keyframes newOrderPulseOnce {
+    0% { box-shadow: 0 0 0 0 rgba(11, 110, 102, 0.55); }
+    100% { box-shadow: 0 0 0 10px rgba(11, 110, 102, 0); }
 }
 .order-card-new {
-    border-color: #10b981 !important;
-    animation: newOrderPulse 1.6s ease-out 4;
+    border-color: var(--color-primary) !important;
+    animation: newOrderPulseOnce 600ms var(--ease-out) 1;
 }
 .order-new-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.16rem 0.48rem;
-    border-radius: 999px;
-    background: #10b981;
-    color: #ffffff;
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .order-table-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    background: #e9f6f4;
-    color: #0b6e66;
-    border: 1px solid #b3e1dc;
-    font-weight: 800;
-    font-size: 0.78rem;
-    padding: 0.22rem 0.6rem;
-    border-radius: 0.5rem;
+    gap: 6px;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.2;
+    padding: 4px 12px;
+    border-radius: var(--radius-md);
+}
+
+.order-number-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-text-2);
+}
+
+/* Elapsed Timer Badge (neutral -> warning 10m -> danger 15m) */
+.order-timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}
+.order-timer-badge.timer-warning {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+.order-timer-badge.timer-danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
 }
 
 .order-items-box {
-    background: #f8fafb;
-    border: 1px solid #eef2f6;
-    border-radius: 0.75rem;
-    padding: 0.6rem 0.8rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+}
+.order-items-box li {
+    font-size: 17px;
+    line-height: 1.45;
+    padding: 6px 0;
+    border-color: var(--color-border) !important;
 }
 .order-items-box li:last-child { border-bottom: none !important; }
 
-@media (max-width: 991.98px) {
-    .orders-sticky-bar {
-        top: 60px;
-    }
-    .orders-sticky-bar .form-control,
-    .orders-sticky-bar .btn {
-        min-height: 40px;
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
-    }
-    .live-sync-badge {
-        font-size: 0.72rem;
-        padding: 0.32rem 0.62rem;
-        max-width: 100%;
-        overflow: hidden;
-    }
-    .live-sync-badge #live-sync-label {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
+.order-note-callout {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 500;
 }
 
+/* Status-matched 48-56px kitchen action buttons (no generic blue primary!) */
+.btn-kitchen-info {
+    background: var(--color-info);
+    border: 1px solid var(--color-info);
+    color: var(--color-on-primary);
+}
+.btn-kitchen-info:hover, .btn-kitchen-info:focus {
+    background: #245a90;
+    border-color: #245a90;
+    color: var(--color-on-primary);
+}
+.btn-kitchen-warning {
+    background: var(--color-warning);
+    border: 1px solid var(--color-warning);
+    color: var(--color-on-primary);
+}
+.btn-kitchen-warning:hover, .btn-kitchen-warning:focus {
+    background: #966217;
+    border-color: #966217;
+    color: var(--color-on-primary);
+}
+.btn-kitchen-success {
+    background: var(--color-success);
+    border: 1px solid var(--color-success);
+    color: var(--color-on-primary);
+}
+.btn-kitchen-success:hover, .btn-kitchen-success:focus {
+    background: #24633e;
+    border-color: #24633e;
+    color: var(--color-on-primary);
+}
+
+.order-card .btn-transition {
+    min-height: 48px;
+    padding: 10px 18px;
+    font-size: 15px;
+}
+
+@media (max-width: 991.98px) {
+    .orders-sticky-bar { top: 60px; }
+    .order-card .btn-transition { min-height: 52px; }
+}
 @media (max-width: 575.98px) {
-    .order-card .btn-transition {
-        flex: 1 1 auto;
-    }
+    .order-card .btn-transition { flex: 1 1 auto; }
 }

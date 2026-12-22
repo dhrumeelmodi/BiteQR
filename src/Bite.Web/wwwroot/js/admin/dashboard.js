@@ -25,8 +25,8 @@
         destroyChart('hourly');
         charts.hourly = new Chart(document.getElementById('chart-hourly'), {
             type: 'bar',
-            data: { labels: hourlyLabels, datasets: [{ label: 'Orders', data: hourlyCounts, backgroundColor: '#0f766e' }] },
-            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] } }
+            data: { labels: hourlyLabels, datasets: [{ label: 'Orders', data: hourlyCounts, backgroundColor: '#0B6E66' }] },
+            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: '#E4DFD3' } }], xAxes: [{ gridLines: { display: false } }] } }
         });
 
         destroyChart('daily');
@@ -34,9 +34,9 @@
             type: 'line',
             data: {
                 labels: (d.dailyRevenue || []).map(function (x) { return String(x.orderDate).slice(0, 10); }),
-                datasets: [{ label: 'Completed Revenue (₹)', data: (d.dailyRevenue || []).map(function (x) { return x.completedRevenue; }), borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,0.12)', fill: true }]
+                datasets: [{ label: 'Completed Revenue (₹)', data: (d.dailyRevenue || []).map(function (x) { return x.completedRevenue; }), borderColor: '#0B6E66', backgroundColor: 'rgba(11,110,102,0.08)', pointBackgroundColor: '#0B6E66', fill: true }]
             },
-            options: { responsive: true, maintainAspectRatio: false, scales: { yAxes: [{ ticks: { beginAtZero: true } }] } }
+            options: { responsive: true, maintainAspectRatio: false, scales: { yAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#E4DFD3' } }], xAxes: [{ gridLines: { display: false } }] } }
         });
 
         destroyChart('status');
@@ -44,19 +44,24 @@
             type: 'doughnut',
             data: {
                 labels: (d.statusDistribution || []).map(function (x) { return x.statusLabel; }),
-                datasets: [{ data: (d.statusDistribution || []).map(function (x) { return x.count; }), backgroundColor: ['#f59e0b', '#0284c7', '#7c3aed', '#0d9488', '#16a34a', '#dc2626'] }]
+                datasets: [{ data: (d.statusDistribution || []).map(function (x) { return x.count; }), backgroundColor: ['#2F6FB0', '#0B6E66', '#B7791F', '#2F7D4F', '#CFC8B7', '#B93A2A'] }]
             },
             options: { responsive: true, maintainAspectRatio: false }
         });
 
         destroyChart('topItems');
+        var topItemsList = d.topItems || [];
         charts.topItems = new Chart(document.getElementById('chart-top-items'), {
             type: 'horizontalBar',
             data: {
-                labels: (d.topItems || []).map(function (x) { return x.itemName; }),
-                datasets: [{ label: 'Qty Sold', data: (d.topItems || []).map(function (x) { return x.totalQuantity; }), backgroundColor: '#0d9488' }]
+                labels: topItemsList.map(function (x) { return x.itemName; }),
+                datasets: [{
+                    label: 'Qty Sold',
+                    data: topItemsList.map(function (x) { return x.totalQuantity; }),
+                    backgroundColor: topItemsList.map(function (_, idx) { return idx === 0 ? '#E8A33D' : '#0B6E66'; })
+                }]
             },
-            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { xAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] } }
+            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { xAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: '#E4DFD3' } }], yAxes: [{ gridLines: { display: false } }] } }
         });
 
         destroyChart('monthly');
@@ -64,9 +69,9 @@
             type: 'bar',
             data: {
                 labels: (d.monthlyRevenue || []).map(function (x) { return x.yearMonthLabel; }),
-                datasets: [{ label: 'Revenue (₹)', data: (d.monthlyRevenue || []).map(function (x) { return x.completedRevenue; }), backgroundColor: '#14b8a6' }]
+                datasets: [{ label: 'Revenue (₹)', data: (d.monthlyRevenue || []).map(function (x) { return x.completedRevenue; }), backgroundColor: '#0B6E66' }]
             },
-            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true } }] } }
+            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#E4DFD3' } }], xAxes: [{ gridLines: { display: false } }] } }
         });
     }
 

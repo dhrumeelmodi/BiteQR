@@ -11,13 +11,24 @@
     var lastSyncAt = null;
     var FAST_POLL_MS = 2000;
 
+    function formatElapsedBadge(orderedAtIso, status) {
+        var s = Number(status);
+        if (s >= 5 || !orderedAtIso) return '';
+        var t = new Date(orderedAtIso).getTime();
+        if (!t || isNaN(t)) return '';
+        var mins = Math.max(0, Math.floor((Date.now() - t) / 60000));
+        var label = mins >= 60 ? (Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm') : (mins + 'm');
+        var cls = mins >= 15 ? 'timer-danger' : (mins >= 10 ? 'timer-warning' : '');
+        return '<span class="order-timer-badge ' + cls + '" title="Time elapsed since order placed"><i class="fa-regular fa-clock" aria-hidden="true"></i>' + label + '</span>';
+    }
+
     function nextButtons(order) {
         var s = Number(order.status);
         var btns = [];
-        if (s === 1) btns.push({ next: 2, label: 'Accept', cls: 'btn-primary' });
-        if (s === 2) btns.push({ next: 3, label: 'Start Preparing', cls: 'btn-teal' });
-        if (s === 3) btns.push({ next: 4, label: 'Mark Ready', cls: 'btn-teal' });
-        if (s === 4) btns.push({ next: 5, label: 'Complete', cls: 'btn-success' });
+        if (s === 1) btns.push({ next: 2, label: 'Start', cls: 'btn-kitchen-info' });
+        if (s === 2) btns.push({ next: 3, label: 'Start preparing', cls: 'btn-kitchen-warning' });
+        if (s === 3) btns.push({ next: 4, label: 'Mark ready', cls: 'btn-kitchen-success' });
+        if (s === 4) btns.push({ next: 5, label: 'Served', cls: 'btn-teal' });
         if (s >= 1 && s <= 4) btns.push({ next: 6, label: 'Cancel', cls: 'btn-outline-danger' });
         return btns.map(function (b) {
             return '<button type="button" class="btn btn-sm ' + b.cls + ' btn-transition" data-id="' + order.orderId + '" data-cur="' + s + '" data-next="' + b.next + '">' + b.label + '</button>';
@@ -79,13 +90,13 @@
         var html = filtered.map(function (o) {
             var isNew = !!newlyArrivedIds[o.orderId];
             var lines = (o.items || []).map(function (i) {
-                return '<li class="d-flex justify-content-between small py-1 border-bottom">' +
+                return '<li class="d-flex justify-content-between py-1 border-bottom">' +
                        '<span><strong>' + i.quantity + '&times;</strong> ' + AppAjax.escapeHtml(i.itemName) + '</span>' +
                        '<span class="fw-semibold tabular-nums">' + AppAjax.formatCurrency(i.lineTotal) + '</span></li>';
             }).join('');
 
             var notesHtml = o.specialInstructions
-                ? '<div class="small text-dark bg-warning bg-opacity-10 border border-warning rounded-2 px-2 py-1 mb-2"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>' + AppAjax.escapeHtml(o.specialInstructions) + '</div>'
+                ? '<div class="order-note-callout mb-2"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>' + AppAjax.escapeHtml(o.specialInstructions) + '</div>'
                 : '';
 
             return '<div class="col-12 col-xl-6">' +
@@ -93,10 +104,11 @@
                 '<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">' +
                 '<div>' +
                 '<div class="d-flex flex-wrap align-items-center gap-2 mb-1">' +
-                '<span class="order-table-chip"><i class="fa-solid fa-chair" aria-hidden="true"></i>Table ' + AppAjax.escapeHtml(o.tableNumber) + '</span>' +
-                '<span class="fw-bold text-dark">' + AppAjax.escapeHtml(o.orderNumber) + '</span>' +
+                '<span class="order-table-chip">Table ' + AppAjax.escapeHtml(o.tableNumber) + '</span>' +
+                formatElapsedBadge(o.orderedAt, o.status) +
                 (isNew ? '<span class="order-new-badge">NEW</span>' : '') +
                 '</div>' +
+                '<div class="order-number-mono mb-1">' + AppAjax.escapeHtml(o.orderNumber) + '</div>' +
                 '<div class="small text-muted"><i class="fa-solid fa-user me-1" aria-hidden="true"></i>' + AppAjax.escapeHtml(o.customerName) + ' &bull; ' + AppAjax.escapeHtml(o.customerMobile) + '</div>' +
                 '<div class="small text-muted"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>' + AppAjax.formatUtcDateTime(o.orderedAt) + '</div>' +
                 '</div>' +

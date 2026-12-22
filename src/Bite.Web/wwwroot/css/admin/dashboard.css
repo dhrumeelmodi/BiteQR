@@ -1,17 +1,21 @@
+/* ==========================================================================
+   Bite Design System v2 — Dashboard Overview (/Admin/Dashboard)
+   Large tabular numbers, calm white cards, semantic status map, zero rainbow.
+   ========================================================================== */
+
 .kpi-label {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #5b6978;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.25rem;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-2);
+    margin-bottom: 6px;
 }
 
 .kpi-value {
-    font-size: clamp(1.12rem, 3.8vw, 1.65rem);
-    font-weight: 800;
-    line-height: 1.18;
-    color: #0f172a;
+    font-size: clamp(24px, 3.2vw, 36px);
+    line-height: 1.16;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
     word-break: break-word;
 }
 
@@ -19,49 +23,65 @@
     .kpi-card {
         flex-direction: column-reverse;
         align-items: flex-start !important;
-        padding: 0.9rem 0.95rem !important;
-        gap: 0.45rem !important;
+        padding: 16px !important;
+        gap: 8px !important;
         height: 100%;
     }
     .kpi-icon {
         width: 36px !important;
         height: 36px !important;
-        font-size: 0.92rem !important;
-        border-radius: 0.65rem !important;
+        font-size: 16px !important;
     }
-    .kpi-label { font-size: 0.68rem; }
-    .kpi-value { font-size: 1.24rem; }
-    .chart-box { height: 210px; }
-    .pipeline-tile { padding: 0.65rem 0.35rem; }
-    .pipeline-count { font-size: 1.15rem; }
-    .pipeline-label { font-size: 0.62rem; }
+    .kpi-label { font-size: 13px; }
+    .kpi-value { font-size: 24px; }
+    .chart-box { height: 220px; }
+    .pipeline-tile { padding: 12px 6px; }
+    .pipeline-count { font-size: 20px; }
+    .pipeline-label { font-size: 11px; }
 }
 
 .pipeline-tile {
-    border-radius: 0.85rem;
-    padding: 0.85rem 0.6rem;
+    border-radius: var(--radius-md);
+    padding: 14px 10px;
     text-align: center;
-    border: 1px solid #e4e9ee;
+    border: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    background: #f8fafb;
+    gap: 4px;
+    background: var(--color-surface-2);
 }
-.pipeline-count { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
-.pipeline-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6978; }
+.pipeline-count {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.pipeline-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-2);
+}
 
-.tile-pending { background: #fffbeb; border-color: #fde68a; }
-.tile-pending .pipeline-count { color: #b45309; }
-.tile-accepted { background: #f0f9ff; border-color: #bae6fd; }
-.tile-accepted .pipeline-count { color: #0369a1; }
-.tile-preparing { background: #f5f3ff; border-color: #ddd6fe; }
-.tile-preparing .pipeline-count { color: #6d28d9; }
-.tile-ready { background: #f0fdfa; border-color: #99f6e4; }
-.tile-ready .pipeline-count { color: #0f766e; }
-.tile-completed { background: #f0fdf4; border-color: #bbf7d0; }
-.tile-completed .pipeline-count { color: #15803d; }
-.tile-cancelled { background: #fef2f2; border-color: #fecaca; }
-.tile-cancelled .pipeline-count { color: #b91c1c; }
+/* Fixed v2 semantic status mapping */
+.tile-pending { background: var(--color-info-soft); border-color: transparent; }
+.tile-pending .pipeline-count, .tile-pending .pipeline-label { color: var(--color-info); }
+
+.tile-accepted { background: var(--color-info-soft); border-color: transparent; }
+.tile-accepted .pipeline-count, .tile-accepted .pipeline-label { color: var(--color-info); }
+
+.tile-preparing { background: var(--color-warning-soft); border-color: transparent; }
+.tile-preparing .pipeline-count, .tile-preparing .pipeline-label { color: var(--color-warning); }
+
+.tile-ready { background: var(--color-success-soft); border-color: transparent; }
+.tile-ready .pipeline-count, .tile-ready .pipeline-label { color: var(--color-success); }
+
+.tile-completed { background: var(--color-surface-2); border-color: var(--color-border); }
+.tile-completed .pipeline-count, .tile-completed .pipeline-label { color: var(--color-text-2); }
+
+.tile-cancelled { background: var(--color-danger-soft); border-color: transparent; }
+.tile-cancelled .pipeline-count, .tile-cancelled .pipeline-label { color: var(--color-danger); }
 
 .chart-box {
     position: relative;
