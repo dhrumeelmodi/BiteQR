@@ -73,9 +73,25 @@
                 <ul class="list-unstyled mb-3">
                     @foreach (var item in Model.Items)
                     {
-                        <li class="d-flex justify-content-between py-2 border-bottom small">
-                            <span><strong>@item.Quantity&times;</strong> @item.ItemName</span>
-                            <span class="fw-semibold tabular-nums">@Model.CurrencySymbol@item.LineTotal.ToString("N2")</span>
+                        <li class="d-flex justify-content-between py-2 border-bottom small gap-2">
+                            <div class="min-w-0">
+                                <span><strong>@item.Quantity&times;</strong> @item.ItemName</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Variant))
+                                {
+                                    <span class="badge rounded-pill bg-secondary-subtle text-dark border border-secondary-subtle ms-1" style="font-size:0.68rem;">
+                                        @item.Variant@(item.ExtraPrice > 0 ? $" (+{Model.CurrencySymbol}{item.ExtraPrice:0})" : "")
+                                    </span>
+                                }
+                                @if (string.Equals(item.Preference, "Jain", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.68rem;">Jain</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.CookingRequest))
+                                {
+                                    <div class="text-teal mt-1" style="font-size:0.74rem;"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>@item.CookingRequest</div>
+                                }
+                            </div>
+                            <span class="fw-semibold tabular-nums flex-shrink-0">@Model.CurrencySymbol@item.LineTotal.ToString("N2")</span>
                         </li>
                     }
                 </ul>

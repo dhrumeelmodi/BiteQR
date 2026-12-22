@@ -13,6 +13,7 @@ namespace Bite.Web.Controllers;
 
 public sealed class CustomerController : Controller
 {
+    private const string SourdoughAddonName = "Sourdough Bread Upgrade";
     private readonly ICommonApiService _api;
     private readonly ApplicationSettings _appSettings;
 
@@ -93,7 +94,15 @@ public sealed class CustomerController : Controller
             TableLabel = HttpContext.Session.GetString(AppConstants.CustomerSessionTableLabel) ?? "",
             Menu = menuResponse.Data,
             CartCount = cart.Sum(i => i.Quantity),
-            CartQuantities = cart.GroupBy(i => i.FoodItemId).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity))
+            CartTotal = cart.Sum(i => i.LineTotal),
+            CartQuantities = cart.GroupBy(i => i.FoodItemId).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity)),
+            CartPreferences = cart.GroupBy(i => i.FoodItemId).ToDictionary(g => g.Key, g => g.First().Preference),
+            CartVariants = cart.Where(i => !string.IsNullOrWhiteSpace(i.Variant))
+                              .GroupBy(i => i.FoodItemId)
+                              .ToDictionary(g => g.Key, g => g.First().Variant!),
+            CartNotes = cart.Where(i => !string.IsNullOrWhiteSpace(i.CookingRequest))
+                            .GroupBy(i => i.FoodItemId)
+                            .ToDictionary(g => g.Key, g => g.First().CookingRequest!)
         });
     }
 
@@ -144,6 +153,59 @@ public sealed class CustomerController : Controller
 
         var cart = GetCart();
         var existing = cart.FirstOrDefault(c => c.FoodItemId == request.FoodItemId);
+        var normalizedPref = string.Equals(request.Preference?.Trim(), "Jain", StringComparison.OrdinalIgnoreCase)
+            ? "Jain"
+            : (request.Preference is null ? null : "Regular");
+        var normalizedNote = request.CookingRequest is null
+            ? null
+            : (string.IsNullOrWhiteSpace(request.CookingRequest)
+                ? string.Empty
+                : request.CookingRequest.Trim()[..Math.Min(request.CookingRequest.Trim().Length, 140)]);
+
+        // Authoritative variant & extra-price resolution (never trust client-supplied prices)
+        string? resolvedVariant = existing?.Variant;
+        decimal resolvedExtraPrice = existing?.ExtraPrice ?? 0m;
+        var isBreadAffairs = string.Equals(menuItem.CategoryName, "Bread Affairs", StringComparison.OrdinalIgnoreCase)
+                             && !string.Equals(menuItem.ItemName, SourdoughAddonName, StringComparison.OrdinalIgnoreCase);
+        var isThaiCurry = menuItem.ItemName.Contains("Thai Curry", StringComparison.OrdinalIgnoreCase);
+
+        if (request.Variant is not null || existing is null)
+        {
+            var reqVar = request.Variant?.Trim() ?? string.Empty;
+            if (isBreadAffairs)
+            {
+                if (string.Equals(reqVar, "Sourdough Bread", StringComparison.OrdinalIgnoreCase))
+                {
+                    var sourdoughAddon = menuRes.Data.Items.FirstOrDefault(i =>
+                        string.Equals(i.ItemName, SourdoughAddonName, StringComparison.OrdinalIgnoreCase));
+                    if (sourdoughAddon is null || !sourdoughAddon.IsAvailable)
+                    {
+                        return BadRequest(ApiResponse.Fail("Sourdough bread upgrade is currently unavailable.", ErrorCodes.ItemUnavailable));
+                    }
+                    resolvedVariant = "Sourdough Bread";
+                    resolvedExtraPrice = sourdoughAddon.Price;
+                }
+                else
+                {
+                    resolvedVariant = menuItem.ItemName.Contains("Croissant", StringComparison.OrdinalIgnoreCase)
+                        ? "Classic Croissant"
+                        : "White Jumbo / Panini";
+                    resolvedExtraPrice = 0m;
+                }
+            }
+            else if (isThaiCurry)
+            {
+                resolvedVariant = string.Equals(reqVar, "Green Curry", StringComparison.OrdinalIgnoreCase)
+                    ? "Green Curry"
+                    : "Red Curry";
+                resolvedExtraPrice = 0m;
+            }
+            else
+            {
+                resolvedVariant = null;
+                resolvedExtraPrice = 0m;
+            }
+        }
 
         if (request.Quantity.HasValue)
         {
@@ -166,13 +228,21 @@ public sealed class CustomerController : Controller
                         FoodType = menuItem.FoodType,
                         UnitPrice = menuItem.Price,
                         Quantity = qty,
-                        ImagePath = menuItem.ImagePath
+                        ImagePath = menuItem.ImagePath,
+                        Preference = normalizedPref ?? "Regular",
+                        Variant = resolvedVariant,
+                        ExtraPrice = resolvedExtraPrice,
+                        CookingRequest = string.IsNullOrEmpty(normalizedNote) ? null : normalizedNote
                     });
                 }
                 else
                 {
                     existing.UnitPrice = menuItem.Price;
                     existing.Quantity = qty;
+                    if (normalizedPref is not null) existing.Preference = normalizedPref;
+                    existing.Variant = resolvedVariant;
+                    existing.ExtraPrice = resolvedExtraPrice;
+                    if (normalizedNote is not null) existing.CookingRequest = string.IsNullOrEmpty(normalizedNote) ? null : normalizedNote;
                 }
             }
         }
@@ -195,13 +265,21 @@ public sealed class CustomerController : Controller
                     FoodType = menuItem.FoodType,
                     UnitPrice = menuItem.Price,
                     Quantity = Math.Min(newQty, 50),
-                    ImagePath = menuItem.ImagePath
+                    ImagePath = menuItem.ImagePath,
+                    Preference = normalizedPref ?? "Regular",
+                    Variant = resolvedVariant,
+                    ExtraPrice = resolvedExtraPrice,
+                    CookingRequest = string.IsNullOrEmpty(normalizedNote) ? null : normalizedNote
                 });
             }
             else
             {
                 existing.UnitPrice = menuItem.Price;
                 existing.Quantity = Math.Min(newQty, 50);
+                if (normalizedPref is not null) existing.Preference = normalizedPref;
+                existing.Variant = resolvedVariant;
+                existing.ExtraPrice = resolvedExtraPrice;
+                if (normalizedNote is not null) existing.CookingRequest = string.IsNullOrEmpty(normalizedNote) ? null : normalizedNote;
             }
         }
 
@@ -254,7 +332,55 @@ public sealed class CustomerController : Controller
         var customerName = request?.CustomerName?.Trim() ?? string.Empty;
         var mobile = MobileNormalizer.Normalize(request?.MobileNumber);
         var email = string.IsNullOrWhiteSpace(request?.Email) ? null : request.Email.Trim();
-        var notes = string.IsNullOrWhiteSpace(request?.SpecialInstructions) ? null : request.SpecialInstructions.Trim();
+        var orderNote = string.IsNullOrWhiteSpace(request?.SpecialInstructions) ? null : request.SpecialInstructions.Trim();
+
+        // Combine per-item preparation preferences, variants (Bread / Curry) & cooking requests for the kitchen
+        var itemNoteParts = new List<string>();
+        var sourdoughQty = 0;
+        foreach (var item in cart)
+        {
+            var details = new List<string>();
+            if (!string.IsNullOrWhiteSpace(item.Variant))
+            {
+                if (string.Equals(item.Variant, "Sourdough Bread", StringComparison.OrdinalIgnoreCase))
+                {
+                    sourdoughQty += item.Quantity;
+                    details.Add("Sourdough Bread");
+                }
+                else
+                {
+                    details.Add(item.Variant.Trim());
+                }
+            }
+            if (string.Equals(item.Preference, "Jain", StringComparison.OrdinalIgnoreCase))
+                details.Add("Jain");
+            if (!string.IsNullOrWhiteSpace(item.CookingRequest))
+                details.Add(item.CookingRequest.Trim());
+            if (details.Count > 0)
+                itemNoteParts.Add($"{item.ItemName}: {string.Join(", ", details)}");
+        }
+        if (orderNote is not null)
+            itemNoteParts.Add($"Order note: {orderNote}");
+
+        var combined = itemNoteParts.Count > 0 ? string.Join(" | ", itemNoteParts) : null;
+        var notes = combined is not null && combined.Length > 500 ? combined[..500] : combined;
+
+        var orderItems = cart.Select(i => new OrderItemRequestDto { FoodItemId = i.FoodItemId, Quantity = i.Quantity }).ToList();
+        if (sourdoughQty > 0)
+        {
+            var menuRes = await _api.PostAsync<PublicMenuRequestDto, PublicMenuDto>(
+                $"{AppConstants.ApiV1Prefix}/customer/menu",
+                new PublicMenuRequestDto { RestaurantId = restaurantId.Value },
+                cancellationToken: ct);
+            var sourdoughAddon = menuRes.Success && menuRes.Data is not null
+                ? menuRes.Data.Items.FirstOrDefault(i => string.Equals(i.ItemName, SourdoughAddonName, StringComparison.OrdinalIgnoreCase))
+                : null;
+            if (sourdoughAddon is null || !sourdoughAddon.IsAvailable)
+            {
+                return BadRequest(ApiResponse.Fail("Sourdough bread upgrade is currently unavailable. Please edit your cart.", ErrorCodes.ItemUnavailable));
+            }
+            orderItems.Add(new OrderItemRequestDto { FoodItemId = sourdoughAddon.FoodItemId, Quantity = sourdoughQty });
+        }
 
         if (customerName.Length < 2)
         {
@@ -282,7 +408,7 @@ public sealed class CustomerController : Controller
                 Email = email,
                 SpecialInstructions = notes,
                 ClientIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
-                Items = cart.Select(i => new OrderItemRequestDto { FoodItemId = i.FoodItemId, Quantity = i.Quantity }).ToList()
+                Items = orderItems
             },
             cancellationToken: ct);
 

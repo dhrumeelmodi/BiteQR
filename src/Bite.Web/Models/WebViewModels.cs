@@ -11,7 +11,11 @@ public sealed class CartLineItem
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
     public string? ImagePath { get; set; }
-    public decimal LineTotal => Math.Round(UnitPrice * Quantity, 2, MidpointRounding.AwayFromZero);
+    public string Preference { get; set; } = "Regular";
+    public string? Variant { get; set; }
+    public decimal ExtraPrice { get; set; }
+    public string? CookingRequest { get; set; }
+    public decimal LineTotal => Math.Round((UnitPrice + ExtraPrice) * Quantity, 2, MidpointRounding.AwayFromZero);
 }
 
 public sealed class CartSummaryViewModel
@@ -35,7 +39,11 @@ public sealed class CustomerMenuViewModel
     public string TableLabel { get; set; } = string.Empty;
     public PublicMenuDto Menu { get; set; } = new();
     public int CartCount { get; set; }
+    public decimal CartTotal { get; set; }
     public Dictionary<int, int> CartQuantities { get; set; } = [];
+    public Dictionary<int, string> CartPreferences { get; set; } = [];
+    public Dictionary<int, string> CartVariants { get; set; } = [];
+    public Dictionary<int, string> CartNotes { get; set; } = [];
 }
 
 public sealed class CartUpdateAjaxRequest
@@ -43,6 +51,9 @@ public sealed class CartUpdateAjaxRequest
     public int FoodItemId { get; set; }
     public int Delta { get; set; }
     public int? Quantity { get; set; }
+    public string? Preference { get; set; }
+    public string? Variant { get; set; }
+    public string? CookingRequest { get; set; }
 }
 
 public sealed class CheckoutPlaceOrderAjaxRequest

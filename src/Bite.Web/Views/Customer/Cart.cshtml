@@ -43,8 +43,24 @@
                         <div class="cart-row d-flex align-items-center gap-3 pb-3 border-bottom" data-id="@item.FoodItemId">
                             <img src="@(item.ImagePath ?? "/assets/images/food-main.svg")" alt="@item.ItemName" class="cart-thumb rounded-3 border" />
                             <div class="flex-grow-1 min-w-0">
-                                <div class="fw-bold text-truncate">@item.ItemName</div>
-                                <div class="small text-muted tabular-nums">@Model.CurrencySymbol@item.UnitPrice.ToString("N2") each</div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <div class="fw-bold text-truncate">@item.ItemName</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Variant))
+                                    {
+                                        <span class="badge rounded-pill bg-secondary-subtle text-dark border border-secondary-subtle" style="font-size:0.7rem;">
+                                            @item.Variant@(item.ExtraPrice > 0 ? $" (+{Model.CurrencySymbol}{item.ExtraPrice:0})" : "")
+                                        </span>
+                                    }
+                                    @if (string.Equals(item.Preference, "Jain", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size:0.7rem;">Jain</span>
+                                    }
+                                </div>
+                                <div class="small text-muted tabular-nums">@Model.CurrencySymbol@((item.UnitPrice + item.ExtraPrice).ToString("N2")) each</div>
+                                @if (!string.IsNullOrWhiteSpace(item.CookingRequest))
+                                {
+                                    <div class="small text-teal mt-1"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>@item.CookingRequest</div>
+                                }
                             </div>
                             <div class="qty-control d-flex align-items-center gap-2">
                                 <button type="button" class="btn btn-outline-secondary btn-sm btn-qty" data-id="@item.FoodItemId" data-delta="-1" aria-label="Decrease quantity of @item.ItemName">

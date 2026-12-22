@@ -7,7 +7,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ApiSettings__BaseUrl": "https://localhost:7101",
- 	      "ApplicationSettings__PublicBaseUrl": "https://public-mentor-trackback-heroes.trycloudflare.com"
+        "ApplicationSettings__PublicBaseUrl": "https://bite.mansiaquacare.in"
         // Public URL used when generating restaurant/table QR codes.
         // Local testing: https://localhost:7201
         // Office LAN: https://YOUR-COMPUTER-IP:7201
