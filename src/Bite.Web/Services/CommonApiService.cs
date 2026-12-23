@@ -163,22 +163,27 @@ public sealed class CommonApiService : ICommonApiService
 
             return response.IsSuccessStatusCode
                 ? ApiResponse<TResponse>.Ok(default!, "Request completed.", correlationId)
-                : ApiResponse<TResponse>.Fail($"The service returned HTTP {(int)response.StatusCode}.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+                : ApiResponse<TResponse>.Fail(Bite.Shared.Utilities.FriendlyErrorMessage.ForHttpStatus((int)response.StatusCode), ErrorCodes.ApiCommunicationError, correlationId: correlationId);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             _logger.LogDebug("API request canceled by caller: {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
-            return ApiResponse<TResponse>.Fail("Request was canceled.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+            return ApiResponse<TResponse>.Fail("The request was stopped before finishing.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
         }
         catch (TaskCanceledException)
         {
             _logger.LogWarning("API request timed out: {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
-            return ApiResponse<TResponse>.Fail("The request timed out. Please try again.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+            return ApiResponse<TResponse>.Fail("This is taking longer than usual. Please try again in a moment.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
         }
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "API communication error calling {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
-            return ApiResponse<TResponse>.Fail("Unable to reach the restaurant ordering service right now. Please try again.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+            return ApiResponse<TResponse>.Fail("We couldn't reach our ordering service right now. Please try again in a few seconds.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error calling API {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
+            return ApiResponse<TResponse>.Fail(Bite.Shared.Utilities.FriendlyErrorMessage.ForException(ex), ErrorCodes.InternalError, correlationId: correlationId);
         }
     }
 }

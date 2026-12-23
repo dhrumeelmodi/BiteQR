@@ -801,6 +801,14 @@ textarea.form-control { min-height: 88px; }
     }
 }
 
+/* Prevent mobile long-press selection / copy menu on password fields */
+input[type="password"],
+input[data-no-copy-paste="1"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
 /* Reusable Live Password Policy Checklist */
 .pwd-checklist {
     list-style: none;

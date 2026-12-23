@@ -5,6 +5,7 @@ using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
 using Bite.Shared.Constants;
 using Bite.Shared.Responses;
+using Bite.Shared.Utilities;
 
 namespace Bite.Web.Middleware;
 
@@ -145,7 +146,7 @@ public sealed class WebExceptionMiddleware
             {
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 context.Response.ContentType = "application/json; charset=utf-8";
-                var msg = _env.IsDevelopment() ? ex.Message : "An unexpected error occurred. Please try again.";
+                var msg = FriendlyErrorMessage.ForException(ex);
                 await context.Response.WriteAsync(JsonSerializer.Serialize(ApiResponse.Fail(msg, ErrorCodes.InternalError, correlationId: correlationId), JsonOptions));
             }
             else

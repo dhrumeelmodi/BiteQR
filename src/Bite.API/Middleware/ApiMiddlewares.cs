@@ -9,6 +9,7 @@ using Bite.Application.Interfaces;
 using Bite.Shared.Constants;
 using Bite.Shared.Options;
 using Bite.Shared.Responses;
+using Bite.Shared.Utilities;
 
 namespace Bite.API.Middleware;
 
@@ -115,9 +116,7 @@ public sealed class GlobalExceptionMiddleware
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             context.Response.ContentType = "application/json; charset=utf-8";
 
-            var message = _env.IsDevelopment()
-                ? $"Internal error: {ex.Message}"
-                : "An unexpected error occurred while processing your request. Please quote the correlation ID if contacting support.";
+            var message = FriendlyErrorMessage.ForException(ex);
 
             var payload = ApiResponse.Fail(message, ErrorCodes.InternalError, correlationId: correlationId);
             await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));

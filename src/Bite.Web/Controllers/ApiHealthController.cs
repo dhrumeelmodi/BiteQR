@@ -85,7 +85,7 @@ public sealed class ApiHealthController : AdminControllerBase
                 CheckMode = "Live Probe",
                 HttpStatusCode = 0,
                 LatencyMs = sw.ElapsedMilliseconds,
-                Message = ex.Message,
+                Message = Bite.Shared.Utilities.FriendlyErrorMessage.ForException(ex),
                 CheckedAtUtc = DateTime.UtcNow
             };
             return Ok(ApiResponse<ApiHealthCheckResultDto>.Ok(fail, fail.Message));
