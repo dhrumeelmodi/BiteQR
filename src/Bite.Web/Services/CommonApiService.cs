@@ -165,9 +165,14 @@ public sealed class CommonApiService : ICommonApiService
                 ? ApiResponse<TResponse>.Ok(default!, "Request completed.", correlationId)
                 : ApiResponse<TResponse>.Fail($"The service returned HTTP {(int)response.StatusCode}.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
         }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            _logger.LogError("API request timed out: {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
+            _logger.LogDebug("API request canceled by caller: {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
+            return ApiResponse<TResponse>.Fail("Request was canceled.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
+        }
+        catch (TaskCanceledException)
+        {
+            _logger.LogWarning("API request timed out: {Endpoint}. CorrelationId={CorrelationId}", normalizedPath, correlationId);
             return ApiResponse<TResponse>.Fail("The request timed out. Please try again.", ErrorCodes.ApiCommunicationError, correlationId: correlationId);
         }
         catch (HttpRequestException ex)

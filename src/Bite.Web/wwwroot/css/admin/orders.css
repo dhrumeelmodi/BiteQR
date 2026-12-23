@@ -6,11 +6,14 @@
 
 .orders-sticky-bar {
     position: sticky;
-    top: 68px;
+    top: 70px;
     z-index: 1010;
-    background: var(--color-surface) !important;
-    border: 1px solid var(--color-border) !important;
-    box-shadow: var(--shadow-sm) !important;
+    background: var(--glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-sm), var(--glass-specular), 0 0 0 1px var(--color-border) !important;
 }
 
 .live-sync-badge {
@@ -83,12 +86,14 @@
 
 /* Order Card — High contrast, 16px+ text, 22px mono table #, 4px semantic top bar */
 .order-card {
-    border: 1px solid var(--color-border) !important;
+    border: 1px solid var(--glass-border) !important;
     border-top: 4px solid var(--color-primary) !important;
     border-radius: var(--radius-lg) !important;
-    background: var(--color-surface);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
     font-size: 16px;
-    box-shadow: var(--shadow-sm) !important;
+    box-shadow: var(--shadow-sm), var(--glass-specular), 0 0 0 1px var(--color-border) !important;
 }
 .order-card.order-status-1 { border-top-color: var(--color-info) !important; }
 .order-card.order-status-2 { border-top-color: var(--color-info) !important; }
@@ -161,9 +166,9 @@
 }
 
 .order-items-box {
-    background: var(--color-bg);
+    background: rgba(247, 245, 240, 0.72);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: 16px;
     padding: 12px 16px;
 }
 .order-items-box li {

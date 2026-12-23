@@ -9,6 +9,13 @@
 
 <div id="dashboard-config" data-poll-seconds="@pollSeconds"></div>
 
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <span class="small text-muted fw-semibold" id="dashboard-last-updated">Loading live summary...</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-refresh-dashboard">
+        <i class="fa-solid fa-rotate" aria-hidden="true"></i>Refresh
+    </button>
+</div>
+
 <!-- Primary KPI Row -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
@@ -33,18 +40,18 @@
         <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
             <div>
                 <div class="kpi-label">Active Pipeline</div>
-                <div class="kpi-value text-warning tabular-nums" id="kpi-active-orders">0</div>
+                <div class="kpi-value tabular-nums" style="color:var(--color-warning);" id="kpi-active-orders">0</div>
             </div>
-            <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-fire-burner" aria-hidden="true"></i></span>
+            <span class="kpi-icon" style="background:var(--color-warning-soft);color:var(--color-warning);"><i class="fa-solid fa-fire-burner" aria-hidden="true"></i></span>
         </div>
     </div>
     <div class="col-6 col-xl-3">
         <div class="kpi-card d-flex align-items-center justify-content-between gap-2">
             <div>
                 <div class="kpi-label">Active Tables</div>
-                <div class="kpi-value text-primary tabular-nums" id="kpi-active-tables">0</div>
+                <div class="kpi-value tabular-nums" style="color:var(--color-info);" id="kpi-active-tables">0</div>
             </div>
-            <span class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-chair" aria-hidden="true"></i></span>
+            <span class="kpi-icon" style="background:var(--color-info-soft);color:var(--color-info);"><i class="fa-solid fa-chair" aria-hidden="true"></i></span>
         </div>
     </div>
 </div>
@@ -68,38 +75,47 @@
 <!-- Charts Grid -->
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
-        <div class="card border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card chart-card border-0 p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h6 fw-bold mb-0">Hourly Orders (Today)</h2>
-                <span class="badge bg-light text-muted border">24h</span>
+                <span class="chart-pill">24h IST</span>
             </div>
             <div class="chart-box"><canvas id="chart-hourly"></canvas></div>
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="card border-0 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card chart-card border-0 p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h6 fw-bold mb-0">Daily Revenue Trend</h2>
-                <span class="badge bg-light text-muted border">Last 7 days</span>
+                <span class="chart-pill">Last 7 days</span>
             </div>
             <div class="chart-box"><canvas id="chart-daily-rev"></canvas></div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card border-0 p-4 h-100">
-            <h2 class="h6 fw-bold mb-3">Order Status Mix</h2>
-            <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        <div class="card chart-card border-0 p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0">Order Status Mix</h2>
+                <span class="chart-pill">Today</span>
+            </div>
+            <div class="chart-box chart-box-doughnut"><canvas id="chart-status"></canvas></div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card border-0 p-4 h-100">
-            <h2 class="h6 fw-bold mb-3">Top-Selling Dishes</h2>
-            <div class="chart-box"><canvas id="chart-top-items"></canvas></div>
+        <div class="card chart-card border-0 p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0">Top-Selling Dishes</h2>
+                <span class="chart-pill">By qty</span>
+            </div>
+            <div class="chart-box chart-box-hbar"><canvas id="chart-top-items"></canvas></div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card border-0 p-4 h-100">
-            <h2 class="h6 fw-bold mb-3">Monthly Revenue</h2>
+        <div class="card chart-card border-0 p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0">Monthly Revenue</h2>
+                <span class="chart-pill">Last 6 mo</span>
+            </div>
             <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
         </div>
     </div>

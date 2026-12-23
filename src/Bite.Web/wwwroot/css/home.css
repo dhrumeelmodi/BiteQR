@@ -5,14 +5,17 @@
    ========================================================================== */
 
 .hero-band {
-    background-color: var(--color-bg);
+    background-color: transparent;
     border-bottom: 1px solid var(--color-border);
 }
 
 .hero-pill {
-    background: var(--color-surface-2);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
     color: var(--color-text-2);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-sm), var(--glass-specular);
     border-radius: var(--radius-pill);
     padding: 6px 14px;
     font-size: 13px;
@@ -44,21 +47,25 @@
 }
 
 .hero-showcase {
-    border-radius: var(--radius-lg) !important;
-    border: 1px solid var(--color-border) !important;
-    box-shadow: var(--shadow-sm) !important;
-    background: var(--color-surface);
+    border-radius: var(--radius-xl) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--shadow-md), var(--glass-specular) !important;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
 }
 
 .showcase-item {
     padding: 10px 12px;
     border-radius: var(--radius-md);
-    background: var(--color-bg);
+    background: var(--glass-bg-subtle);
     border: 1px solid var(--color-border);
-    transition: border-color var(--dur-fast) var(--ease-out);
+    box-shadow: var(--glass-specular);
+    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .showcase-item:hover {
     border-color: var(--color-primary);
+    transform: translateY(-1px);
 }
 .showcase-thumb {
     width: 56px;
@@ -70,14 +77,18 @@
 }
 
 .step-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border) !important;
-    border-radius: var(--radius-lg) !important;
-    box-shadow: var(--shadow-sm) !important;
-    transition: border-color var(--dur-fast) var(--ease-out);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-sm), var(--glass-specular) !important;
+    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .step-card:hover {
     border-color: var(--color-primary) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md), var(--glass-specular) !important;
 }
 .step-icon {
     width: 48px;
@@ -138,10 +149,12 @@
     justify-content: center;
     width: 52px;
     height: 52px;
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    color: rgba(231, 243, 240, 0.35);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(231, 243, 240, 0.38);
     font-size: 1.2rem;
 }
 .motif-1 { top: 14%; left: 9%; }
@@ -199,9 +212,9 @@
 .splash-logo-card {
     width: 88px;
     height: 88px;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;

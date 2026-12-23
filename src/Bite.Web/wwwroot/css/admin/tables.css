@@ -4,21 +4,26 @@
    ========================================================================== */
 
 .table-card {
-    border: 1px solid var(--color-border) !important;
+    border: 1px solid var(--glass-border) !important;
     border-radius: var(--radius-lg) !important;
-    box-shadow: none !important;
-    background: var(--color-surface);
-    transition: border-color var(--dur-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm), var(--glass-specular) !important;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .table-card:hover {
     border-color: var(--color-primary) !important;
+    box-shadow: var(--shadow-md), var(--glass-specular) !important;
+    transform: translateY(-2px);
 }
 .table-badge-num {
     width: 56px;
     height: 56px;
     border-radius: var(--radius-md);
-    background: var(--color-surface-2);
+    background: var(--glass-bg-subtle);
     border: 1px solid var(--color-border);
+    box-shadow: var(--glass-specular);
     color: var(--color-text);
     font-family: var(--font-mono);
     font-weight: 600;
@@ -32,23 +37,24 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: var(--color-surface-2);
+    background: var(--glass-bg-subtle);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
     font-size: 12px;
     color: var(--color-text-2);
     font-weight: 600;
 }
 
-/* Print QR Standee (Screen Preview: A6 proportion on neutral canvas) */
+/* Print QR Standee (Screen Preview: A6 proportion on ambient canvas) */
 .qr-print-page {
     min-height: 100vh;
-    background: var(--color-bg);
+    background-color: var(--color-bg);
+    background-image: var(--canvas-ambient);
 }
 .qr-standee {
     max-width: 420px;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     overflow: hidden;
     background: #FFFFFF;
     border: 1px solid var(--color-border-strong);
@@ -94,7 +100,7 @@
     position: relative;
     display: inline-block;
     padding: 20px; /* generous >=4-module white quiet zone */
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: #FFFFFF;
     border: 1px solid var(--color-border);
 }
@@ -166,6 +172,7 @@
 @media print {
     body, .qr-print-page {
         background: #FFFFFF !important;
+        background-image: none !important;
         padding: 0 !important;
     }
     .qr-standee {

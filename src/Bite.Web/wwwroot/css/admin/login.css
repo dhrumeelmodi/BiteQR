@@ -8,6 +8,8 @@ body.login-canvas {
     margin: 0;
     min-height: 100vh;
     background-color: var(--color-bg);
+    background-image: var(--canvas-ambient);
+    background-attachment: scroll;
     font-family: var(--font-ui);
     color: var(--color-text);
 }
@@ -25,10 +27,12 @@ body.login-canvas {
 .login-card {
     width: 100%;
     max-width: 420px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md), var(--glass-specular);
     padding: 40px 32px;
 }
 
@@ -37,11 +41,12 @@ body.login-canvas {
     margin-bottom: 24px;
 }
 .login-brand-badge {
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radius-md);
+    width: 58px;
+    height: 58px;
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -95,17 +100,18 @@ body.login-canvas {
 .login-input {
     width: 100%;
     height: 48px;
-    padding: 0 14px 0 42px;
+    padding: 0 16px 0 42px;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    background: var(--color-surface);
+    background: rgba(255, 255, 255, 0.86);
     color: var(--color-text);
     font-size: 16px;
     outline: none;
-    transition: border-color var(--dur-fast) var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .login-input-pwd { padding-right: 48px; }
 .login-input:focus {
+    background: #FFFFFF;
     border-color: var(--color-primary);
     box-shadow: var(--focus-ring);
 }
@@ -142,7 +148,7 @@ body.login-canvas {
 .login-submit-btn {
     height: 48px;
     border: 1px solid var(--color-primary);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     background: var(--color-primary);
     color: var(--color-on-primary);
     font-size: 16px;
@@ -152,10 +158,11 @@ body.login-canvas {
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .login-submit-btn:hover { background: var(--color-primary-hover); }
-.login-submit-btn:active { background: var(--color-primary-pressed); }
+.login-submit-btn:active { background: var(--color-primary-pressed); transform: scale(0.985); }
 
 .login-back-row {
     border-top: 1px solid var(--color-border);
@@ -178,7 +185,7 @@ body.login-canvas {
 
 @media (max-width: 575.98px) {
     .login-card {
-        padding: 24px;
-        box-shadow: none;
+        padding: 28px 22px;
+        border-radius: 24px;
     }
 }

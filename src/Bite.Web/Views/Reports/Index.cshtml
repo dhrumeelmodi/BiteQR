@@ -3,12 +3,16 @@
     ViewData["Title"] = "Reports & Analytics";
     Layout = "_AdminLayout";
 }
+@section Styles {
+    <link rel="stylesheet" href="/css/admin/reports.css" />
+}
 
-<div class="card border-0 shadow-sm p-3 mb-3">
+<!-- Filter Card -->
+<section class="reports-filter-card mb-3" aria-label="Report filters">
     <form id="report-filter-form" autocomplete="off">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label for="report-type" class="form-label small fw-semibold">Report Type</label>
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-5">
+                <label for="report-type" class="form-label">Report type</label>
                 <select id="report-type" class="form-select">
                     <option value="daily">1. Daily Order Report</option>
                     <option value="date-wise">2. Date-Wise Order Report</option>
@@ -22,58 +26,76 @@
                     <option value="customer-wise">10. Customer-Wise Order Report</option>
                 </select>
             </div>
-            <div class="col-md-2" id="wrap-single-date">
-                <label for="report-date" class="form-label small fw-semibold">Report Date</label>
-                <input id="report-date" type="date" class="form-control" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            <div class="col-12 col-sm-6 col-lg-3" id="wrap-single-date">
+                <label for="report-date" class="form-label">Report date</label>
+                <input id="report-date" type="date" class="form-control font-mono-num" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
             </div>
-            <div class="col-md-2 d-none" id="wrap-from-date">
-                <label for="from-date" class="form-label small fw-semibold">From Date</label>
-                <input id="from-date" type="date" class="form-control" value="@Model.DefaultFromDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            <div class="col-6 col-lg-2 d-none" id="wrap-from-date">
+                <label for="from-date" class="form-label">From date</label>
+                <input id="from-date" type="date" class="form-control font-mono-num" value="@Model.DefaultFromDate.ToString("yyyy-MM-dd")" autocomplete="off" />
             </div>
-            <div class="col-md-2 d-none" id="wrap-to-date">
-                <label for="to-date" class="form-label small fw-semibold">To Date</label>
-                <input id="to-date" type="date" class="form-control" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
+            <div class="col-6 col-lg-2 d-none" id="wrap-to-date">
+                <label for="to-date" class="form-label">To date</label>
+                <input id="to-date" type="date" class="form-control font-mono-num" value="@Model.DefaultToDate.ToString("yyyy-MM-dd")" autocomplete="off" />
             </div>
-            <div class="col-md-2 d-none" id="wrap-year">
-                <label for="report-year" class="form-label small fw-semibold">Year</label>
-                <input id="report-year" type="number" class="form-control" value="@Model.DefaultYear" min="2020" max="2099" autocomplete="off" />
+            <div class="col-12 col-sm-6 col-lg-3 d-none" id="wrap-year">
+                <label for="report-year" class="form-label">Year</label>
+                <input id="report-year" type="number" class="form-control font-mono-num" value="@Model.DefaultYear" min="2020" max="2099" autocomplete="off" />
             </div>
-            <div class="col-md-4 col-lg-3">
+            <div class="col-12 col-sm-6 col-lg-4 ms-lg-auto">
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-teal flex-grow-1"><i class="fa-solid fa-play me-1" aria-hidden="true"></i>Run Report</button>
-                    <button type="button" id="btn-reset-report" class="btn btn-outline-secondary" title="Reset all filters &amp; refresh">
-                        <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Reset
+                    <button type="submit" class="btn btn-teal flex-grow-1" style="min-height:48px;">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i>Run report
+                    </button>
+                    <button type="button" id="btn-reset-report" class="btn btn-outline-secondary px-3" style="min-height:48px;" title="Reset all filters and refresh">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Reset</span>
                     </button>
                 </div>
             </div>
         </div>
     </form>
-</div>
+</section>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0" id="report-title">Report Output</h2>
-        <small class="text-muted" id="report-period">Select filters and click Run Report</small>
+<!-- Report Title & Export Bar -->
+<section class="reports-output-header mb-3">
+    <div class="min-w-0">
+        <h2 class="h5 fw-bold mb-1" id="report-title">Report Output</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="reports-meta-pill" id="report-period">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i><span>Select filters and click Run report</span>
+            </span>
+            <span class="reports-meta-pill is-count d-none" id="report-row-count">
+                <i class="fa-solid fa-table-list" aria-hidden="true"></i><span>0 rows</span>
+            </span>
+            <span class="reports-meta-pill" id="report-tz-note">IST</span>
+        </div>
     </div>
-    <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-success btn-sm btn-export" data-format="2"><i class="fa-solid fa-file-excel me-1" aria-hidden="true"></i>Excel</button>
-        <button type="button" class="btn btn-outline-danger btn-sm btn-export" data-format="3"><i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>PDF</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm btn-export" data-format="1"><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>CSV</button>
+    <div class="d-flex gap-2 reports-export-group">
+        <button type="button" class="btn btn-outline-success btn-sm btn-export" data-format="2">
+            <i class="fa-solid fa-file-excel" aria-hidden="true"></i>Excel
+        </button>
+        <button type="button" class="btn btn-outline-danger btn-sm btn-export" data-format="3">
+            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm btn-export" data-format="1">
+            <i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV
+        </button>
     </div>
-</div>
+</section>
 
-<div id="report-summary-row" class="row g-2 mb-3"></div>
+<!-- Auto-fit KPI Summary Grid -->
+<section id="report-summary-row" class="reports-kpi-grid mb-3" aria-label="Report summary metrics"></section>
 
-<div class="card border-0 shadow-sm p-3">
+<!-- Report Data Table -->
+<section class="reports-table-card table-card-shell">
     <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 mobile-cards">
             <thead class="table-light" id="report-thead"></thead>
             <tbody id="report-tbody"></tbody>
         </table>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <script src="/js/admin/reports.js"></script>
 }
-

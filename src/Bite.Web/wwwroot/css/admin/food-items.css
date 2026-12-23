@@ -4,6 +4,7 @@
     object-fit: cover;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
 }
 .item-preview {
     width: 88px;
@@ -19,7 +20,7 @@
     display: block;
     object-fit: contain;
     background: var(--color-ink-dark);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
 }
 
 @media (max-width: 767.98px) {

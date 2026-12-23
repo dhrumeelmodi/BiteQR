@@ -1,4 +1,4 @@
-/* Bite Design System v2 - tokens.css
+/* Bite Design System v2 — tokens.css (iOS Soft-Curved Frosted Glass Edition)
    Single source of truth. Every page uses these variables.
    100% offline-safe font stacks (zero external CDN requests under strict CSP). */
 :root {
@@ -25,25 +25,41 @@
   --color-info-soft: #E8F1FA;
 
   /* Neutrals (warm) */
-  --color-bg: #F7F5F0;
+  --color-bg: #F5F2EC;
   --color-surface: #FFFFFF;
   --color-surface-2: #F1EEE6;
-  --color-border: #E4DFD3;
-  --color-border-strong: #CFC8B7;
+  --color-border: rgba(212, 206, 194, 0.72);
+  --color-border-strong: rgba(190, 182, 168, 0.85);
   --color-text: #1C1F1E;
-  --color-text-2: #5C625F;
-  --color-text-3: #7D837F;
-  --color-ink-dark: #14201E;   /* dark surfaces, kitchen board */
+  --color-text-2: #525956;
+  --color-text-3: #6D7470;
+  --color-ink-dark: #14201E;
   --color-on-primary: #FFFFFF;
   --color-print-ink: #0F1A18;
+
+  /* iOS Light Frosted-Glass Surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(247, 245, 240, 0.70);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-blur: blur(18px) saturate(165%);
+  --glass-blur-soft: blur(12px) saturate(150%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  /* Ambient Canvas Gradient (gives subtle depth behind frosted glass) */
+  --canvas-ambient:
+    radial-gradient(circle at 12% 10%, rgba(11, 110, 102, 0.08) 0%, rgba(11, 110, 102, 0) 44%),
+    radial-gradient(circle at 88% 14%, rgba(232, 163, 61, 0.10) 0%, rgba(232, 163, 61, 0) 42%),
+    radial-gradient(circle at 75% 88%, rgba(47, 111, 176, 0.06) 0%, rgba(47, 111, 176, 0) 46%),
+    linear-gradient(160deg, #F8F6F2 0%, #F2EFE8 100%);
 
   /* Veg / non-veg (FSSAI convention) */
   --color-veg: #2F7D4F;
   --color-nonveg: #B93A2A;
 
-  /* Type (local/offline font stacks matching Fraunces / Manrope / JetBrains Mono) */
-  --font-display: "Fraunces", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
-  --font-ui: "Manrope", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Type (100% local/offline bundled variable fonts — zero CDN requests) */
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type scale */
@@ -60,22 +76,22 @@
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Soft iOS Continuous Curves */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
 
-  /* Elevation (warm neutral, never coloured) */
-  --shadow-sm: 0 1px 2px rgba(28, 31, 30, 0.06);
-  --shadow-md: 0 4px 16px -4px rgba(28, 31, 30, 0.10);
-  --shadow-lg: 0 16px 40px -12px rgba(28, 31, 30, 0.18);
+  /* Neutral Soft Elevation (never garish coloured shadows) */
+  --shadow-sm: 0 2px 10px rgba(28, 31, 30, 0.05), 0 1px 2px rgba(28, 31, 30, 0.04);
+  --shadow-md: 0 10px 30px -10px rgba(28, 31, 30, 0.11), 0 2px 6px rgba(28, 31, 30, 0.04);
+  --shadow-lg: 0 22px 52px -16px rgba(28, 31, 30, 0.20), 0 4px 12px rgba(28, 31, 30, 0.06);
 
   /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-fast: 150ms;
-  --dur-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
 
   /* Focus */
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
@@ -104,4 +120,3 @@
     scroll-behavior: auto !important;
   }
 }
-

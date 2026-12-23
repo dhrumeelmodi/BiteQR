@@ -5,9 +5,10 @@
     font-family: var(--font-mono);
     text-align: center;
     padding: 12px;
-    border-radius: var(--radius-md);
-    background: var(--color-surface-2);
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg-strong);
     border: 1px solid var(--color-border-strong);
+    box-shadow: var(--glass-specular);
 }
 .otp-shield-circle {
     width: 64px;

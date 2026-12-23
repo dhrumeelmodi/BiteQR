@@ -26,10 +26,13 @@
 .gs-trigger {
     width: 100%;
     min-height: 48px;
-    padding: 10px 36px 10px 14px;
-    background: var(--color-surface);
+    padding: 10px 36px 10px 16px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
+    box-shadow: var(--glass-specular);
     color: var(--color-text);
     font-size: 16px;
     font-weight: 500;
@@ -41,7 +44,7 @@
     gap: 8px;
     cursor: pointer;
     position: relative;
-    transition: border-color var(--dur-fast) var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
 .gs-trigger:hover:not(:disabled) {
@@ -93,10 +96,12 @@
 .gs-portal {
     position: fixed;
     z-index: 4200;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-lg), var(--glass-specular);
     overflow: hidden;
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
@@ -130,9 +135,9 @@
     padding: 0.44rem 2rem 0.44rem 2rem;
     font-size: 0.86rem;
     color: #0f172a;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.92);
     border: 1.5px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: var(--radius-pill);
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -171,7 +176,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.58rem 0.78rem;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 0.88rem;
     font-weight: 500;
     color: #1e293b;

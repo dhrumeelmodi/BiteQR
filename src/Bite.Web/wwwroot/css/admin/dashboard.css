@@ -1,17 +1,16 @@
 /* ==========================================================================
-   Bite Design System v2 — Dashboard Overview (/Admin/Dashboard)
-   Large tabular numbers, calm white cards, semantic status map, zero rainbow.
+   Bite Design System v2 — Dashboard Overview (iOS Soft-Curved Frosted Glass)
    ========================================================================== */
 
 .kpi-label {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--color-text-2);
     margin-bottom: 6px;
 }
 
 .kpi-value {
-    font-size: clamp(24px, 3.2vw, 36px);
+    font-size: clamp(24px, 3.2vw, 34px);
     line-height: 1.16;
     font-weight: 600;
     color: var(--color-text);
@@ -23,32 +22,37 @@
     .kpi-card {
         flex-direction: column-reverse;
         align-items: flex-start !important;
-        padding: 16px !important;
+        padding: 15px !important;
         gap: 8px !important;
         height: 100%;
     }
     .kpi-icon {
-        width: 36px !important;
-        height: 36px !important;
+        width: 38px !important;
+        height: 38px !important;
         font-size: 16px !important;
+        border-radius: 12px !important;
     }
-    .kpi-label { font-size: 13px; }
-    .kpi-value { font-size: 24px; }
-    .chart-box { height: 220px; }
-    .pipeline-tile { padding: 12px 6px; }
+    .kpi-label { font-size: 12px; }
+    .kpi-value { font-size: 22px; }
+    .chart-card { border-radius: 22px !important; }
+    .chart-box { height: 210px; }
+    .chart-box-doughnut { height: 220px; }
+    .chart-box-hbar { height: 180px; }
+    .pipeline-tile { padding: 12px 6px; border-radius: 16px; }
     .pipeline-count { font-size: 20px; }
     .pipeline-label { font-size: 11px; }
 }
 
 .pipeline-tile {
-    border-radius: var(--radius-md);
-    padding: 14px 10px;
+    border-radius: 18px;
+    padding: 15px 10px;
     text-align: center;
-    border: 1px solid var(--color-border);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     display: flex;
     flex-direction: column;
     gap: 4px;
     background: var(--color-surface-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 .pipeline-count {
     font-size: 22px;
@@ -64,26 +68,36 @@
     color: var(--color-text-2);
 }
 
-/* Fixed v2 semantic status mapping */
-.tile-pending { background: var(--color-info-soft); border-color: transparent; }
+.tile-pending { background: rgba(232, 241, 250, 0.86); }
 .tile-pending .pipeline-count, .tile-pending .pipeline-label { color: var(--color-info); }
-
-.tile-accepted { background: var(--color-info-soft); border-color: transparent; }
+.tile-accepted { background: rgba(232, 241, 250, 0.86); }
 .tile-accepted .pipeline-count, .tile-accepted .pipeline-label { color: var(--color-info); }
-
-.tile-preparing { background: var(--color-warning-soft); border-color: transparent; }
+.tile-preparing { background: rgba(251, 241, 220, 0.86); }
 .tile-preparing .pipeline-count, .tile-preparing .pipeline-label { color: var(--color-warning); }
-
-.tile-ready { background: var(--color-success-soft); border-color: transparent; }
+.tile-ready { background: rgba(230, 244, 236, 0.86); }
 .tile-ready .pipeline-count, .tile-ready .pipeline-label { color: var(--color-success); }
-
-.tile-completed { background: var(--color-surface-2); border-color: var(--color-border); }
+.tile-completed { background: rgba(241, 238, 230, 0.84); }
 .tile-completed .pipeline-count, .tile-completed .pipeline-label { color: var(--color-text-2); }
-
-.tile-cancelled { background: var(--color-danger-soft); border-color: transparent; }
+.tile-cancelled { background: rgba(251, 233, 229, 0.86); }
 .tile-cancelled .pipeline-count, .tile-cancelled .pipeline-label { color: var(--color-danger); }
 
 .chart-box {
     position: relative;
-    height: 248px;
+    width: 100%;
+    height: 238px;
+}
+.chart-box canvas {
+    max-width: 100% !important;
+}
+.chart-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
 }
