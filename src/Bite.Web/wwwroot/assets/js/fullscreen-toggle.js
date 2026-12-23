@@ -211,15 +211,22 @@
         // Call requestFullscreen() synchronously inside the tap gesture so Android Chrome never blocks it
         requestNativeFullscreen()
             .then(function () {
-                // On mobile/touch devices, skip the heavy nested iframe shell for instant speed & lower RAM
-                if (!isMobileViewport()) {
-                    mountPersistentFrame();
-                } else {
-                    syncButtons();
+                // Mount persistent same-origin shell on BOTH desktop and mobile so sidebar/page
+                // navigation NEVER exits native full screen automatically.
+                mountPersistentFrame();
+                if (isMobileViewport()) {
                     try {
                         if (!sessionStorage.getItem(TOAST_TIP_KEY)) {
                             sessionStorage.setItem(TOAST_TIP_KEY, '1');
-                            notify('Chrome controls that exit banner. For full screen with no banner, tap menu (⋮) → Add to Home Screen.', 'info', 'Tip: No Exit Banner');
+                            window.setTimeout(function () {
+                                try {
+                                    var frame = document.getElementById(FRAME_ID);
+                                    var win = frame && frame.contentWindow;
+                                    if (win && win.GlassAlert && typeof win.GlassAlert.info === 'function') {
+                                        win.GlassAlert.info('Chrome controls the bottom exit banner. For full screen with no banner, tap menu (⋮) → Add to Home Screen.', { title: 'Tip: No Exit Banner', duration: 4000 });
+                                    }
+                                } catch (_) { }
+                            }, 900);
                         }
                     } catch (_) { }
                 }
