@@ -74,8 +74,8 @@
 
 <!-- Friendly Human-Readable Audit Detail Modal -->
 <div class="modal fade" id="auditDetailModal" tabindex="-1" aria-labelledby="auditDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:600px;">
-        <div class="modal-content overflow-hidden">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:600px;">
+        <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-2 min-w-0">
                     <span id="ad-icon-wrap" class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:42px;height:42px;font-size:1.05rem;"></span>
@@ -86,7 +86,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="audit-detail-body" style="overflow-wrap:anywhere;"></div>
+            <div class="modal-body" id="audit-detail-body" style="overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;"></div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-teal px-4" data-bs-dismiss="modal">Close</button>
             </div>
