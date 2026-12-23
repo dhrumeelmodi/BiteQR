@@ -59,10 +59,18 @@
             });
         });
 
+        AppAjax.bindPasswordChecklist('#fp-new-pwd', '#fp-pwd-checklist');
+
         $('#fp-reset-form').on('submit', function (e) {
             e.preventDefault();
             var next = $('#fp-new-pwd').val();
             var confirm = $('#fp-confirm-pwd').val();
+            var pwdCheck = AppAjax.validatePassword(next);
+            if (!pwdCheck.isValid) {
+                AppAjax.showAlert(pwdCheck.error, 'warning', { title: 'Weak Password' });
+                $('#fp-new-pwd').trigger('focus');
+                return;
+            }
             if (next !== confirm) {
                 AppAjax.showAlert('Passwords do not match.', 'warning');
                 return;

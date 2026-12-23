@@ -118,6 +118,45 @@ window.AppAjax = (function ($) {
         return '<span class="diet-badge diet-veg"><i class="fa-solid fa-circle" aria-hidden="true"></i>Veg</span>';
     }
 
+    // Shared Admin Password Policy (mirrors server PasswordPolicyValidator exactly)
+    function validatePassword(pwd) {
+        var s = String(pwd || '');
+        var rules = {
+            len: s.length >= 8 && s.length <= 128,
+            upper: /[A-Z]/.test(s),
+            lower: /[a-z]/.test(s),
+            digit: /[0-9]/.test(s),
+            special: /[^A-Za-z0-9]/.test(s)
+        };
+        var error = null;
+        if (s.length < 8) error = 'Password must be at least 8 characters long.';
+        else if (s.length > 128) error = 'Password must not exceed 128 characters.';
+        else if (!rules.upper) error = 'Password must contain at least one uppercase letter (A-Z).';
+        else if (!rules.lower) error = 'Password must contain at least one lowercase letter (a-z).';
+        else if (!rules.digit) error = 'Password must contain at least one number (0-9).';
+        else if (!rules.special) error = 'Password must contain at least one special character (e.g. @ # $ !).';
+        return { isValid: !error, error: error, rules: rules };
+    }
+
+    function bindPasswordChecklist(inputSel, listSel) {
+        function update() {
+            var $input = $(inputSel);
+            var $list = $(listSel);
+            if (!$input.length || !$list.length) return;
+            var res = validatePassword($input.val());
+            var hasValue = String($input.val() || '').length > 0;
+            Object.keys(res.rules).forEach(function (k) {
+                var ok = res.rules[k];
+                var $item = $list.find('[data-rule="' + k + '"]');
+                $item.toggleClass('is-pass', ok).toggleClass('is-fail', hasValue && !ok);
+                $item.find('i').attr('class', ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle');
+            });
+        }
+        $(inputSel).on('input keyup change', update);
+        update();
+        return update;
+    }
+
     return {
         getCsrfToken: getCsrfToken,
         escapeHtml: escapeHtml,
@@ -133,7 +172,9 @@ window.AppAjax = (function ($) {
         postJson: postJson,
         statusMeta: statusMeta,
         renderStatusPill: renderStatusPill,
-        dietBadge: dietBadge
+        dietBadge: dietBadge,
+        validatePassword: validatePassword,
+        bindPasswordChecklist: bindPasswordChecklist
     };
 })(jQuery);
 

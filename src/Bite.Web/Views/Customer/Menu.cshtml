@@ -12,9 +12,15 @@
     var displayItems = Model.Menu.Items
         .Where(i => !string.Equals(i.ItemName, sourdoughAddonName, StringComparison.OrdinalIgnoreCase))
         .ToList();
-    var itemCountByCat = displayItems
-        .GroupBy(i => i.CategoryId)
-        .ToDictionary(g => g.Key, g => g.Count());
+    var groupedCategories = Model.Menu.Categories
+        .Select(cat => new
+        {
+            Category = cat,
+            Items = displayItems.Where(i => i.CategoryId == cat.CategoryId).ToList()
+        })
+        .Where(g => g.Items.Count > 0)
+        .ToList();
+    var firstCatId = groupedCategories.FirstOrDefault()?.Category.CategoryId ?? 0;
 }
 @section Styles {
     <link rel="stylesheet" href="/css/customer/menu.css" asp-append-version="true" />
@@ -29,39 +35,37 @@
     </a>
 }
 
-<div class="customer-menu-page">
-    <!-- Compact Café Menu Header -->
-    <section class="cm-hero">
-        <div class="container cm-container">
-            <div class="cm-hero-row">
+<div class="customer-menu-page @(Model.CartCount > 0 ? "has-cart-bar" : "")">
+    <!-- Restaurant Header Band (Zomato-inspired editorial top) -->
+    <section class="zm-hero">
+        <div class="container zm-container">
+            <div class="zm-hero-top">
                 <div class="min-w-0">
-                    <div class="cm-hero-kicker">
-                        <span class="cm-open-dot" aria-hidden="true"></span>
+                    <div class="zm-hero-kicker">
+                        <span class="zm-open-dot" aria-hidden="true"></span>
                         <span>@greeting &middot; Table @Model.TableNumber@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "" : $" · {Model.TableLabel}")</span>
                     </div>
-                    <h1 class="cm-hero-title">
-                        @Model.Menu.Restaurant.Name
-                        <span class="cm-hero-accent-label">Menu</span>
-                    </h1>
-                    <div class="cm-hero-rule" aria-hidden="true">
-                        <span class="cm-rule-line"></span>
-                        <!-- Delicate botanical sprig accent matching app theme (decorative only) -->
-                        <svg class="cm-blossom-accent" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-                            <circle cx="14" cy="7" r="3.4" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                            <circle cx="9.2" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                            <circle cx="18.8" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                            <circle cx="11" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                            <circle cx="17" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                            <circle cx="14" cy="12" r="2.1" fill="#E8A33D"/>
-                        </svg>
-                        <span class="cm-rule-line"></span>
-                    </div>
+                    <h1 class="zm-hero-title">@Model.Menu.Restaurant.Name</h1>
+                    <p class="zm-hero-subtitle mb-0">
+                        @if (Model.Menu.Restaurant.DietaryMode == RestaurantDietaryMode.PureVeg)
+                        {
+                            <span>100% Pure Veg</span><span class="zm-dot-sep">&bull;</span>
+                        }
+                        <span>@string.Join(", ", groupedCategories.Take(4).Select(g => g.Category.CategoryName))</span>
+                    </p>
                 </div>
-                <div class="cm-hero-meta">
-                    <span class="cm-meta-pill">@displayItems.Count dishes</span>
+                <div class="zm-hero-badges">
+                    <span class="zm-stat-badge">
+                        <span class="zm-stat-num tabular-nums">@displayItems.Count</span>
+                        <span class="zm-stat-lbl">Dishes</span>
+                    </span>
+                    <span class="zm-stat-badge">
+                        <span class="zm-stat-num tabular-nums">@groupedCategories.Count</span>
+                        <span class="zm-stat-lbl">Categories</span>
+                    </span>
                     @if (Model.Menu.Restaurant.DietaryMode == RestaurantDietaryMode.PureVeg)
                     {
-                        <span class="cm-meta-pill cm-meta-veg">
+                        <span class="zm-pureveg-pill">
                             <span class="fssai-mark fssai-veg" aria-hidden="true"></span>
                             <span>Pure Veg</span>
                         </span>
@@ -71,25 +75,25 @@
         </div>
     </section>
 
-    <!-- Sticky Search + Diet Filter + Category Tabs -->
-    <div class="cm-sticky-bar">
-        <div class="container cm-container">
-            <div class="cm-controls-grid">
-                <div class="cm-search-shell">
+    <!-- Floating Search + Dietary Controls -->
+    <div class="zm-search-bar">
+        <div class="container zm-container">
+            <div class="zm-controls-row">
+                <div class="zm-search-shell">
                     <label for="menu-search" class="visually-hidden">Search dishes or ingredients</label>
-                    <i class="fa-solid fa-magnifying-glass cm-search-icon" aria-hidden="true"></i>
-                    <input id="menu-search" type="search" class="cm-search-input" placeholder="Search dishes, ingredients, or category..." autocomplete="off" />
-                    <button type="button" id="menu-search-clear" class="cm-search-clear d-none" aria-label="Clear search">
+                    <i class="fa-solid fa-magnifying-glass zm-search-icon" aria-hidden="true"></i>
+                    <input id="menu-search" type="search" class="zm-search-input" placeholder="Search dishes, ingredients, or category..." autocomplete="off" />
+                    <button type="button" id="menu-search-clear" class="zm-search-clear d-none" aria-label="Clear search">
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
 
-                <div class="cm-scroll-row" role="group" aria-label="Dietary filter">
+                <div class="zm-diet-row" role="group" aria-label="Dietary filter">
                     @if (Model.Menu.Restaurant.DietaryMode == RestaurantDietaryMode.PureVeg)
                     {
                         <span class="diet-filter-chip is-static">
                             <span class="fssai-mark fssai-veg" aria-hidden="true"></span>
-                            <span>100% Pure Veg</span>
+                            <span>Pure Veg</span>
                         </span>
                     }
                     else if (Model.Menu.Restaurant.DietaryMode == RestaurantDietaryMode.VegAndVegan)
@@ -107,254 +111,286 @@
                     }
                 </div>
             </div>
+        </div>
+    </div>
 
-            <div class="cm-scroll-row cm-cat-strip" role="tablist" aria-label="Food categories">
-                <button type="button" class="cat-pill-tab category-tab active" role="tab" aria-selected="true" data-category="all">
-                    <span>All Dishes</span>
-                    <span class="cat-pill-count tabular-nums">@displayItems.Count</span>
-                </button>
-                @foreach (var cat in Model.Menu.Categories)
+    <!-- Zomato Web Two-Column Layout (Left Sticky Categories + Right Grouped Rows) -->
+    <div class="container zm-container zm-layout-wrap">
+        <div class="zm-layout-grid">
+            <!-- Desktop Sticky Vertical Category Rail (Zomato Web Style) -->
+            <aside class="zm-sidebar d-none d-lg-block" aria-label="Menu categories">
+                <nav class="zm-sidebar-nav" id="zm-sidebar-nav">
+                    @foreach (var grp in groupedCategories)
+                    {
+                        <button type="button"
+                                class="zm-side-link @(grp.Category.CategoryId == firstCatId ? "active" : "")"
+                                data-jump-cat="@grp.Category.CategoryId">
+                            <span class="zm-side-name">@grp.Category.CategoryName</span>
+                            <span class="zm-side-count tabular-nums">(@grp.Items.Count)</span>
+                        </button>
+                    }
+                </nav>
+            </aside>
+
+            <!-- Right Grouped Menu Sections -->
+            <main class="zm-menu-col" id="zm-menu-col">
+                @foreach (var grp in groupedCategories)
                 {
-                    var catTotal = itemCountByCat.TryGetValue(cat.CategoryId, out var cCount) ? cCount : 0;
-                    <button type="button" class="cat-pill-tab category-tab" role="tab" aria-selected="false" data-category="@cat.CategoryId">
-                        <span>@cat.CategoryName</span>
-                        <span class="cat-pill-count tabular-nums">@catTotal</span>
+                    <section class="zm-cat-section" id="cat-section-@grp.Category.CategoryId" data-section-cat="@grp.Category.CategoryId">
+                        <div class="zm-cat-heading-row">
+                            <h2 class="zm-cat-heading">@grp.Category.CategoryName</h2>
+                            <span class="zm-cat-count tabular-nums" data-cat-count="@grp.Category.CategoryId">@grp.Items.Count items</span>
+                        </div>
+
+                        <div class="zm-items-list">
+                            @foreach (var item in grp.Items)
+                            {
+                                var itemQty = Model.CartQuantities.TryGetValue(item.FoodItemId, out var q) ? q : 0;
+                                var itemPref = Model.CartPreferences.TryGetValue(item.FoodItemId, out var pref) ? pref : "Regular";
+                                var itemVariant = Model.CartVariants.TryGetValue(item.FoodItemId, out var variant) ? variant : "";
+                                var itemNote = Model.CartNotes.TryGetValue(item.FoodItemId, out var note) ? note : "";
+                                var imgSrc = string.IsNullOrWhiteSpace(item.ImagePath) ? "/assets/images/food-main.svg" : item.ImagePath;
+                                var isSvgArt = imgSrc.EndsWith(".svg", StringComparison.OrdinalIgnoreCase);
+                                var hasVideo = !string.IsNullOrWhiteSpace(item.VideoPath);
+                                var supportsJain = item.SupportsJain;
+                                var customOptionsJson = item.CustomOptionsJson ?? "";
+                                var optionGroupName = string.IsNullOrWhiteSpace(item.OptionGroupName) ? "Choose Option" : item.OptionGroupName!;
+                                List<Bite.Application.DTOs.FoodItemOptionDto> parsedOpts = [];
+                                if (!string.IsNullOrWhiteSpace(customOptionsJson))
+                                {
+                                    try
+                                    {
+                                        parsedOpts = System.Text.Json.JsonSerializer.Deserialize<List<Bite.Application.DTOs.FoodItemOptionDto>>(
+                                            customOptionsJson,
+                                            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+                                        parsedOpts = parsedOpts.Where(o => !string.IsNullOrWhiteSpace(o.Label)).ToList();
+                                    }
+                                    catch { parsedOpts = []; }
+                                }
+                                var hasCustomOptions = parsedOpts.Count > 0;
+                                var isCustomisable = supportsJain || hasCustomOptions;
+                                var defaultVariant = hasCustomOptions ? parsedOpts[0].Label : "";
+                                var optionHintText = "";
+                                if (hasCustomOptions)
+                                {
+                                    var paidOpt = parsedOpts.FirstOrDefault(o => o.ExtraPrice > 0);
+                                    optionHintText = paidOpt is not null
+                                        ? $"{paidOpt.Label.Replace(" Bread", "")} +{currency}{paidOpt.ExtraPrice:0}"
+                                        : string.Join(" / ", parsedOpts.Take(2).Select(o => o.Label.Replace(" Curry", "")));
+                                }
+                                var dietLabel = item.FoodType == FoodType.NonVeg ? "Non-Veg" : item.FoodType == FoodType.Egg ? "Egg" : item.FoodType == FoodType.Vegan ? "Vegan" : "Veg";
+                                var variantPillText = !string.IsNullOrWhiteSpace(itemVariant) ? itemVariant.Replace(" Bread", "") : "";
+                                var rawDesc = (item.Description ?? "").Trim();
+                                var isLongDesc = rawDesc.Length > 68;
+
+                                <article class="menu-item-col zm-item-row dish-card @(!item.IsAvailable ? "dish-unavailable" : "")"
+                                         data-id="@item.FoodItemId"
+                                         data-category="@item.CategoryId"
+                                         data-cat-name="@item.CategoryName"
+                                         data-diet="@((int)item.FoodType)"
+                                         data-diet-label="@dietLabel"
+                                         data-name="@item.ItemName"
+                                         data-name-lc="@item.ItemName.ToLowerInvariant()"
+                                         data-desc="@rawDesc"
+                                         data-desc-lc="@rawDesc.ToLowerInvariant()"
+                                         data-price="@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                         data-currency="@currency"
+                                         data-img="@imgSrc"
+                                         data-video="@(item.VideoPath ?? "")"
+                                         data-prep="@item.PreparationMinutes"
+                                         data-show-prep="@(Model.Menu.Restaurant.ShowPrepTime ? "1" : "0")"
+                                         data-available="@(item.IsAvailable ? "1" : "0")"
+                                         data-featured="@(item.IsFeatured ? "1" : "0")"
+                                         data-supports-jain="@(supportsJain ? "1" : "0")"
+                                         data-is-customisable="@(isCustomisable ? "1" : "0")"
+                                         data-option-group="@optionGroupName"
+                                         data-options-json="@customOptionsJson"
+                                         data-default-variant="@defaultVariant"
+                                         data-sourdough-price="@(sourdoughAvailable ? sourdoughPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0")"
+                                         data-sourdough-available="@(sourdoughAvailable ? "1" : "0")"
+                                         data-pref="@itemPref"
+                                         data-variant="@itemVariant"
+                                         data-note="@itemNote"
+                                         tabindex="0"
+                                         role="button"
+                                         aria-label="@item.ItemName, @currency@item.Price.ToString("0"). Tap to preview and add.">
+
+                                    <!-- Media Thumbnail (Left on Desktop Zomato, Right on Mobile Zomato) -->
+                                    <div class="zm-media-wrap">
+                                        <div class="zm-img-box @(isSvgArt ? "is-svg-art" : "")">
+                                            <img src="@imgSrc" alt="@item.ItemName" class="zm-img" loading="lazy" />
+                                            @if (hasVideo)
+                                            {
+                                                <span class="zm-video-chip" aria-hidden="true" title="Has preparation video">
+                                                    <i class="fa-solid fa-play"></i>
+                                                </span>
+                                            }
+                                            @if (!item.IsAvailable)
+                                            {
+                                                <span class="zm-soldout-overlay">Sold Out</span>
+                                            }
+                                        </div>
+
+                                        <!-- Mobile Overlapping ADD Button (Zomato Mobile) -->
+                                        <div class="menu-cart-action zm-action-mobile d-lg-none" data-id="@item.FoodItemId">
+                                            @if (item.IsAvailable)
+                                            {
+                                                <button type="button"
+                                                        class="zm-add-btn btn-open-customise @(itemQty > 0 ? "d-none" : "")"
+                                                        data-id="@item.FoodItemId"
+                                                        aria-label="Add @item.ItemName">
+                                                    <span>ADD</span>
+                                                    <i class="fa-solid fa-plus zm-add-plus" aria-hidden="true"></i>
+                                                </button>
+                                                <div class="zm-stepper @(itemQty > 0 ? "" : "d-none")" role="group" aria-label="Quantity for @item.ItemName">
+                                                    <button type="button" class="zm-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="-1" aria-label="Remove one @item.ItemName">
+                                                        <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                                    </button>
+                                                    <span class="zm-step-val tabular-nums" aria-live="polite">@itemQty</span>
+                                                    <button type="button" class="zm-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="1" aria-label="Add one more @item.ItemName">
+                                                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                                <span class="zm-cust-hint @(itemQty > 0 || isCustomisable ? "" : "d-none") @(itemQty > 0 ? "is-edit" : "")">@(itemQty > 0 ? "Edit" : "Customisable")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="zm-unavail-pill">Unavailable</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- Details Column -->
+                                    <div class="zm-info">
+                                        <div class="zm-badges-row">
+                                            @if (item.FoodType == FoodType.NonVeg)
+                                            {
+                                                <span class="fssai-mark fssai-nonveg" aria-label="Non-Veg"></span>
+                                            }
+                                            else if (item.FoodType == FoodType.Egg)
+                                            {
+                                                <span class="fssai-mark fssai-egg" aria-label="Contains Egg"></span>
+                                            }
+                                            else
+                                            {
+                                                <span class="fssai-mark fssai-veg" aria-label="@dietLabel"></span>
+                                            }
+                                            @if (item.IsFeatured && item.IsAvailable)
+                                            {
+                                                <span class="zm-sig-badge"><i class="fa-solid fa-star" aria-hidden="true"></i> Signature</span>
+                                            }
+                                            @if (item.FoodType == FoodType.Vegan)
+                                            {
+                                                <span class="zm-vegan-badge"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Vegan</span>
+                                            }
+                                            <span class="pref-applied-pill @(itemQty > 0 && itemPref == "Jain" ? "" : "d-none")" data-pref-pill="@item.FoodItemId">Jain</span>
+                                            <span class="var-applied-pill @(itemQty > 0 && !string.IsNullOrEmpty(variantPillText) ? "" : "d-none")" data-var-pill="@item.FoodItemId">@variantPillText</span>
+                                            @if (!string.IsNullOrEmpty(optionHintText))
+                                            {
+                                                <span class="cm-option-hint">@optionHintText</span>
+                                            }
+                                        </div>
+
+                                        <h3 class="zm-item-title">@item.ItemName</h3>
+
+                                        <div class="zm-price-line">
+                                            <span class="zm-item-price tabular-nums">@currency@item.Price.ToString("0.##")</span>
+                                            @if (Model.Menu.Restaurant.ShowPrepTime && item.PreparationMinutes > 0)
+                                            {
+                                                <span class="zm-prep-time"><i class="fa-regular fa-clock" aria-hidden="true"></i>@item.PreparationMinutes mins</span>
+                                            }
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(rawDesc))
+                                        {
+                                            <div class="zm-desc-wrap" data-expanded="0">
+                                                <p class="zm-desc-text @(isLongDesc ? "is-clamped" : "")">@rawDesc</p>
+                                                @if (isLongDesc)
+                                                {
+                                                    <button type="button" class="zm-read-more-btn" aria-expanded="false">read more</button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Desktop Right Outlined ADD Button (Zomato Web Style) -->
+                                    <div class="menu-cart-action zm-action-desktop d-none d-lg-flex" data-id="@item.FoodItemId">
+                                        @if (item.IsAvailable)
+                                        {
+                                            <button type="button"
+                                                    class="zm-add-btn zm-add-desktop btn-open-customise @(itemQty > 0 ? "d-none" : "")"
+                                                    data-id="@item.FoodItemId"
+                                                    aria-label="Add @item.ItemName">
+                                                <span>ADD</span>
+                                                <i class="fa-solid fa-plus zm-add-plus" aria-hidden="true"></i>
+                                            </button>
+                                            <div class="zm-stepper zm-stepper-desktop @(itemQty > 0 ? "" : "d-none")" role="group" aria-label="Quantity for @item.ItemName">
+                                                <button type="button" class="zm-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="-1" aria-label="Remove one @item.ItemName">
+                                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                                </button>
+                                                <span class="zm-step-val tabular-nums" aria-live="polite">@itemQty</span>
+                                                <button type="button" class="zm-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="1" aria-label="Add one more @item.ItemName">
+                                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                            <span class="zm-cust-hint @(itemQty > 0 || isCustomisable ? "" : "d-none") @(itemQty > 0 ? "is-edit" : "")">@(itemQty > 0 ? "Tap to edit" : "Customisable")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="zm-unavail-pill">Unavailable</span>
+                                        }
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+
+                <div id="menu-empty-state" class="cm-empty-state d-none">
+                    <h2 class="cm-empty-title">No matching dishes found</h2>
+                    <p class="cm-empty-text">Try a shorter word or reset your filter.</p>
+                    <button type="button" id="btn-clear-menu-filters" class="cm-btn-outline">Show All Dishes</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Zomato-Style Bottom-Right Floating MENU Jump Button -->
+    <div class="zm-jump-wrap" id="zm-jump-wrap">
+        <button type="button"
+                class="zm-jump-fab"
+                id="zm-jump-fab"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="zm-jump-sheet">
+            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+            <span>MENU</span>
+        </button>
+    </div>
+
+    <!-- Category Jump Popover Sheet -->
+    <div class="zm-jump-backdrop" id="zm-jump-backdrop" aria-hidden="true">
+        <div class="zm-jump-sheet" id="zm-jump-sheet" role="menu" aria-label="Jump to menu category">
+            <div class="zm-jump-head">
+                <span class="zm-jump-title">Browse Menu</span>
+                <button type="button" class="zm-jump-close" id="zm-jump-close" aria-label="Close menu list">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="zm-jump-list">
+                @foreach (var grp in groupedCategories)
+                {
+                    <button type="button"
+                            class="zm-jump-item @(grp.Category.CategoryId == firstCatId ? "active" : "")"
+                            role="menuitem"
+                            data-jump-cat="@grp.Category.CategoryId">
+                        <span class="zm-jump-item-name">@grp.Category.CategoryName</span>
+                        <span class="zm-jump-item-count tabular-nums">@grp.Items.Count</span>
                     </button>
                 }
             </div>
         </div>
     </div>
-
-    <!-- Main Menu Listing -->
-    <section class="container cm-container cm-list-wrap">
-        <div id="menu-grid" class="cm-grid">
-            @foreach (var item in displayItems)
-            {
-                var itemQty = Model.CartQuantities.TryGetValue(item.FoodItemId, out var q) ? q : 0;
-                var itemPref = Model.CartPreferences.TryGetValue(item.FoodItemId, out var pref) ? pref : "Regular";
-                var itemVariant = Model.CartVariants.TryGetValue(item.FoodItemId, out var variant) ? variant : "";
-                var itemNote = Model.CartNotes.TryGetValue(item.FoodItemId, out var note) ? note : "";
-                var imgSrc = string.IsNullOrWhiteSpace(item.ImagePath) ? "/assets/images/food-main.svg" : item.ImagePath;
-                var isSvgArt = imgSrc.EndsWith(".svg", StringComparison.OrdinalIgnoreCase);
-                var hasVideo = !string.IsNullOrWhiteSpace(item.VideoPath);
-                var isMocktail = string.Equals(item.CategoryName, "Signature Mocktails", StringComparison.OrdinalIgnoreCase);
-                var isBreadAffairs = string.Equals(item.CategoryName, "Bread Affairs", StringComparison.OrdinalIgnoreCase);
-                var isThaiCurry = item.ItemName.Contains("Thai Curry", StringComparison.OrdinalIgnoreCase);
-                var isFondue = string.Equals(item.CategoryName, "Fondue", StringComparison.OrdinalIgnoreCase);
-                var isSweetFondue = string.Equals(item.ItemName, "Chocolate Fondue", StringComparison.OrdinalIgnoreCase);
-                var isShakeOrBubble = isMocktail && (item.ItemName.Contains("Shake", StringComparison.OrdinalIgnoreCase) || item.ItemName.Contains("Bubble Tea", StringComparison.OrdinalIgnoreCase));
-                var supportsJain = item.SupportsJain;
-                var customOptionsJson = item.CustomOptionsJson ?? "";
-                var optionGroupName = string.IsNullOrWhiteSpace(item.OptionGroupName) ? "Choose Option" : item.OptionGroupName!;
-                List<Bite.Application.DTOs.FoodItemOptionDto> parsedOpts = [];
-                if (!string.IsNullOrWhiteSpace(customOptionsJson))
-                {
-                    try
-                    {
-                        parsedOpts = System.Text.Json.JsonSerializer.Deserialize<List<Bite.Application.DTOs.FoodItemOptionDto>>(
-                            customOptionsJson,
-                            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
-                        parsedOpts = parsedOpts.Where(o => !string.IsNullOrWhiteSpace(o.Label)).ToList();
-                    }
-                    catch { parsedOpts = []; }
-                }
-                var hasCustomOptions = parsedOpts.Count > 0;
-                var isCustomisable = supportsJain || hasCustomOptions;
-                var defaultVariant = hasCustomOptions ? parsedOpts[0].Label : "";
-                var optionHintText = "";
-                if (hasCustomOptions)
-                {
-                    var paidOpt = parsedOpts.FirstOrDefault(o => o.ExtraPrice > 0);
-                    optionHintText = paidOpt is not null
-                        ? $"{paidOpt.Label.Replace(" Bread", "")} +{currency}{paidOpt.ExtraPrice:0}"
-                        : string.Join(" / ", parsedOpts.Take(2).Select(o => o.Label.Replace(" Curry", "")));
-                }
-                var chipProfile = isSweetFondue ? "sweet-fondue"
-                    : isFondue ? "fondue"
-                    : isBreadAffairs ? "bread"
-                    : isShakeOrBubble ? "shake"
-                    : isMocktail ? "refresh"
-                    : "savory";
-                var dietLabel = item.FoodType == FoodType.NonVeg ? "Non-Veg" : item.FoodType == FoodType.Egg ? "Egg" : item.FoodType == FoodType.Vegan ? "Vegan" : "Veg";
-                var variantPillText = !string.IsNullOrWhiteSpace(itemVariant)
-                    ? itemVariant.Replace(" Bread", "")
-                    : "";
-
-                <article class="menu-item-col dish-card @(!item.IsAvailable ? "dish-unavailable" : "")"
-                         data-id="@item.FoodItemId"
-                         data-category="@item.CategoryId"
-                         data-cat-name="@item.CategoryName"
-                         data-diet="@((int)item.FoodType)"
-                         data-diet-label="@dietLabel"
-                         data-name="@item.ItemName"
-                         data-name-lc="@item.ItemName.ToLowerInvariant()"
-                         data-desc="@(item.Description ?? "")"
-                         data-desc-lc="@((item.Description ?? "").ToLowerInvariant())"
-                         data-price="@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
-                         data-currency="@currency"
-                         data-img="@imgSrc"
-                         data-video="@(item.VideoPath ?? "")"
-                         data-prep="@item.PreparationMinutes"
-                         data-show-prep="@(Model.Menu.Restaurant.ShowPrepTime ? "1" : "0")"
-                         data-available="@(item.IsAvailable ? "1" : "0")"
-                         data-featured="@(item.IsFeatured ? "1" : "0")"
-                         data-supports-jain="@(supportsJain ? "1" : "0")"
-                         data-is-customisable="@(isCustomisable ? "1" : "0")"
-                         data-option-group="@optionGroupName"
-                         data-options-json="@customOptionsJson"
-                         data-default-variant="@defaultVariant"
-                         data-sourdough-price="@(sourdoughAvailable ? sourdoughPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0")"
-                         data-sourdough-available="@(sourdoughAvailable ? "1" : "0")"
-                         data-chip-profile="@chipProfile"
-                         data-pref="@itemPref"
-                         data-variant="@itemVariant"
-                         data-note="@itemNote"
-                         tabindex="0"
-                         role="button"
-                         aria-label="@item.ItemName, @currency@item.Price.ToString("0"). Tap to customise and add.">
-
-                    <!-- Media Stage (clean, zero ADD/grey badge overlap) -->
-                    <div class="dish-img-box @(isSvgArt ? "is-svg-art" : "")">
-                        <img src="@imgSrc" alt="@item.ItemName" class="dish-img" loading="lazy" />
-                        @if (!item.IsAvailable)
-                        {
-                            <span class="dish-soldout-overlay">Sold Out</span>
-                        }
-                        @if (hasVideo)
-                        {
-                            <button type="button"
-                                    class="dish-media-video-pill btn-watch-video d-none d-md-inline-flex"
-                                    data-video="@item.VideoPath"
-                                    data-title="@item.ItemName"
-                                    data-desc="@(item.Description ?? "")"
-                                    aria-label="Watch preparation video for @item.ItemName">
-                                <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
-                                <span>Watch Video</span>
-                            </button>
-                        }
-                    </div>
-
-                    <!-- Details Column -->
-                    <div class="dish-info">
-                        <div class="dish-badges-row">
-                            @if (item.FoodType == FoodType.NonVeg)
-                            {
-                                <span class="fssai-mark fssai-nonveg" aria-label="Non-Veg"></span>
-                            }
-                            else if (item.FoodType == FoodType.Egg)
-                            {
-                                <span class="fssai-mark fssai-egg" aria-label="Contains Egg"></span>
-                            }
-                            else
-                            {
-                                <span class="fssai-mark fssai-veg" aria-label="@dietLabel"></span>
-                            }
-                            @if (item.IsFeatured && item.IsAvailable)
-                            {
-                                <span class="cm-bestseller-chip"><i class="fa-solid fa-star" aria-hidden="true"></i> Signature</span>
-                            }
-                            @if (item.FoodType == FoodType.Vegan)
-                            {
-                                <span class="cm-vegan-chip"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Vegan</span>
-                            }
-                            <span class="pref-applied-pill @(itemQty > 0 && itemPref == "Jain" ? "" : "d-none")" data-pref-pill="@item.FoodItemId">Jain</span>
-                            <span class="var-applied-pill @(itemQty > 0 && !string.IsNullOrEmpty(variantPillText) ? "" : "d-none")" data-var-pill="@item.FoodItemId">@variantPillText</span>
-                            @if (!string.IsNullOrEmpty(optionHintText))
-                            {
-                                <span class="cm-option-hint">@optionHintText</span>
-                            }
-                        </div>
-
-                        <h2 class="dish-title">@item.ItemName</h2>
-
-                        <div class="dish-price-row d-md-none">
-                            <span class="dish-price tabular-nums">@currency@item.Price.ToString("N2")</span>
-                            @if (Model.Menu.Restaurant.ShowPrepTime)
-                            {
-                                <span class="dish-prep-chip"><i class="fa-regular fa-clock" aria-hidden="true"></i>@item.PreparationMinutes mins</span>
-                            }
-                        </div>
-
-                        @if (!string.IsNullOrWhiteSpace(item.Description))
-                        {
-                            <p class="dish-desc">@item.Description</p>
-                        }
-
-                        <div class="dish-meta-foot d-md-none">
-                            <span class="dish-cat-label">@item.CategoryName</span>
-                            @if (hasVideo)
-                            {
-                                <button type="button"
-                                        class="dish-inline-video btn-watch-video"
-                                        data-video="@item.VideoPath"
-                                        data-title="@item.ItemName"
-                                        data-desc="@(item.Description ?? "")"
-                                        aria-label="Watch preparation video for @item.ItemName">
-                                    <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
-                                    <span>Watch Video</span>
-                                </button>
-                            }
-                        </div>
-                    </div>
-
-                    <!-- Desktop Price Footer Column -->
-                    <div class="dish-price-col d-none d-md-flex">
-                        <span class="dish-meta-line">
-                            <span>@item.CategoryName</span>
-                            @if (Model.Menu.Restaurant.ShowPrepTime)
-                            {
-                                <span aria-hidden="true">&middot;</span>
-                                <span><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>@item.PreparationMinutes mins</span>
-                            }
-                        </span>
-                        <span class="dish-price tabular-nums">@currency@item.Price.ToString("N2")</span>
-                    </div>
-
-                    <!-- Unified Add / Quantity Action Column -->
-                    <div class="menu-cart-action dish-action-anchor" data-id="@item.FoodItemId">
-                        @if (item.IsAvailable)
-                        {
-                            <button type="button"
-                                    class="swiggy-add-btn btn-open-customise @(itemQty > 0 ? "d-none" : "")"
-                                    data-id="@item.FoodItemId"
-                                    aria-label="Add @(isCustomisable ? "and customise " : "")@item.ItemName">
-                                <span>ADD</span>
-                                <i class="fa-solid fa-plus add-plus-icon" aria-hidden="true"></i>
-                            </button>
-                            <div class="swiggy-stepper @(itemQty > 0 ? "" : "d-none")" role="group" aria-label="Quantity for @item.ItemName">
-                                <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="-1" aria-label="Remove one @item.ItemName">
-                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                                </button>
-                                <span class="swiggy-step-val tabular-nums" aria-live="polite">@itemQty</span>
-                                <button type="button" class="swiggy-step-btn btn-qty-step" data-id="@item.FoodItemId" data-delta="1" aria-label="Add one more @item.ItemName">
-                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <span class="customisable-hint @(itemQty > 0 || isCustomisable ? "" : "d-none") @(itemQty > 0 ? "is-edit" : "")">@(itemQty > 0 ? "Tap to edit" : "Customisable")</span>
-                        }
-                        else
-                        {
-                            <span class="swiggy-unavailable-pill">Unavailable</span>
-                        }
-                    </div>
-                </article>
-            }
-        </div>
-
-        <div id="menu-empty-state" class="cm-empty-state d-none">
-            <svg class="cm-blossom-accent cm-empty-blossom" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-                <circle cx="14" cy="7" r="3.4" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                <circle cx="9.2" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                <circle cx="18.8" cy="11.2" r="3.2" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                <circle cx="11" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                <circle cx="17" cy="16.5" r="3.1" fill="#E7F3F0" stroke="#0B6E66" stroke-width="1"/>
-                <circle cx="14" cy="12" r="2.1" fill="#E8A33D"/>
-            </svg>
-            <h2 class="cm-empty-title">No matching dishes found</h2>
-            <p class="cm-empty-text">Try a shorter word or switch to another category.</p>
-            <button type="button" id="btn-clear-menu-filters" class="cm-btn-outline">Show All Dishes</button>
-        </div>
-    </section>
 
     <!-- Sticky Bottom Cart Summary Bar -->
     <div id="sticky-cart-bar" class="sticky-cart-wrap @(Model.CartCount > 0 ? "" : "d-none")" role="region" aria-label="Cart summary">
@@ -375,49 +411,54 @@
         </a>
     </div>
 
-    <!-- Item Detail & Customisation Context Menu (Bottom Sheet / Modal) -->
+    <!-- Item Detail & Customisation Sheet (Autoplays Video Directly, Falls Back to Image) -->
     <div id="customise-backdrop" class="cs-backdrop" role="dialog" aria-modal="true" aria-labelledby="cs-dish-title" aria-hidden="true">
         <div class="cs-sheet" id="cs-sheet-panel">
             <div class="cs-drag-handle" aria-hidden="true"></div>
-            <button type="button" class="cs-close-btn" id="cs-close-btn" aria-label="Close customisation menu">
+            <button type="button" class="cs-close-btn" id="cs-close-btn" aria-label="Close dish preview">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
 
             <div class="cs-body">
-                <div class="cs-dish-head">
-                    <img id="cs-dish-img" src="/assets/images/food-main.svg" alt="" class="cs-dish-thumb" />
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                            <span id="cs-diet-mark"></span>
-                            <span id="cs-diet-text" class="cs-diet-text"></span>
-                            <span id="cs-bestseller-tag" class="cm-bestseller-chip d-none"><i class="fa-solid fa-star" aria-hidden="true"></i> Signature</span>
-                        </div>
-                        <h2 id="cs-dish-title" class="cs-dish-title mb-1">Dish Name</h2>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span id="cs-unit-price" class="cs-unit-price tabular-nums">₹0.00</span>
-                            <span id="cs-prep-time" class="dish-prep-chip d-none"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <p id="cs-dish-desc" class="cs-dish-desc"></p>
-
-                <!-- Watch Video Button inside Context Menu -->
-                <div id="cs-video-wrap" class="cs-video-banner d-none">
-                    <div class="d-flex align-items-center gap-2 min-w-0">
-                        <span class="cs-video-icon-ring" aria-hidden="true"><i class="fa-solid fa-clapperboard"></i></span>
-                        <div class="min-w-0">
-                            <div class="cs-video-title text-truncate">See how it is prepared</div>
-                            <div class="cs-video-sub">Short kitchen preview</div>
-                        </div>
-                    </div>
-                    <button type="button" id="cs-watch-video-btn" class="cs-watch-btn flex-shrink-0">
-                        <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
-                        <span>Watch Video</span>
+                <!-- Hero Media Stage: Autoplaying Video if Available, Otherwise Sharp Dish Image -->
+                <div class="cs-hero-media" id="cs-hero-media">
+                    <video id="cs-hero-video"
+                           class="cs-hero-video d-none"
+                           autoplay
+                           muted
+                           loop
+                           playsinline
+                           preload="auto"
+                           aria-label="Dish preparation preview video"></video>
+                    <img id="cs-hero-img" src="/assets/images/food-main.svg" alt="" class="cs-hero-img" />
+                    <button type="button"
+                            id="cs-mute-btn"
+                            class="cs-mute-btn d-none"
+                            aria-label="Unmute video">
+                        <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+                        <span>Muted</span>
                     </button>
+                    <span id="cs-live-video-badge" class="cs-live-video-badge d-none">
+                        <i class="fa-solid fa-clapperboard" aria-hidden="true"></i> Kitchen Preview
+                    </span>
                 </div>
 
-                <!-- Item-Specific Variation (Bread Choice or Thai Curry Base) -->
+                <!-- Dish Summary Header -->
+                <div class="cs-summary-block">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <span id="cs-diet-mark"></span>
+                        <span id="cs-diet-text" class="cs-diet-text"></span>
+                        <span id="cs-bestseller-tag" class="zm-sig-badge d-none"><i class="fa-solid fa-star" aria-hidden="true"></i> Signature</span>
+                    </div>
+                    <h2 id="cs-dish-title" class="cs-dish-title mb-1">Dish Name</h2>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                        <span id="cs-unit-price" class="cs-unit-price tabular-nums">₹0.00</span>
+                        <span id="cs-prep-time" class="zm-prep-time d-none"></span>
+                    </div>
+                    <p id="cs-dish-desc" class="cs-dish-desc mb-0"></p>
+                </div>
+
+                <!-- Item-Specific Variation (Bread Choice / Thai Curry Base) -->
                 <div class="cs-section d-none" id="cs-variant-section">
                     <div class="cs-section-head">
                         <div>
@@ -477,12 +518,10 @@
                     <div class="cs-section-head">
                         <div>
                             <h3 class="cs-section-title">Cooking Request</h3>
-                            <p class="cs-section-sub">Share a quick note with our kitchen</p>
+                            <p class="cs-section-sub">Write any special request for our kitchen</p>
                         </div>
                         <span class="cs-optional-badge">Optional</span>
                     </div>
-
-                    <div class="cs-quick-chips mb-3" id="cs-quick-chips" role="group" aria-label="Quick cooking instructions"></div>
 
                     <label for="cs-cooking-note" class="visually-hidden">Custom cooking instructions</label>
                     <textarea id="cs-cooking-note"
@@ -490,7 +529,7 @@
                               rows="2"
                               maxlength="140"
                               autocomplete="off"
-                              placeholder="e.g. Less spicy, extra chutney, serve warm..."></textarea>
+                              placeholder="Write your request here..."></textarea>
                     <div class="d-flex justify-content-between align-items-center mt-1">
                         <span class="cm-note-help">Passed directly to the chef</span>
                         <span id="cs-note-count" class="cm-note-help tabular-nums">0/140</span>
@@ -511,27 +550,6 @@
                 <button type="button" id="cs-confirm-add-btn" class="cs-confirm-btn tabular-nums">
                     Add item &nbsp;&bull;&nbsp; ₹0.00
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Dish Recipe / Process Video Modal (layered above customisation sheet) -->
-    <div class="modal fade cm-video-modal" id="recipeVideoModal" tabindex="-1" aria-labelledby="recipeVideoModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content cm-video-content">
-                <div class="modal-header cm-video-header">
-                    <div class="min-w-0">
-                        <div class="cm-video-kicker">
-                            <i class="fa-solid fa-clapperboard me-1" aria-hidden="true"></i>Preparation Video
-                        </div>
-                        <h2 class="modal-title cm-video-heading text-truncate" id="recipeVideoModalLabel">Dish Video</h2>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close video"></button>
-                </div>
-                <div class="modal-body p-0 cm-video-body">
-                    <video id="recipe-video-player" class="recipe-video-player w-100 d-block" controls playsinline preload="metadata"></video>
-                </div>
-                <div class="cm-video-desc" id="recipe-video-desc"></div>
             </div>
         </div>
     </div>

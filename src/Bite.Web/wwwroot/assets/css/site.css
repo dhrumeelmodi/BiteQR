@@ -800,3 +800,30 @@ textarea.form-control { min-height: 88px; }
         backdrop-filter: none !important;
     }
 }
+
+/* Reusable Live Password Policy Checklist */
+.pwd-checklist {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-2);
+}
+.pwd-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 150ms ease;
+}
+.pwd-checklist li i { font-size: 12px; color: var(--color-text-3); }
+.pwd-checklist li.is-pass { color: var(--color-success); }
+.pwd-checklist li.is-pass i { color: var(--color-success); }
+.pwd-checklist li.is-fail { color: var(--color-danger); }
+.pwd-checklist li.is-fail i { color: var(--color-danger); }

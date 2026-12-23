@@ -1,40 +1,46 @@
 (function ($) {
     'use strict';
 
-    var activeCategory = 'all';
     var activeDiet = 'all';
     var currentCard = null;
     var currentItem = null;
     var sheetQty = 1;
     var lastFocusEl = null;
-    var videoModalEl = null;
-    var videoPlayer = null;
-    var videoModal = null;
+    var heroVideo = null;
+    var heroImg = null;
+    var activeCatId = null;
 
     function applyFilters() {
         var rawTerm = ($('#menu-search').val() || '').trim();
         var term = rawTerm.toLowerCase();
         $('#menu-search-clear').toggleClass('d-none', !rawTerm);
-        var visibleCount = 0;
+        var totalVisible = 0;
 
-        $('.menu-item-col').each(function () {
-            var $el = $(this);
-            var cat = String($el.data('category'));
-            var diet = String($el.data('diet'));
-            var name = String($el.attr('data-name-lc') || '');
-            var desc = String($el.attr('data-desc-lc') || '');
-            var catName = String($el.attr('data-cat-name') || '').toLowerCase();
+        $('.zm-cat-section').each(function () {
+            var $section = $(this);
+            var catId = String($section.data('section-cat'));
+            var secVisible = 0;
 
-            var matchCat = activeCategory === 'all' || cat === activeCategory;
-            var matchDiet = activeDiet === 'all' || diet === activeDiet;
-            var matchTerm = !term || name.indexOf(term) !== -1 || desc.indexOf(term) !== -1 || catName.indexOf(term) !== -1;
+            $section.find('.menu-item-col').each(function () {
+                var $el = $(this);
+                var diet = String($el.data('diet'));
+                var name = String($el.attr('data-name-lc') || '');
+                var desc = String($el.attr('data-desc-lc') || '');
+                var catName = String($el.attr('data-cat-name') || '').toLowerCase();
 
-            var show = matchCat && matchDiet && matchTerm;
-            $el.toggleClass('d-none', !show);
-            if (show) visibleCount++;
+                var matchDiet = activeDiet === 'all' || diet === activeDiet;
+                var matchTerm = !term || name.indexOf(term) !== -1 || desc.indexOf(term) !== -1 || catName.indexOf(term) !== -1;
+
+                var show = matchDiet && matchTerm;
+                $el.toggleClass('d-none', !show);
+                if (show) { secVisible++; totalVisible++; }
+            });
+
+            $section.toggleClass('d-none', secVisible === 0);
+            $section.find('[data-cat-count="' + catId + '"]').text(secVisible + (secVisible === 1 ? ' item' : ' items'));
         });
 
-        $('#menu-empty-state').toggleClass('d-none', visibleCount > 0);
+        $('#menu-empty-state').toggleClass('d-none', totalVisible > 0);
     }
 
     function updateCartBadges(totalCount, subtotalAmount) {
@@ -46,24 +52,58 @@
             $('#sticky-cart-total').text(AppAjax.formatCurrency(subtotalAmount));
         }
         $('#sticky-cart-bar').toggleClass('d-none', count <= 0);
+        $('.customer-menu-page').toggleClass('has-cart-bar', count > 0);
     }
 
-    var CHIP_PROFILES = {
-        'savory': ['Less spicy', 'Medium spicy', 'Extra spicy', 'Less oil', 'No onion', 'No garlic', 'Extra crispy', 'Serve hot'],
-        'fondue': ['Extra cheese', 'Extra bread bites', 'Less garlic', 'Serve piping hot'],
-        'sweet-fondue': ['Extra chocolate dip', 'Extra fresh fruits', 'Extra brownie bites', 'Serve warm'],
-        'bread': ['Well toasted', 'Less spicy', 'Extra cheese', 'Cut in halves', 'No onion', 'No garlic', 'Serve hot'],
-        'refresh': ['Less ice', 'No ice', 'Less sweet', 'Extra mint', 'Extra lemon', 'Chilled'],
-        'shake': ['Less sweet', 'No ice', 'Extra thick', 'Less popping boba', 'Extra popping boba', 'Cream on side']
-    };
+    function setActiveCategoryUI(catId) {
+        if (!catId || String(catId) === String(activeCatId)) return;
+        activeCatId = String(catId);
+        $('.zm-side-link, .zm-jump-item').removeClass('active');
+        $('.zm-side-link[data-jump-cat="' + activeCatId + '"], .zm-jump-item[data-jump-cat="' + activeCatId + '"]').addClass('active');
+    }
 
-    function renderQuickChips(profile) {
-        var list = CHIP_PROFILES[profile] || CHIP_PROFILES.savory;
-        var html = '';
-        list.forEach(function (phrase) {
-            html += '<button type="button" class="cs-note-chip" data-note="' + AppAjax.escapeHtml(phrase) + '">' + AppAjax.escapeHtml(phrase) + '</button>';
-        });
-        $('#cs-quick-chips').html(html);
+    function jumpToCategory(catId) {
+        var section = document.getElementById('cat-section-' + catId);
+        if (!section) return;
+        setActiveCategoryUI(catId);
+        closeJumpSheet();
+        var topOffset = window.innerWidth >= 992 ? 148 : 142;
+        var targetY = section.getBoundingClientRect().top + window.scrollY - topOffset;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        $(section).addClass('is-flash');
+        window.setTimeout(function () { $(section).removeClass('is-flash'); }, 900);
+    }
+
+    function openJumpSheet() {
+        $('#zm-jump-backdrop').addClass('is-open').attr('aria-hidden', 'false');
+        $('#zm-jump-fab').attr('aria-expanded', 'true');
+    }
+
+    function closeJumpSheet() {
+        $('#zm-jump-backdrop').removeClass('is-open').attr('aria-hidden', 'true');
+        $('#zm-jump-fab').attr('aria-expanded', 'false');
+    }
+
+    function initScrollSpy() {
+        if (!('IntersectionObserver' in window)) return;
+        var sections = document.querySelectorAll('.zm-cat-section');
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(function (entries) {
+            var best = null;
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    if (!best || entry.boundingClientRect.top < best.boundingClientRect.top) {
+                        best = entry;
+                    }
+                }
+            });
+            if (best) setActiveCategoryUI(best.target.getAttribute('data-section-cat'));
+        }, { rootMargin: '-25% 0px -60% 0px', threshold: [0.05, 0.25] });
+        sections.forEach(function (sec) { observer.observe(sec); });
+    }
+
+    function updateNoteCount() {
+        $('#cs-note-count').text(($('#cs-cooking-note').val() || '').length + '/140');
     }
 
     function getSelectedVariant() {
@@ -80,11 +120,7 @@
         var $sec = $('#cs-variant-section');
         var $list = $('#cs-variant-options');
         var options = (item && Array.isArray(item.customOptions)) ? item.customOptions : [];
-        if (!options.length) {
-            $sec.addClass('d-none');
-            $list.empty();
-            return;
-        }
+        if (!options.length) { $sec.addClass('d-none'); $list.empty(); return; }
 
         $('#cs-variant-heading').text(item.optionGroup || 'Choose Option');
         $('#cs-variant-sub').text('Select one preference for this dish');
@@ -103,15 +139,9 @@
             };
         }).filter(function (o) { return o.title.length > 0; });
 
-        if (!normalized.length) {
-            $sec.addClass('d-none');
-            $list.empty();
-            return;
-        }
-
+        if (!normalized.length) { $sec.addClass('d-none'); $list.empty(); return; }
         var chosen = item.variant || normalized[0].value;
-        var hasMatch = normalized.some(function (o) { return o.value === chosen; });
-        if (!hasMatch) chosen = normalized[0].value;
+        if (!normalized.some(function (o) { return o.value === chosen; })) chosen = normalized[0].value;
 
         var html = '';
         normalized.forEach(function (opt) {
@@ -130,28 +160,27 @@
                 '<span class="cs-radio-meta">' + priceTag + '<span class="cs-radio-ring" aria-hidden="true"></span></span>' +
                 '</label>';
         });
-
         $list.html(html);
         $sec.removeClass('d-none');
     }
 
     function updateItemAction(itemId, qty, pref, note, variant) {
         var $card = $('.dish-card[data-id="' + itemId + '"]');
-        var $wrap = $('.menu-cart-action[data-id="' + itemId + '"]');
-        if (!$wrap.length) return;
+        var $wraps = $('.menu-cart-action[data-id="' + itemId + '"]');
+        if (!$wraps.length) return;
 
         var count = Math.max(0, Number(qty || 0));
-        $wrap.find('.swiggy-step-val').text(count);
-        $wrap.find('.btn-open-customise').toggleClass('d-none', count > 0);
-        $wrap.find('.swiggy-stepper').toggleClass('d-none', count <= 0);
+        $wraps.find('.zm-step-val').text(count);
+        $wraps.find('.btn-open-customise').toggleClass('d-none', count > 0);
+        $wraps.find('.zm-stepper').toggleClass('d-none', count <= 0);
         var isCustomisable = String($card.attr('data-is-customisable')) === '1';
-        var $hint = $wrap.find('.customisable-hint');
+        var $hints = $wraps.find('.zm-cust-hint');
         if (count > 0) {
-            $hint.text('Tap to edit').addClass('is-edit').removeClass('d-none');
+            $hints.text('Tap to edit').addClass('is-edit').removeClass('d-none');
         } else if (isCustomisable) {
-            $hint.text('Customisable').removeClass('is-edit d-none');
+            $hints.text('Customisable').removeClass('is-edit d-none');
         } else {
-            $hint.addClass('d-none').removeClass('is-edit');
+            $hints.addClass('d-none').removeClass('is-edit');
         }
 
         if ($card.length) {
@@ -160,11 +189,9 @@
             if (typeof variant === 'string') $card.attr('data-variant', variant);
             var isJain = (typeof pref === 'string' ? pref : $card.attr('data-pref')) === 'Jain';
             $card.find('[data-pref-pill="' + itemId + '"]').toggleClass('d-none', !(count > 0 && isJain));
-
             var curVar = typeof variant === 'string' ? variant : String($card.attr('data-variant') || '');
             var varLabel = curVar ? curVar.replace(' Bread', '') : '';
-            var $varPill = $card.find('[data-var-pill="' + itemId + '"]');
-            $varPill.text(varLabel).toggleClass('d-none', !(count > 0 && varLabel));
+            $card.find('[data-var-pill="' + itemId + '"]').text(varLabel).toggleClass('d-none', !(count > 0 && varLabel));
         }
     }
 
@@ -198,12 +225,7 @@
     }
 
     function syncNoteChipHighlights() {
-        var note = ($('#cs-cooking-note').val() || '').toLowerCase();
-        $('.cs-note-chip').each(function () {
-            var chipText = String($(this).data('note') || '').toLowerCase();
-            $(this).toggleClass('active', note.indexOf(chipText) !== -1);
-        });
-        $('#cs-note-count').text(($('#cs-cooking-note').val() || '').length + '/140');
+        updateNoteCount();
     }
 
     function updateSheetFooterButton() {
@@ -224,22 +246,53 @@
         return '<span class="fssai-mark fssai-veg" aria-hidden="true"></span>';
     }
 
+    function showHeroImageFallback(imgUrl, altText) {
+        if (heroVideo) {
+            try { heroVideo.pause(); } catch (_) { }
+            heroVideo.removeAttribute('src');
+            heroVideo.load();
+            $(heroVideo).addClass('d-none');
+        }
+        $('#cs-mute-btn, #cs-live-video-badge').addClass('d-none');
+        if (heroImg) {
+            var isSvg = String(imgUrl || '').toLowerCase().endsWith('.svg');
+            $(heroImg).attr('src', imgUrl).attr('alt', altText || '').toggleClass('is-svg-art', isSvg).removeClass('d-none');
+        }
+    }
+
+    function setupHeroMedia(item) {
+        var imgUrl = item.img || '/assets/images/food-main.svg';
+        if (item.video && heroVideo) {
+            $(heroImg).addClass('d-none');
+            $(heroVideo).removeClass('d-none');
+            heroVideo.muted = true;
+            heroVideo.loop = true;
+            heroVideo.src = item.video;
+            $('#cs-mute-btn').removeClass('d-none').attr('aria-label', 'Unmute video')
+                .html('<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Muted</span>');
+            $('#cs-live-video-badge').removeClass('d-none');
+            heroVideo.load();
+            var p = heroVideo.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(function () { /* mobile autoplay guard: user can tap video */ });
+            }
+        } else {
+            showHeroImageFallback(imgUrl, item.name);
+        }
+    }
+
     function openCustomiseSheet($card) {
-        if (!$card || !$card.length) return;
-        if (String($card.attr('data-available')) !== '1') return;
+        if (!$card || !$card.length || String($card.attr('data-available')) !== '1') return;
 
         lastFocusEl = document.activeElement;
         currentCard = $card;
-        var existingQty = Number($card.find('.swiggy-step-val').text() || 0);
+        var existingQty = Number($card.find('.zm-step-val').first().text() || 0);
         var id = Number($card.data('id'));
 
         var rawOpts = String($card.attr('data-options-json') || '');
         var parsedOpts = [];
         if (rawOpts) {
-            try {
-                var arr = JSON.parse(rawOpts);
-                if (Array.isArray(arr)) parsedOpts = arr;
-            } catch (_) { parsedOpts = []; }
+            try { var arr = JSON.parse(rawOpts); if (Array.isArray(arr)) parsedOpts = arr; } catch (_) { parsedOpts = []; }
         }
         currentItem = {
             id: id,
@@ -256,7 +309,6 @@
             optionGroup: String($card.attr('data-option-group') || 'Choose Option'),
             customOptions: parsedOpts,
             defaultVariant: String($card.attr('data-default-variant') || ''),
-            chipProfile: String($card.attr('data-chip-profile') || 'savory'),
             diet: Number($card.data('diet')),
             dietLabel: String($card.attr('data-diet-label') || 'Veg'),
             pref: String($card.attr('data-pref') || 'Regular'),
@@ -267,7 +319,7 @@
 
         sheetQty = existingQty > 0 ? existingQty : 1;
 
-        $('#cs-dish-img').attr('src', currentItem.img).attr('alt', currentItem.name);
+        setupHeroMedia(currentItem);
         $('#cs-diet-mark').html(renderFssaiIcon(currentItem.diet));
         $('#cs-diet-text').text(currentItem.dietLabel);
         $('#cs-bestseller-tag').toggleClass('d-none', !currentItem.featured);
@@ -276,26 +328,13 @@
         $('#cs-dish-desc').text(currentItem.desc || 'Prepared fresh to order in our kitchen.');
 
         if (currentItem.showPrep && currentItem.prep > 0) {
-            $('#cs-prep-time').html('<i class="fa-regular fa-clock me-1" aria-hidden="true"></i>' + currentItem.prep + ' mins').removeClass('d-none');
+            $('#cs-prep-time').html('<i class="fa-regular fa-clock" aria-hidden="true"></i>' + currentItem.prep + ' mins').removeClass('d-none');
         } else {
             $('#cs-prep-time').addClass('d-none');
         }
 
-        // Watch Video button inside Context Menu
-        if (currentItem.video) {
-            $('#cs-video-wrap').removeClass('d-none');
-            $('#cs-watch-video-btn')
-                .attr('data-video', currentItem.video)
-                .attr('data-title', currentItem.name)
-                .attr('data-desc', currentItem.desc);
-        } else {
-            $('#cs-video-wrap').addClass('d-none');
-        }
-
-        // Item-specific variation picker (Bread choice / Thai Curry base)
         renderVariantOptions(currentItem);
 
-        // Preparation Preference (show Regular / Jain only when authentically available)
         $('#cs-prep-section').toggleClass('d-none', !currentItem.supportsJain);
         $('#pref-jain-card').toggleClass('d-none', !currentItem.supportsJain);
         var chosenPref = currentItem.supportsJain && currentItem.pref === 'Jain' ? 'Jain' : 'Regular';
@@ -303,11 +342,12 @@
         $('#cs-prep-section .cs-radio-card').removeClass('is-selected');
         $('input[name="cs-preparation"]:checked').closest('.cs-radio-card').addClass('is-selected');
 
-        // Smart per-category quick cooking chips & note
-        renderQuickChips(currentItem.chipProfile);
         $('#cs-cooking-note').val(currentItem.note || '');
-        syncNoteChipHighlights();
+        updateNoteCount();
         updateSheetFooterButton();
+
+        var body = document.querySelector('#cs-sheet-panel .cs-body');
+        if (body) body.scrollTop = 0;
 
         $('#customise-backdrop').attr('aria-hidden', 'false').addClass('is-open');
         $('body').css('overflow', 'hidden');
@@ -319,36 +359,65 @@
         if (!$backdrop.hasClass('is-open')) return;
         $backdrop.removeClass('is-open').attr('aria-hidden', 'true');
         $('body').css('overflow', '');
+        if (heroVideo) {
+            try { heroVideo.pause(); } catch (_) { }
+            heroVideo.removeAttribute('src');
+            heroVideo.load();
+        }
         if (lastFocusEl && typeof lastFocusEl.focus === 'function') {
             try { lastFocusEl.focus(); } catch (_) { }
         }
     }
 
-    function openRecipeVideo(videoUrl, title, desc) {
-        if (!videoModal || !videoPlayer || !videoUrl) return;
-        $('#recipeVideoModalLabel').text(title || 'Dish Video');
-        $('#recipe-video-desc').text(desc || '').toggleClass('d-none', !desc);
-        videoPlayer.src = videoUrl;
-        videoPlayer.load();
-        videoModal.show();
-        var playPromise = videoPlayer.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(function () { /* autoplay may be blocked */ });
-        }
-    }
-
     $(function () {
-        videoModalEl = document.getElementById('recipeVideoModal');
-        videoPlayer = document.getElementById('recipe-video-player');
-        videoModal = videoModalEl ? bootstrap.Modal.getOrCreateInstance(videoModalEl) : null;
+        heroVideo = document.getElementById('cs-hero-video');
+        heroImg = document.getElementById('cs-hero-img');
 
-        // Category filter pills
-        $('.category-tab').on('click', function () {
+        // Auto fallback to crisp dish image if video URL fails / 404s
+        if (heroVideo) {
+            heroVideo.addEventListener('error', function () {
+                if (currentItem) showHeroImageFallback(currentItem.img, currentItem.name);
+            });
+            heroVideo.addEventListener('click', function () {
+                if (heroVideo.paused) heroVideo.play().catch(function () { });
+                else heroVideo.pause();
+            });
+        }
+
+        // Mute / Unmute toggle inside Hero Video Stage
+        $('#cs-mute-btn').on('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!heroVideo) return;
+            heroVideo.muted = !heroVideo.muted;
+            var isMuted = heroVideo.muted;
+            $(this).attr('aria-label', isMuted ? 'Unmute video' : 'Mute video')
+                .html('<i class="fa-solid ' + (isMuted ? 'fa-volume-xmark' : 'fa-volume-high') + '" aria-hidden="true"></i><span>' + (isMuted ? 'Muted' : 'Sound') + '</span>');
+        });
+
+        // Init Zomato scroll spy
+        initScrollSpy();
+
+        // Jump button & Category list
+        $('#zm-jump-fab').on('click', function () {
+            if ($('#zm-jump-backdrop').hasClass('is-open')) closeJumpSheet();
+            else openJumpSheet();
+        });
+        $('#zm-jump-close').on('click', closeJumpSheet);
+        $('#zm-jump-backdrop').on('click', function (e) { if (e.target === this) closeJumpSheet(); });
+        $(document).on('click', '[data-jump-cat]', function () {
+            jumpToCategory($(this).data('jump-cat'));
+        });
+
+        // Inline Zomato "read more" expand/collapse (never triggers modal!)
+        $(document).on('click', '.zm-read-more-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             var $btn = $(this);
-            activeCategory = String($btn.data('category'));
-            $('.category-tab').removeClass('active').attr('aria-selected', 'false');
-            $btn.addClass('active').attr('aria-selected', 'true');
-            applyFilters();
+            var $wrap = $btn.closest('.zm-desc-wrap');
+            var expanded = String($wrap.attr('data-expanded')) === '1';
+            $wrap.attr('data-expanded', expanded ? '0' : '1');
+            $btn.text(expanded ? 'read more' : 'show less').attr('aria-expanded', expanded ? 'false' : 'true');
         });
 
         // Dietary filter chips
@@ -360,32 +429,28 @@
             applyFilters();
         });
 
-        // Instant search + clear button
+        // Search
         $('#menu-search').on('input', applyFilters);
         $('#menu-search-clear').on('click', function () {
             $('#menu-search').val('').trigger('focus');
             applyFilters();
         });
-
         $('#btn-clear-menu-filters').on('click', function () {
             $('#menu-search').val('');
-            activeCategory = 'all';
             activeDiet = 'all';
-            $('.category-tab').removeClass('active').attr('aria-selected', 'false');
-            $('.category-tab[data-category="all"]').addClass('active').attr('aria-selected', 'true');
             $('.filter-diet').removeClass('active');
             $('.filter-diet[data-diet="all"]').addClass('active');
             applyFilters();
         });
 
-        // Click ADD button OR Dish card -> open Zomato/Swiggy Customisation Context Menu
+        // Tap ADD OR dish card -> open sheet with autoplaying video (or image fallback)
         $(document).on('click', '.btn-open-customise', function (e) {
             e.preventDefault();
             e.stopPropagation();
             openCustomiseSheet($(this).closest('.dish-card'));
         });
         $(document).on('click', '.dish-card', function (e) {
-            if ($(e.target).closest('.swiggy-stepper, .btn-watch-video, .btn-open-customise').length) return;
+            if ($(e.target).closest('.zm-stepper, .zm-read-more-btn, .btn-open-customise').length) return;
             openCustomiseSheet($(this));
         });
         $(document).on('keydown', '.dish-card', function (e) {
@@ -396,7 +461,7 @@
             }
         });
 
-        // Direct +/- stepper on menu card after already added
+        // Direct +/- stepper
         $(document).on('click', '.btn-qty-step', function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -406,14 +471,13 @@
             sendCartUpdate({ foodItemId: itemId, delta: delta }, $btn.closest('.menu-cart-action').find('button'));
         });
 
-        // Sheet close / Esc / backdrop / swipe-down
+        // Sheet close / Esc / swipe-down
         $('#cs-close-btn').on('click', closeCustomiseSheet);
-        $('#customise-backdrop').on('click', function (e) {
-            if (e.target === this) closeCustomiseSheet();
-        });
+        $('#customise-backdrop').on('click', function (e) { if (e.target === this) closeCustomiseSheet(); });
         $(document).on('keydown', function (e) {
-            if (e.key === 'Escape' && $('#customise-backdrop').hasClass('is-open') && !$('#recipeVideoModal').hasClass('show')) {
-                closeCustomiseSheet();
+            if (e.key === 'Escape') {
+                if ($('#customise-backdrop').hasClass('is-open')) closeCustomiseSheet();
+                else if ($('#zm-jump-backdrop').hasClass('is-open')) closeJumpSheet();
             }
         });
 
@@ -423,100 +487,48 @@
             if (body && body.scrollTop === 0) touchStartY = e.originalEvent.touches[0].clientY;
         }).on('touchmove', function (e) {
             if (touchStartY === null) return;
-            if (e.originalEvent.touches[0].clientY - touchStartY > 90) {
+            if (e.originalEvent.touches[0].clientY - touchStartY > 95) {
                 touchStartY = null;
                 closeCustomiseSheet();
             }
         }).on('touchend', function () { touchStartY = null; });
 
-        // Regular / Jain radio card visual highlight
         $(document).on('change', 'input[name="cs-preparation"]', function () {
             $('#cs-prep-section .cs-radio-card').removeClass('is-selected');
             $(this).closest('.cs-radio-card').addClass('is-selected');
         });
-
-        // Variation radio card highlight + live price update (e.g. Sourdough +₹50)
         $(document).on('change', 'input[name="cs-variant"]', function () {
             $('#cs-variant-section .cs-radio-card').removeClass('is-selected');
             $(this).closest('.cs-radio-card').addClass('is-selected');
             updateSheetFooterButton();
         });
 
-        // Quick cooking request toggle chips
-        $(document).on('click', '.cs-note-chip', function () {
-            var phrase = String($(this).data('note') || '').trim();
-            var $ta = $('#cs-cooking-note');
-            var parts = ($ta.val() || '')
-                .split(',')
-                .map(function (s) { return s.trim(); })
-                .filter(Boolean);
-            var existingIdx = parts.findIndex(function (s) { return s.toLowerCase() === phrase.toLowerCase(); });
-            if (existingIdx !== -1) {
-                parts.splice(existingIdx, 1);
-            } else {
-                parts.push(phrase);
-            }
-            var nextVal = parts.join(', ').slice(0, 140);
-            $ta.val(nextVal);
-            syncNoteChipHighlights();
-        });
+        $('#cs-cooking-note').on('input', updateNoteCount);
 
-        $('#cs-cooking-note').on('input', syncNoteChipHighlights);
+        $('#cs-qty-minus').on('click', function () { sheetQty = Math.max(1, sheetQty - 1); updateSheetFooterButton(); });
+        $('#cs-qty-plus').on('click', function () { sheetQty = Math.min(50, sheetQty + 1); updateSheetFooterButton(); });
 
-        // Sheet quantity stepper
-        $('#cs-qty-minus').on('click', function () {
-            sheetQty = Math.max(1, sheetQty - 1);
-            updateSheetFooterButton();
-        });
-        $('#cs-qty-plus').on('click', function () {
-            sheetQty = Math.min(50, sheetQty + 1);
-            updateSheetFooterButton();
-        });
-
-        // Confirm Add / Update item from Context Menu
         $('#cs-confirm-add-btn').on('click', function () {
             if (!currentItem) return;
-            var pref = currentItem.supportsJain ? (String($('input[name="cs-preparation"]:checked').val() || 'Regular')) : 'Regular';
+            var pref = currentItem.supportsJain ? String($('input[name="cs-preparation"]:checked').val() || 'Regular') : 'Regular';
             var variantSel = getSelectedVariant();
             var note = ($('#cs-cooking-note').val() || '').trim();
-            var $btn = $(this);
-
             sendCartUpdate({
                 foodItemId: currentItem.id,
                 quantity: sheetQty,
                 preference: pref,
                 variant: variantSel.value || null,
                 cookingRequest: note
-            }, $btn, function () {
+            }, $(this), function () {
                 var addedName = currentItem.name;
                 var tags = [];
                 if (variantSel.value === 'Sourdough Bread') tags.push('Sourdough');
-                else if (variantSel.value === 'Red Curry' || variantSel.value === 'Green Curry') tags.push(variantSel.value);
+                else if (variantSel.value) tags.push(variantSel.value);
                 if (pref === 'Jain') tags.push('Jain');
                 var label = tags.length ? ' (' + tags.join(', ') + ')' : '';
                 closeCustomiseSheet();
                 AppAjax.showAlert(addedName + label + ' added to your cart.', 'success', { title: 'Added to Cart' });
             });
         });
-
-        // Watch Video buttons (both on dish card AND inside the Customisation Context Menu)
-        $(document).on('click', '.btn-watch-video, #cs-watch-video-btn', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            var $btn = $(this);
-            openRecipeVideo(
-                String($btn.attr('data-video') || ''),
-                String($btn.attr('data-title') || 'Dish Video'),
-                String($btn.attr('data-desc') || '')
-            );
-        });
-
-        if (videoModalEl && videoPlayer) {
-            videoModalEl.addEventListener('hidden.bs.modal', function () {
-                videoPlayer.pause();
-                videoPlayer.removeAttribute('src');
-                videoPlayer.load();
-            });
-        }
     });
 })(jQuery);

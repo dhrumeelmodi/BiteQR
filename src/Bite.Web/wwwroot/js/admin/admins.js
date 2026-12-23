@@ -49,6 +49,7 @@
         if (modalEl) modal = new bootstrap.Modal(modalEl);
 
         loadAdmins();
+        var refreshAdmPwdChecklist = AppAjax.bindPasswordChecklist('#adm-password', '#adm-pwd-checklist');
 
         $('#btn-new-admin').on('click', function () {
             $('#adminModalLabel').text('Add Admin');
@@ -58,6 +59,7 @@
             $('#adm-active').prop('checked', true);
             $('#adm-username-wrap,#adm-password-wrap').removeClass('d-none');
             $('#adm-active-wrap').addClass('d-none');
+            refreshAdmPwdChecklist();
             modal.show();
         });
 
@@ -79,6 +81,14 @@
         $('#admin-form').on('submit', function (e) {
             e.preventDefault();
             var id = Number($('#adm-id').val());
+            if (id <= 0) {
+                var pwdCheck = AppAjax.validatePassword($('#adm-password').val());
+                if (!pwdCheck.isValid) {
+                    AppAjax.showAlert(pwdCheck.error, 'warning', { title: 'Weak Password' });
+                    $('#adm-password').trigger('focus');
+                    return;
+                }
+            }
             var url = id > 0 ? '/Account/UpdateAdmin' : '/Account/CreateAdmin';
             var payload = id > 0 ? {
                 adminUserId: id,

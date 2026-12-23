@@ -64,8 +64,14 @@
                         </div>
                         <div class="mb-3" id="adm-password-wrap">
                             <label for="adm-password" class="form-label fw-semibold">Initial Password <span class="text-danger">*</span></label>
-                            <input id="adm-password" type="password" class="form-control" minlength="8" autocomplete="off" />
-                            <div class="form-text">Min 8 chars with upper, lower, digit &amp; symbol.</div>
+                            <input id="adm-password" type="password" class="form-control" minlength="8" maxlength="128" autocomplete="off" />
+                            <ul class="pwd-checklist" id="adm-pwd-checklist" aria-live="polite">
+                                <li data-rule="len"><i class="fa-regular fa-circle" aria-hidden="true"></i>8+ characters</li>
+                                <li data-rule="upper"><i class="fa-regular fa-circle" aria-hidden="true"></i>Uppercase (A-Z)</li>
+                                <li data-rule="lower"><i class="fa-regular fa-circle" aria-hidden="true"></i>Lowercase (a-z)</li>
+                                <li data-rule="digit"><i class="fa-regular fa-circle" aria-hidden="true"></i>Number (0-9)</li>
+                                <li data-rule="special"><i class="fa-regular fa-circle" aria-hidden="true"></i>Special (!@@#$%)</li>
+                            </ul>
                         </div>
                         <div class="mb-3">
                             <label for="adm-role" class="form-label fw-semibold">Role</label>

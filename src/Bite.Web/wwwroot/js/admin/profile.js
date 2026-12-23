@@ -297,10 +297,18 @@
             });
         });
 
+        var refreshProfPwdChecklist = AppAjax.bindPasswordChecklist('#pwd-new', '#prof-pwd-checklist');
+
         $('#password-form').on('submit', function (e) {
             e.preventDefault();
             var next = $('#pwd-new').val();
             var confirm = $('#pwd-confirm').val();
+            var pwdCheck = AppAjax.validatePassword(next);
+            if (!pwdCheck.isValid) {
+                AppAjax.showAlert(pwdCheck.error, 'warning', { title: 'Weak Password' });
+                $('#pwd-new').trigger('focus');
+                return;
+            }
             if (next !== confirm) {
                 AppAjax.showAlert('New password and confirmation do not match.', 'warning');
                 return;
@@ -311,6 +319,7 @@
             }).done(function (res) {
                 if (res && res.success) {
                     $('#pwd-current,#pwd-new,#pwd-confirm').val('');
+                    refreshProfPwdChecklist();
                     AppAjax.showAlert(res.message || 'Password updated.', 'success');
                 } else {
                     AppAjax.showAlert((res && res.message) || 'Password update failed.', 'danger');
