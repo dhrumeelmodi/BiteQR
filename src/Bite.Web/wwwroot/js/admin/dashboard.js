@@ -12,6 +12,10 @@
     if (window.Chart && Chart.defaults && Chart.defaults.global) {
         Chart.defaults.global.defaultFontFamily = "'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif";
         Chart.defaults.global.defaultFontColor = '#525956';
+        // Avoid multi-chart animation stalls on mobile phones
+        if (window.innerWidth < 768 && Chart.defaults.global.animation) {
+            Chart.defaults.global.animation.duration = 0;
+        }
     }
 
     // Center total plugin for Order Status Mix doughnut
@@ -488,7 +492,8 @@
     function scheduleNextPoll() {
         if (pollTimer) window.clearTimeout(pollTimer);
         if (document.hidden) return;
-        var pollSec = Math.max(10, Number($('#dashboard-config').data('poll-seconds')) || 15);
+        var minPoll = isCompactViewport() ? 20 : 15;
+        var pollSec = Math.max(minPoll, Number($('#dashboard-config').data('poll-seconds')) || 15);
         pollTimer = window.setTimeout(function () { loadSummary(true); }, pollSec * 1000);
     }
 

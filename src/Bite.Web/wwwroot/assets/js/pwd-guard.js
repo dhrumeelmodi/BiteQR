@@ -49,7 +49,11 @@
         markPasswordFields(document);
     }
 
-    if (typeof MutationObserver === 'function') {
+    // Only observe DOM mutations on pages that can actually contain password forms/modals
+    // (avoids expensive subtree scans on every Live Orders poll, chart draw, or menu filter).
+    var mayHavePasswords = /\/(admin\/login|account|forgot)/i.test(window.location.pathname || '')
+        || !!document.querySelector('input[type="password"]');
+    if (mayHavePasswords && typeof MutationObserver === 'function') {
         var mo = new MutationObserver(function (mutations) {
             for (var i = 0; i < mutations.length; i++) {
                 var nodes = mutations[i].addedNodes;
@@ -58,7 +62,7 @@
                     if (n && n.nodeType === 1) {
                         if (n.tagName === 'INPUT' && n.type === 'password') {
                             n.setAttribute('data-no-copy-paste', '1');
-                        } else if (n.querySelectorAll) {
+                        } else if (n.childElementCount > 0 && n.querySelectorAll) {
                             markPasswordFields(n);
                         }
                     }

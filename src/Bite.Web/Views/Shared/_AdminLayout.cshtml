@@ -28,11 +28,11 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
     <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
-    <link rel="stylesheet" href="/assets/css/tokens.css" />
-    <link rel="stylesheet" href="/assets/css/site.css" />
-    <link rel="stylesheet" href="/assets/css/glass-alert.css" />
-    <link rel="stylesheet" href="/assets/css/glass-select.css" />
-    <link rel="stylesheet" href="/css/admin/admin-shell.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/assets/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/assets/css/glass-alert.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/assets/css/glass-select.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/admin/admin-shell.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="bg-admin">
@@ -274,13 +274,13 @@
 
     <script src="/assets/js/jquery.min.js"></script>
     <script src="/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/js/glass-alert.js"></script>
-    <script src="/assets/js/glass-select.js"></script>
-    <script src="/assets/js/pwd-guard.js"></script>
-    <script src="/assets/js/fullscreen-toggle.js"></script>
-    <script src="/assets/js/app-ajax.js"></script>
-    <script src="/js/admin/admin-shell.js"></script>
-    <script src="/js/admin/api-health.js"></script>
+    <script src="/assets/js/glass-alert.js" asp-append-version="true"></script>
+    <script src="/assets/js/glass-select.js" asp-append-version="true"></script>
+    <script src="/assets/js/pwd-guard.js" asp-append-version="true"></script>
+    <script src="/assets/js/fullscreen-toggle.js" asp-append-version="true"></script>
+    <script src="/assets/js/app-ajax.js" asp-append-version="true"></script>
+    <script src="/js/admin/admin-shell.js" asp-append-version="true"></script>
+    <script src="/js/admin/api-health.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

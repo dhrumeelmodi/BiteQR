@@ -8,6 +8,23 @@
 
     var FRAME_ID = 'bite-fs-frame';
     var exiting = false;
+    var deferredInstallPrompt = null;
+    var TOAST_TIP_KEY = 'bite_fs_pwa_tip_shown';
+
+    // Capture Android Chrome PWA install prompt so users can install Bite as a standalone
+    // full-screen app with ZERO Chrome address bar and ZERO "exit full screen" OS toast.
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+    });
+
+    function isMobileViewport() {
+        return window.innerWidth < 992
+            || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    }
 
     function isInsideFsShell() {
         try {
@@ -188,17 +205,36 @@
             return;
         }
         if (!canRequestFullscreen()) {
-            notify('On iPhone Safari, tap Share → Add to Home Screen for full-screen view.', 'info', 'Full Screen');
+            notify('On iPhone Safari, tap Share → Add to Home Screen for full-screen view with no exit bar.', 'info', 'Full Screen');
             return;
         }
+        // Call requestFullscreen() synchronously inside the tap gesture so Android Chrome never blocks it
         requestNativeFullscreen()
             .then(function () {
-                mountPersistentFrame();
+                // On mobile/touch devices, skip the heavy nested iframe shell for instant speed & lower RAM
+                if (!isMobileViewport()) {
+                    mountPersistentFrame();
+                } else {
+                    syncButtons();
+                    try {
+                        if (!sessionStorage.getItem(TOAST_TIP_KEY)) {
+                            sessionStorage.setItem(TOAST_TIP_KEY, '1');
+                            notify('Chrome controls that exit banner. For full screen with no banner, tap menu (⋮) → Add to Home Screen.', 'info', 'Tip: No Exit Banner');
+                        }
+                    } catch (_) { }
+                }
             })
             .catch(function () {
                 syncButtons();
                 notify('Your browser blocked full-screen mode. Please tap again to allow.', 'info', 'Full Screen');
             });
+    }
+
+    function installPwa() {
+        if (!deferredInstallPrompt) return Promise.resolve(false);
+        var p = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        return p.prompt().then(function () { return true; }).catch(function () { return false; });
     }
 
     function toggleFullscreen(e) {
@@ -250,6 +286,7 @@
         enter: enterShell,
         exit: teardownShellAndNavigate,
         toggle: toggleFullscreen,
+        installPwa: installPwa,
         isActive: isFullscreenActive
     };
 })();

@@ -9,7 +9,7 @@
     var isSyncing = false;
     var pollTimer = null;
     var lastSyncAt = null;
-    var FAST_POLL_MS = 2000;
+    var FAST_POLL_MS = 5000;
 
     function formatElapsedBadge(orderedAtIso, status) {
         var s = Number(status);
@@ -156,7 +156,7 @@
             status: null,
             searchTerm: null,
             pageNumber: 1,
-            pageSize: 100
+            pageSize: 50
         };
 
         AppAjax.postJson('/Orders/List', payload, { silent: silent })
@@ -213,7 +213,7 @@
 
         window.setInterval(function () {
             if (!document.hidden && lastSyncAt) updateSyncLabel(false);
-        }, 1000);
+        }, 5000);
 
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden) loadOrders(true);

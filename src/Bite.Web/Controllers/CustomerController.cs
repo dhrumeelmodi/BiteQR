@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
+using System.Text.Json;
 using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
 using Bite.Shared.Constants;
@@ -14,15 +16,42 @@ namespace Bite.Web.Controllers;
 public sealed class CustomerController : Controller
 {
     private const string SourdoughAddonName = "Sourdough Bread Upgrade";
+    private static readonly JsonSerializerOptions MenuJsonOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly ICommonApiService _api;
+    private readonly IMemoryCache _cache;
     private readonly ApplicationSettings _appSettings;
 
     public CustomerController(
         ICommonApiService api,
+        IMemoryCache cache,
         IOptions<ApplicationSettings> appSettings)
     {
         _api = api;
+        _cache = cache;
         _appSettings = appSettings.Value;
+    }
+
+    // Simple 30-second cache so Menu, Cart, Checkout, and every ADD / +/- tap avoid hitting MySQL repeatedly.
+    // PlaceOrder still verifies final prices authoritatively inside MySQL.
+    private async Task<ApiResponse<PublicMenuDto>> GetPublicMenuAsync(int restaurantId, CancellationToken ct)
+    {
+        var key = $"Bite.PublicMenu.{restaurantId}";
+        if (_cache.TryGetValue(key, out PublicMenuDto? cached) && cached is not null)
+        {
+            return ApiResponse<PublicMenuDto>.Ok(cached);
+        }
+
+        var response = await _api.PostAsync<PublicMenuRequestDto, PublicMenuDto>(
+            $"{AppConstants.ApiV1Prefix}/customer/menu",
+            new PublicMenuRequestDto { RestaurantId = restaurantId },
+            cancellationToken: ct);
+
+        if (response.Success && response.Data is not null)
+        {
+            _cache.Set(key, response.Data, TimeSpan.FromSeconds(30));
+        }
+
+        return response;
     }
 
     /// <summary>
@@ -89,10 +118,7 @@ public sealed class CustomerController : Controller
             return View("InvalidQr");
         }
 
-        var menuResponse = await _api.PostAsync<PublicMenuRequestDto, PublicMenuDto>(
-            $"{AppConstants.ApiV1Prefix}/customer/menu",
-            new PublicMenuRequestDto { RestaurantId = restaurantId.Value },
-            cancellationToken: ct);
+        var menuResponse = await GetPublicMenuAsync(restaurantId.Value, ct);
 
         if (!menuResponse.Success || menuResponse.Data is null)
         {
@@ -148,10 +174,7 @@ public sealed class CustomerController : Controller
         }
 
         // Authoritative menu lookup ensures customers cannot manipulate prices
-        var menuRes = await _api.PostAsync<PublicMenuRequestDto, PublicMenuDto>(
-            $"{AppConstants.ApiV1Prefix}/customer/menu",
-            new PublicMenuRequestDto { RestaurantId = restaurantId.Value },
-            cancellationToken: ct);
+        var menuRes = await GetPublicMenuAsync(restaurantId.Value, ct);
 
         if (!menuRes.Success || menuRes.Data is null)
         {
@@ -469,9 +492,7 @@ public sealed class CustomerController : Controller
         if (string.IsNullOrWhiteSpace(json)) return [];
         try
         {
-            var list = System.Text.Json.JsonSerializer.Deserialize<List<FoodItemOptionDto>>(
-                json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var list = JsonSerializer.Deserialize<List<FoodItemOptionDto>>(json, MenuJsonOptions);
             return (list ?? []).Where(o => !string.IsNullOrWhiteSpace(o.Label)).ToList();
         }
         catch
@@ -491,10 +512,7 @@ public sealed class CustomerController : Controller
         var restaurantId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionRestaurantId);
         if (!restaurantId.HasValue) return null;
 
-        var menuRes = await _api.PostAsync<PublicMenuRequestDto, PublicMenuDto>(
-            $"{AppConstants.ApiV1Prefix}/customer/menu",
-            new PublicMenuRequestDto { RestaurantId = restaurantId.Value },
-            cancellationToken: ct);
+        var menuRes = await GetPublicMenuAsync(restaurantId.Value, ct);
 
         if (!menuRes.Success || menuRes.Data is null) return null;
 

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 using Bite.Application.DTOs;
 using Bite.Application.Interfaces;
 using Bite.Domain.Constants;
@@ -48,6 +50,24 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
+
+// Fast Brotli + Gzip compression for mobile/Cloudflare payloads (~65-80% smaller HTML/CSS/JS/SVG/fonts)
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat([
+        "image/svg+xml",
+        "font/ttf",
+        "font/woff2",
+        "application/manifest+json",
+        "application/javascript",
+        "text/javascript"
+    ]);
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
@@ -104,7 +124,7 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(PolicyNames.RequireAdmin, p => p.RequireRole(RoleNames.SuperAdmin, RoleNames.Admin))
     .AddPolicy(PolicyNames.RequireSuperAdmin, p => p.RequireRole(RoleNames.SuperAdmin));
 
-// Centralized API Client via IHttpClientFactory
+// Centralized API Client via IHttpClientFactory (reuses keep-alive TLS connections)
 builder.Services.AddHttpClient(CommonApiService.NamedClient, (sp, client) =>
 {
     var baseUrl = builder.Configuration[$"{ApiSettings.SectionName}:BaseUrl"];
@@ -115,6 +135,11 @@ builder.Services.AddHttpClient(CommonApiService.NamedClient, (sp, client) =>
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
     var timeout = builder.Configuration.GetValue<int>($"{ApiSettings.SectionName}:TimeoutSeconds", 30);
     client.Timeout = TimeSpan.FromSeconds(Math.Max(5, timeout));
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
+    MaxConnectionsPerServer = 64
 });
 
 // Free public India Post PIN Code & City lookup API (proxied server-side to preserve strict CSP)
@@ -162,20 +187,34 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseResponseCompression();
 app.UseHttpsRedirection();
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        var path = ctx.Context.Request.Path.Value ?? string.Empty;
-        if (path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase)
-            || path.Contains("/glass-", StringComparison.OrdinalIgnoreCase)
-            || path.Contains("/bite-", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith("/site.css", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith("/app-ajax.js", StringComparison.OrdinalIgnoreCase))
+        var req = ctx.Context.Request;
+        var path = req.Path.Value ?? string.Empty;
+        var hasVersion = req.Query.ContainsKey("v");
+
+        // Long-cache versioned assets, fonts, vendor libs, and static images for instant mobile navigation
+        if (hasVersion
+            || path.StartsWith("/assets/fonts/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/assets/images/", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith(".woff2", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase)
+            || path.Contains(".min.", StringComparison.OrdinalIgnoreCase))
         {
-            ctx.Context.Response.Headers["Cache-Control"] = "no-cache, must-revalidate";
+            ctx.Context.Response.Headers["Cache-Control"] = hasVersion
+                ? "public, max-age=31536000, immutable"
+                : "public, max-age=604800";
+        }
+        else if (path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith("/site.css", StringComparison.OrdinalIgnoreCase)
+                 || path.EndsWith("/app-ajax.js", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=120, must-revalidate";
         }
     }
 });

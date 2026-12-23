@@ -84,15 +84,6 @@ public sealed class CommonApiService : ICommonApiService
         try
         {
             var client = _httpClientFactory.CreateClient(NamedClient);
-            if (client.BaseAddress is null)
-            {
-                if (string.IsNullOrWhiteSpace(_apiSettings.BaseUrl))
-                {
-                    throw new InvalidOperationException("ApiSettings:BaseUrl must be configured in appsettings.json or environment variables.");
-                }
-                client.BaseAddress = new Uri(_apiSettings.BaseUrl.TrimEnd('/') + "/");
-            }
-            client.Timeout = TimeSpan.FromSeconds(Math.Max(5, _apiSettings.TimeoutSeconds));
 
             using var request = new HttpRequestMessage(method, normalizedPath.TrimStart('/'));
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
@@ -140,14 +131,13 @@ public sealed class CommonApiService : ICommonApiService
                 request.Headers.TryAddWithoutValidation(AppConstants.ServiceSignatureHeader, signature);
             }
 
-            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
-            var responseJson = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-            if (!string.IsNullOrWhiteSpace(responseJson))
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            if (response.Content.Headers.ContentType?.MediaType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
             {
                 try
                 {
-                    var parsed = JsonSerializer.Deserialize<ApiResponse<TResponse>>(responseJson, JsonOptions);
+                    await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                    var parsed = await JsonSerializer.DeserializeAsync<ApiResponse<TResponse>>(stream, JsonOptions, cancellationToken).ConfigureAwait(false);
                     if (parsed is not null)
                     {
                         parsed.CorrelationId ??= correlationId;
