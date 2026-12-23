@@ -338,6 +338,13 @@ public sealed class FoodItemByIdRequestDto
     public int FoodItemId { get; set; }
 }
 
+public sealed class FoodItemOptionDto
+{
+    public string Label { get; set; } = string.Empty;
+    public decimal ExtraPrice { get; set; }
+    public string? Description { get; set; }
+}
+
 public sealed class FoodItemSaveRequestDto
 {
     public int RestaurantId { get; set; }
@@ -352,6 +359,9 @@ public sealed class FoodItemSaveRequestDto
     public int PreparationMinutes { get; set; } = 15;
     public bool IsAvailable { get; set; } = true;
     public bool IsFeatured { get; set; }
+    public bool SupportsJain { get; set; }
+    public string? OptionGroupName { get; set; }
+    public string? CustomOptionsJson { get; set; }
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -379,6 +389,9 @@ public sealed class FoodItemDto
     public int PreparationMinutes { get; set; }
     public bool IsAvailable { get; set; }
     public bool IsFeatured { get; set; }
+    public bool SupportsJain { get; set; }
+    public string? OptionGroupName { get; set; }
+    public string? CustomOptionsJson { get; set; }
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; }
 }

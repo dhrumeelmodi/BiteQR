@@ -414,10 +414,23 @@ public sealed class TableService : ITableService
             return ApiResponse<TableDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
         }
 
+        var normalizedNumber = request.TableNumber.Trim().ToUpperInvariant();
+        var existing = await GetAllAsync(new TableFilterRequestDto
+        {
+            RestaurantId = request.RestaurantId,
+            IncludeInactive = true
+        }, cancellationToken).ConfigureAwait(false);
+
+        if (existing.Success && existing.Data is not null &&
+            existing.Data.Any(t => string.Equals(t.TableNumber.Trim(), normalizedNumber, StringComparison.OrdinalIgnoreCase)))
+        {
+            return ApiResponse<TableDto>.Fail($"Table '{normalizedNumber}' already exists. Please use a different table number.", ErrorCodes.Conflict);
+        }
+
         var result = await _db.ExecuteNonQueryAsync("sp_Table_Create",
         [
             DbParam.In("p_RestaurantId", request.RestaurantId),
-            DbParam.In("p_TableNumber", request.TableNumber.Trim().ToUpperInvariant()),
+            DbParam.In("p_TableNumber", normalizedNumber),
             DbParam.In("p_TableLabel", request.TableLabel.Trim()),
             DbParam.In("p_Capacity", request.Capacity),
             DbParam.In("p_FloorZone", string.IsNullOrWhiteSpace(request.FloorZone) ? null : request.FloorZone.Trim()),
@@ -446,11 +459,25 @@ public sealed class TableService : ITableService
             return ApiResponse<TableDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
         }
 
+        var normalizedNumber = request.TableNumber.Trim().ToUpperInvariant();
+        var existing = await GetAllAsync(new TableFilterRequestDto
+        {
+            RestaurantId = request.RestaurantId,
+            IncludeInactive = true
+        }, cancellationToken).ConfigureAwait(false);
+
+        if (existing.Success && existing.Data is not null &&
+            existing.Data.Any(t => t.TableId != request.TableId &&
+                                   string.Equals(t.TableNumber.Trim(), normalizedNumber, StringComparison.OrdinalIgnoreCase)))
+        {
+            return ApiResponse<TableDto>.Fail($"Table '{normalizedNumber}' already exists. Please use a different table number.", ErrorCodes.Conflict);
+        }
+
         await _db.ExecuteNonQueryAsync("sp_Table_Update",
         [
             DbParam.In("p_RestaurantId", request.RestaurantId),
             DbParam.In("p_TableId", request.TableId),
-            DbParam.In("p_TableNumber", request.TableNumber.Trim().ToUpperInvariant()),
+            DbParam.In("p_TableNumber", normalizedNumber),
             DbParam.In("p_TableLabel", request.TableLabel.Trim()),
             DbParam.In("p_Capacity", request.Capacity),
             DbParam.In("p_FloorZone", string.IsNullOrWhiteSpace(request.FloorZone) ? null : request.FloorZone.Trim()),

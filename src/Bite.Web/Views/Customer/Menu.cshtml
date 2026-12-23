@@ -15,19 +15,6 @@
     var itemCountByCat = displayItems
         .GroupBy(i => i.CategoryId)
         .ToDictionary(g => g.Key, g => g.Count());
-    // Items that authentically cannot be prepared Jain (potato, garlic-led, mushroom, hummus, sweet fondue, beverages)
-    var nonJainNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-    {
-        "Chocolate Fondue",
-        "Peri Peri Fries",
-        "Butter Garlic Fries",
-        "Cheesy Loaded Fries",
-        "Loaded Mushroom Balls",
-        "Chilli Garlic Noodles",
-        "Cheesy Garlic Toast",
-        "Creamy Mushroom Sandwich",
-        "Hummus Platter"
-    };
 }
 @section Styles {
     <link rel="stylesheet" href="/css/customer/menu.css" asp-append-version="true" />
@@ -156,12 +143,32 @@
                 var isFondue = string.Equals(item.CategoryName, "Fondue", StringComparison.OrdinalIgnoreCase);
                 var isSweetFondue = string.Equals(item.ItemName, "Chocolate Fondue", StringComparison.OrdinalIgnoreCase);
                 var isShakeOrBubble = isMocktail && (item.ItemName.Contains("Shake", StringComparison.OrdinalIgnoreCase) || item.ItemName.Contains("Bubble Tea", StringComparison.OrdinalIgnoreCase));
-                var supportsJain = (item.FoodType == FoodType.Veg || item.FoodType == FoodType.Vegan) && !isMocktail && !nonJainNames.Contains(item.ItemName);
-                var variantType = isBreadAffairs ? "bread" : isThaiCurry ? "curry" : "";
-                var isCustomisable = supportsJain || !string.IsNullOrEmpty(variantType);
-                var defaultVariant = isBreadAffairs
-                    ? (item.ItemName.Contains("Croissant", StringComparison.OrdinalIgnoreCase) ? "Classic Croissant" : "White Jumbo / Panini")
-                    : (isThaiCurry ? "Red Curry" : "");
+                var supportsJain = item.SupportsJain;
+                var customOptionsJson = item.CustomOptionsJson ?? "";
+                var optionGroupName = string.IsNullOrWhiteSpace(item.OptionGroupName) ? "Choose Option" : item.OptionGroupName!;
+                List<Bite.Application.DTOs.FoodItemOptionDto> parsedOpts = [];
+                if (!string.IsNullOrWhiteSpace(customOptionsJson))
+                {
+                    try
+                    {
+                        parsedOpts = System.Text.Json.JsonSerializer.Deserialize<List<Bite.Application.DTOs.FoodItemOptionDto>>(
+                            customOptionsJson,
+                            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+                        parsedOpts = parsedOpts.Where(o => !string.IsNullOrWhiteSpace(o.Label)).ToList();
+                    }
+                    catch { parsedOpts = []; }
+                }
+                var hasCustomOptions = parsedOpts.Count > 0;
+                var isCustomisable = supportsJain || hasCustomOptions;
+                var defaultVariant = hasCustomOptions ? parsedOpts[0].Label : "";
+                var optionHintText = "";
+                if (hasCustomOptions)
+                {
+                    var paidOpt = parsedOpts.FirstOrDefault(o => o.ExtraPrice > 0);
+                    optionHintText = paidOpt is not null
+                        ? $"{paidOpt.Label.Replace(" Bread", "")} +{currency}{paidOpt.ExtraPrice:0}"
+                        : string.Join(" / ", parsedOpts.Take(2).Select(o => o.Label.Replace(" Curry", "")));
+                }
                 var chipProfile = isSweetFondue ? "sweet-fondue"
                     : isFondue ? "fondue"
                     : isBreadAffairs ? "bread"
@@ -169,9 +176,9 @@
                     : isMocktail ? "refresh"
                     : "savory";
                 var dietLabel = item.FoodType == FoodType.NonVeg ? "Non-Veg" : item.FoodType == FoodType.Egg ? "Egg" : item.FoodType == FoodType.Vegan ? "Vegan" : "Veg";
-                var variantPillText = string.Equals(itemVariant, "Sourdough Bread", StringComparison.OrdinalIgnoreCase)
-                    ? "Sourdough"
-                    : (itemVariant == "Red Curry" || itemVariant == "Green Curry" ? itemVariant : "");
+                var variantPillText = !string.IsNullOrWhiteSpace(itemVariant)
+                    ? itemVariant.Replace(" Bread", "")
+                    : "";
 
                 <article class="menu-item-col dish-card @(!item.IsAvailable ? "dish-unavailable" : "")"
                          data-id="@item.FoodItemId"
@@ -193,7 +200,8 @@
                          data-featured="@(item.IsFeatured ? "1" : "0")"
                          data-supports-jain="@(supportsJain ? "1" : "0")"
                          data-is-customisable="@(isCustomisable ? "1" : "0")"
-                         data-variant-type="@variantType"
+                         data-option-group="@optionGroupName"
+                         data-options-json="@customOptionsJson"
                          data-default-variant="@defaultVariant"
                          data-sourdough-price="@(sourdoughAvailable ? sourdoughPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0")"
                          data-sourdough-available="@(sourdoughAvailable ? "1" : "0")"
@@ -251,13 +259,9 @@
                             }
                             <span class="pref-applied-pill @(itemQty > 0 && itemPref == "Jain" ? "" : "d-none")" data-pref-pill="@item.FoodItemId">Jain</span>
                             <span class="var-applied-pill @(itemQty > 0 && !string.IsNullOrEmpty(variantPillText) ? "" : "d-none")" data-var-pill="@item.FoodItemId">@variantPillText</span>
-                            @if (isBreadAffairs && sourdoughAvailable)
+                            @if (!string.IsNullOrEmpty(optionHintText))
                             {
-                                <span class="cm-option-hint">Sourdough +@currency@sourdoughPrice.ToString("0")</span>
-                            }
-                            else if (isThaiCurry)
-                            {
-                                <span class="cm-option-hint">Red / Green</span>
+                                <span class="cm-option-hint">@optionHintText</span>
                             }
                         </div>
 

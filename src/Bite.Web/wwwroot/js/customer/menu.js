@@ -67,7 +67,7 @@
     }
 
     function getSelectedVariant() {
-        if (!currentItem || !currentItem.variantType) return { value: '', extra: 0 };
+        if (!currentItem || !currentItem.customOptions || !currentItem.customOptions.length) return { value: '', extra: 0 };
         var $checked = $('input[name="cs-variant"]:checked');
         if (!$checked.length) return { value: currentItem.defaultVariant || '', extra: 0 };
         return {
@@ -79,76 +79,53 @@
     function renderVariantOptions(item) {
         var $sec = $('#cs-variant-section');
         var $list = $('#cs-variant-options');
-        if (!item.variantType) {
+        var options = (item && Array.isArray(item.customOptions)) ? item.customOptions : [];
+        if (!options.length) {
             $sec.addClass('d-none');
             $list.empty();
             return;
         }
 
-        var options = [];
-        if (item.variantType === 'bread') {
-            $('#cs-variant-heading').text('Choose Bread');
-            $('#cs-variant-sub').text('White Jumbo / Panini or upgrade to artisan sourdough');
-            options.push({
-                id: 'var-bread-default',
-                value: item.defaultVariant || 'White Jumbo / Panini',
-                title: item.defaultVariant || 'White Jumbo / Panini',
-                sub: item.defaultVariant === 'Classic Croissant' ? 'Flaky house butter croissant' : 'Classic cafe loaf or grilled panini',
-                extra: 0,
-                icon: 'fa-bread-slice',
-                iconClass: 'cs-pref-regular'
-            });
-            if (item.sourdoughAvailable) {
-                options.push({
-                    id: 'var-bread-sourdough',
-                    value: 'Sourdough Bread',
-                    title: 'Sourdough Bread',
-                    sub: 'Naturally fermented crusty artisan sourdough',
-                    extra: Number(item.sourdoughPrice || 50),
-                    icon: 'fa-wheat-awn',
-                    iconClass: 'cs-pref-jain'
-                });
-            }
-        } else if (item.variantType === 'curry') {
-            $('#cs-variant-heading').text('Choose Curry Base');
-            $('#cs-variant-sub').text('Served with warm steamed jasmine rice');
-            options.push({
-                id: 'var-curry-red',
-                value: 'Red Curry',
-                title: 'Red Curry',
-                sub: 'Rich & mildly spiced coconut red curry',
-                extra: 0,
-                icon: 'fa-pepper-hot',
-                iconClass: 'cs-pref-regular'
-            });
-            options.push({
-                id: 'var-curry-green',
-                value: 'Green Curry',
-                title: 'Green Curry',
-                sub: 'Aromatic sweet-basil & herb coconut green curry',
-                extra: 0,
-                icon: 'fa-leaf',
-                iconClass: 'cs-pref-jain'
-            });
+        $('#cs-variant-heading').text(item.optionGroup || 'Choose Option');
+        $('#cs-variant-sub').text('Select one preference for this dish');
+
+        var normalized = options.map(function (o, idx) {
+            var lbl = String(o.label || '').trim();
+            var isGreen = /green|jain|sourdough|vegan|herb/i.test(lbl);
+            return {
+                id: 'var-opt-' + idx,
+                value: lbl,
+                title: lbl,
+                sub: String(o.description || '').trim(),
+                extra: Number(o.extraPrice || 0),
+                icon: isGreen ? 'fa-leaf' : (/bread|croissant|panini/i.test(lbl) ? 'fa-bread-slice' : 'fa-utensils'),
+                iconClass: isGreen ? 'cs-pref-jain' : 'cs-pref-regular'
+            };
+        }).filter(function (o) { return o.title.length > 0; });
+
+        if (!normalized.length) {
+            $sec.addClass('d-none');
+            $list.empty();
+            return;
         }
 
-        var chosen = item.variant || options[0].value;
-        var hasMatch = options.some(function (o) { return o.value === chosen; });
-        if (!hasMatch) chosen = options[0].value;
+        var chosen = item.variant || normalized[0].value;
+        var hasMatch = normalized.some(function (o) { return o.value === chosen; });
+        if (!hasMatch) chosen = normalized[0].value;
 
         var html = '';
-        options.forEach(function (opt) {
+        normalized.forEach(function (opt) {
             var isChecked = opt.value === chosen;
             var priceTag = opt.extra > 0
                 ? '<span class="cs-extra-price">+' + AppAjax.escapeHtml(item.currency) + opt.extra.toFixed(0) + '</span>'
                 : '<span class="cs-free-tag">Included</span>';
+            var subHtml = opt.sub ? '<span class="cs-radio-sub d-block">' + AppAjax.escapeHtml(opt.sub) + '</span>' : '';
             html +=
                 '<label class="cs-radio-card ' + (isChecked ? 'is-selected' : '') + '" for="' + opt.id + '">' +
                 '<input type="radio" id="' + opt.id + '" name="cs-variant" value="' + AppAjax.escapeHtml(opt.value) + '" data-extra="' + opt.extra.toFixed(2) + '" ' + (isChecked ? 'checked' : '') + ' class="cs-radio-input" autocomplete="off" />' +
                 '<span class="cs-radio-left">' +
                 '<span class="cs-pref-icon ' + opt.iconClass + '" aria-hidden="true"><i class="fa-solid ' + opt.icon + '"></i></span>' +
-                '<span><span class="cs-radio-title d-block">' + AppAjax.escapeHtml(opt.title) + '</span>' +
-                '<span class="cs-radio-sub d-block">' + AppAjax.escapeHtml(opt.sub) + '</span></span>' +
+                '<span><span class="cs-radio-title d-block">' + AppAjax.escapeHtml(opt.title) + '</span>' + subHtml + '</span>' +
                 '</span>' +
                 '<span class="cs-radio-meta">' + priceTag + '<span class="cs-radio-ring" aria-hidden="true"></span></span>' +
                 '</label>';
@@ -185,8 +162,7 @@
             $card.find('[data-pref-pill="' + itemId + '"]').toggleClass('d-none', !(count > 0 && isJain));
 
             var curVar = typeof variant === 'string' ? variant : String($card.attr('data-variant') || '');
-            var varLabel = curVar === 'Sourdough Bread' ? 'Sourdough'
-                : (curVar === 'Red Curry' || curVar === 'Green Curry') ? curVar : '';
+            var varLabel = curVar ? curVar.replace(' Bread', '') : '';
             var $varPill = $card.find('[data-var-pill="' + itemId + '"]');
             $varPill.text(varLabel).toggleClass('d-none', !(count > 0 && varLabel));
         }
@@ -257,6 +233,14 @@
         var existingQty = Number($card.find('.swiggy-step-val').text() || 0);
         var id = Number($card.data('id'));
 
+        var rawOpts = String($card.attr('data-options-json') || '');
+        var parsedOpts = [];
+        if (rawOpts) {
+            try {
+                var arr = JSON.parse(rawOpts);
+                if (Array.isArray(arr)) parsedOpts = arr;
+            } catch (_) { parsedOpts = []; }
+        }
         currentItem = {
             id: id,
             name: String($card.attr('data-name') || ''),
@@ -269,10 +253,9 @@
             showPrep: String($card.attr('data-show-prep')) === '1',
             featured: String($card.attr('data-featured')) === '1',
             supportsJain: String($card.attr('data-supports-jain')) === '1',
-            variantType: String($card.attr('data-variant-type') || ''),
+            optionGroup: String($card.attr('data-option-group') || 'Choose Option'),
+            customOptions: parsedOpts,
             defaultVariant: String($card.attr('data-default-variant') || ''),
-            sourdoughPrice: Number($card.attr('data-sourdough-price') || 50),
-            sourdoughAvailable: String($card.attr('data-sourdough-available')) === '1',
             chipProfile: String($card.attr('data-chip-profile') || 'savory'),
             diet: Number($card.data('diet')),
             dietLabel: String($card.attr('data-diet-label') || 'Veg'),

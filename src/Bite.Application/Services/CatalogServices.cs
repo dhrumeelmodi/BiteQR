@@ -189,6 +189,9 @@ public sealed class FoodItemService : IFoodItemService
                 PreparationMinutes = r.GetInt32("PreparationMinutes", 15),
                 IsAvailable = r.GetBoolean("IsAvailable"),
                 IsFeatured = r.GetBoolean("IsFeatured"),
+                SupportsJain = r.GetBoolean("SupportsJain"),
+                OptionGroupName = r.GetNullableString("OptionGroupName"),
+                CustomOptionsJson = r.GetNullableString("CustomOptionsJson"),
                 DisplayOrder = r.GetInt32("DisplayOrder"),
                 IsActive = true
             }).ToList()
@@ -224,6 +227,12 @@ public sealed class FoodItemService : IFoodItemService
             return ApiResponse<FoodItemDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
         }
 
+        var (cleanGroup, cleanJson, optError) = SanitizeCustomOptions(request.OptionGroupName, request.CustomOptionsJson);
+        if (optError is not null)
+        {
+            return ApiResponse<FoodItemDto>.Fail(optError, ErrorCodes.ValidationFailed);
+        }
+
         var result = await _db.ExecuteNonQueryAsync("sp_FoodItem_Create",
         [
             DbParam.In("p_RestaurantId", request.RestaurantId),
@@ -237,6 +246,9 @@ public sealed class FoodItemService : IFoodItemService
             DbParam.In("p_PreparationMinutes", request.PreparationMinutes),
             DbParam.In("p_IsAvailable", request.IsAvailable ? 1 : 0),
             DbParam.In("p_IsFeatured", request.IsFeatured ? 1 : 0),
+            DbParam.In("p_SupportsJain", request.SupportsJain ? 1 : 0),
+            DbParam.In("p_OptionGroupName", cleanGroup),
+            DbParam.In("p_CustomOptionsJson", cleanJson),
             DbParam.In("p_DisplayOrder", request.DisplayOrder),
             DbParam.In("p_IsActive", request.IsActive ? 1 : 0),
             DbParam.Out("p_NewFoodItemId", DbType.Int32)
@@ -256,6 +268,12 @@ public sealed class FoodItemService : IFoodItemService
             return ApiResponse<FoodItemDto>.Fail("Please fix the validation errors.", ErrorCodes.ValidationFailed, errors);
         }
 
+        var (cleanGroup, cleanJson, optError) = SanitizeCustomOptions(request.OptionGroupName, request.CustomOptionsJson);
+        if (optError is not null)
+        {
+            return ApiResponse<FoodItemDto>.Fail(optError, ErrorCodes.ValidationFailed);
+        }
+
         await _db.ExecuteNonQueryAsync("sp_FoodItem_Update",
         [
             DbParam.In("p_RestaurantId", request.RestaurantId),
@@ -270,6 +288,9 @@ public sealed class FoodItemService : IFoodItemService
             DbParam.In("p_PreparationMinutes", request.PreparationMinutes),
             DbParam.In("p_IsAvailable", request.IsAvailable ? 1 : 0),
             DbParam.In("p_IsFeatured", request.IsFeatured ? 1 : 0),
+            DbParam.In("p_SupportsJain", request.SupportsJain ? 1 : 0),
+            DbParam.In("p_OptionGroupName", cleanGroup),
+            DbParam.In("p_CustomOptionsJson", cleanJson),
             DbParam.In("p_DisplayOrder", request.DisplayOrder),
             DbParam.In("p_IsActive", request.IsActive ? 1 : 0)
         ], cancellationToken).ConfigureAwait(false);
@@ -312,6 +333,58 @@ public sealed class FoodItemService : IFoodItemService
         return errors;
     }
 
+    private static (string? GroupName, string? Json, string? Error) SanitizeCustomOptions(string? groupName, string? rawJson)
+    {
+        if (string.IsNullOrWhiteSpace(rawJson))
+        {
+            return (null, null, null);
+        }
+
+        List<FoodItemOptionDto>? parsed;
+        try
+        {
+            parsed = System.Text.Json.JsonSerializer.Deserialize<List<FoodItemOptionDto>>(
+                rawJson,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch
+        {
+            return (null, null, "Additional options format is invalid.");
+        }
+
+        var cleaned = (parsed ?? [])
+            .Where(o => !string.IsNullOrWhiteSpace(o.Label))
+            .Take(15)
+            .Select(o => new FoodItemOptionDto
+            {
+                Label = o.Label.Trim().Length > 60 ? o.Label.Trim()[..60] : o.Label.Trim(),
+                ExtraPrice = Math.Clamp(CurrencyHelper.RoundMoney(o.ExtraPrice), 0m, 100_000m),
+                Description = string.IsNullOrWhiteSpace(o.Description)
+                    ? null
+                    : (o.Description.Trim().Length > 100 ? o.Description.Trim()[..100] : o.Description.Trim())
+            })
+            .ToList();
+
+        if (cleaned.Count == 0)
+        {
+            return (null, null, null);
+        }
+
+        var grp = string.IsNullOrWhiteSpace(groupName) ? "Choose Option" : groupName.Trim();
+        if (grp.Length > 80) grp = grp[..80];
+
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            cleaned,
+            new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
+
+        if (json.Length > 2000)
+        {
+            return (null, null, "Too many additional option details. Please shorten descriptions.");
+        }
+
+        return (grp, json, null);
+    }
+
     private static FoodItemDto MapFoodItem(Dictionary<string, object?> r) => new()
     {
         FoodItemId = r.GetInt32("FoodItemId"),
@@ -327,6 +400,9 @@ public sealed class FoodItemService : IFoodItemService
         PreparationMinutes = r.GetInt32("PreparationMinutes", 15),
         IsAvailable = r.GetBoolean("IsAvailable"),
         IsFeatured = r.GetBoolean("IsFeatured"),
+        SupportsJain = r.GetBoolean("SupportsJain"),
+        OptionGroupName = r.GetNullableString("OptionGroupName"),
+        CustomOptionsJson = r.GetNullableString("CustomOptionsJson"),
         DisplayOrder = r.GetInt32("DisplayOrder"),
         IsActive = r.GetBoolean("IsActive")
     };

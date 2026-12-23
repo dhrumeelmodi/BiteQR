@@ -104,7 +104,29 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3" style="background:var(--color-bg);border-color:var(--color-border)!important;">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <div>
+                                        <div class="fw-semibold small text-dark">
+                                            <i class="fa-solid fa-sliders text-teal me-1" aria-hidden="true"></i>Additional Options / Variants <span class="text-muted fw-normal">(Optional)</span>
+                                        </div>
+                                        <div class="form-text mt-0">e.g. Red Curry / Green Curry (₹0), or White Jumbo / Panini (₹0) &amp; Sourdough Bread (+₹50).</div>
+                                    </div>
+                                    <button type="button" id="btn-add-option-row" class="btn btn-outline-teal btn-sm">
+                                        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add Option
+                                    </button>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="item-option-group" class="form-label small fw-semibold mb-1">Option Group Title</label>
+                                    <input id="item-option-group" type="text" class="form-control form-control-sm" maxlength="80" placeholder="e.g. Choose Curry Base or Choose Bread" autocomplete="off" />
+                                </div>
+                                <div id="item-options-list" class="d-flex flex-column gap-2"></div>
+                                <div id="item-options-empty" class="small text-muted py-1">No additional options configured for this item.</div>
+                            </div>
+                        </div>
                         <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="item-supports-jain" autocomplete="off" /><label class="form-check-label" for="item-supports-jain">Jain Option (Regular / Jain)</label></div>
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="item-available" checked autocomplete="off" /><label class="form-check-label" for="item-available">Available Now</label></div>
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="item-featured" autocomplete="off" /><label class="form-check-label" for="item-featured">Featured / Popular</label></div>
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="item-active" checked autocomplete="off" /><label class="form-check-label" for="item-active">Active</label></div>

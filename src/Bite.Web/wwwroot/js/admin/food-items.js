@@ -26,6 +26,59 @@
         }
     }
 
+    function buildOptionRow(opt) {
+        var label = AppAjax.escapeHtml((opt && opt.label) || '');
+        var extra = (opt && typeof opt.extraPrice === 'number') ? opt.extraPrice : 0;
+        var desc = AppAjax.escapeHtml((opt && opt.description) || '');
+        return '<div class="item-opt-row border rounded-3 p-2 bg-white">' +
+            '<div class="row g-2 align-items-center">' +
+            '<div class="col-7 col-md-4"><input type="text" class="form-control form-control-sm opt-label" maxlength="60" placeholder="Option name (e.g. Red Curry)" value="' + label + '" autocomplete="off" /></div>' +
+            '<div class="col-5 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text">₹</span><input type="number" class="form-control form-control-sm opt-extra" step="0.01" min="0" max="100000" value="' + extra + '" autocomplete="off" /></div></div>' +
+            '<div class="col-10 col-md-5"><input type="text" class="form-control form-control-sm opt-desc" maxlength="100" placeholder="Short description (optional)" value="' + desc + '" autocomplete="off" /></div>' +
+            '<div class="col-2 col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-opt-row" aria-label="Remove option"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>' +
+            '</div></div>';
+    }
+
+    function syncOptionsEmptyState() {
+        var count = $('#item-options-list .item-opt-row').length;
+        $('#item-options-empty').toggleClass('d-none', count > 0);
+    }
+
+    function setOptionsEditor(groupName, rawJson) {
+        $('#item-option-group').val(groupName || '');
+        var $list = $('#item-options-list').empty();
+        var opts = [];
+        if (rawJson) {
+            try {
+                var parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+                if (Array.isArray(parsed)) opts = parsed;
+            } catch (_) { opts = []; }
+        }
+        opts.forEach(function (o) { $list.append(buildOptionRow(o)); });
+        syncOptionsEmptyState();
+    }
+
+    function collectOptionsPayload() {
+        var opts = [];
+        $('#item-options-list .item-opt-row').each(function () {
+            var $row = $(this);
+            var label = ($row.find('.opt-label').val() || '').trim();
+            if (!label) return;
+            var extra = Number($row.find('.opt-extra').val() || 0);
+            if (!isFinite(extra) || extra < 0) extra = 0;
+            var desc = ($row.find('.opt-desc').val() || '').trim();
+            opts.push({
+                label: label,
+                extraPrice: extra,
+                description: desc || null
+            });
+        });
+        return {
+            optionGroupName: opts.length ? (($('#item-option-group').val() || '').trim() || 'Choose Option') : null,
+            customOptionsJson: opts.length ? JSON.stringify(opts) : null
+        };
+    }
+
     function loadCategories() {
         return AppAjax.postJson('/FoodCategories/List', {}, { silent: true }).done(function (res) {
             var cats = (res && res.data) || [];
@@ -58,8 +111,18 @@
                 var videoChip = i.videoPath
                     ? ' <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill ms-1" style="font-size:0.66rem;" title="Has recipe video"><i class="fa-solid fa-play me-1" aria-hidden="true"></i>Video</span>'
                     : '';
+                var jainChip = i.supportsJain
+                    ? ' <span class="badge bg-success-subtle border rounded-pill ms-1" style="font-size:0.66rem;" title="Regular & Jain options">Jain</span>'
+                    : '';
+                var optCount = 0;
+                if (i.customOptionsJson) {
+                    try { var arr = JSON.parse(i.customOptionsJson); if (Array.isArray(arr)) optCount = arr.length; } catch (_) { }
+                }
+                var optChip = optCount > 0
+                    ? ' <span class="badge bg-secondary-subtle border rounded-pill ms-1" style="font-size:0.66rem;" title="Additional options configured">' + optCount + ' opt</span>'
+                    : '';
                 return '<tr>' +
-                    '<td class="mobile-card-title"><div class="d-flex align-items-center gap-3"><img src="' + img + '" alt="" class="item-thumb rounded-3 border flex-shrink-0" /><div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">' + AppAjax.escapeHtml(i.itemName) + videoChip + '</div><div class="small text-muted">~' + i.preparationMinutes + ' mins &bull; ' + AppAjax.escapeHtml(i.categoryName) + '</div></div><div class="d-md-none fw-bold text-teal tabular-nums flex-shrink-0">' + AppAjax.formatCurrency(i.price) + '</div></div></td>' +
+                    '<td class="mobile-card-title"><div class="d-flex align-items-center gap-3"><img src="' + img + '" alt="" class="item-thumb rounded-3 border flex-shrink-0" /><div class="flex-grow-1 min-w-0"><div class="fw-bold text-truncate">' + AppAjax.escapeHtml(i.itemName) + videoChip + jainChip + optChip + '</div><div class="small text-muted">~' + i.preparationMinutes + ' mins &bull; ' + AppAjax.escapeHtml(i.categoryName) + '</div></div><div class="d-md-none fw-bold text-teal tabular-nums flex-shrink-0">' + AppAjax.formatCurrency(i.price) + '</div></div></td>' +
                     '<td data-label="Category" class="d-none d-md-table-cell">' + AppAjax.escapeHtml(i.categoryName) + '</td>' +
                     '<td data-label="Type">' + AppAjax.dietBadge(i.foodType) + '</td>' +
                     '<td data-label="Price" class="text-end fw-semibold d-none d-md-table-cell tabular-nums">' + AppAjax.formatCurrency(i.price) + '</td>' +
@@ -90,7 +153,8 @@
             $('#item-type').val('1');
             $('#item-prep').val('15');
             $('#item-available,#item-active').prop('checked', true);
-            $('#item-featured').prop('checked', false);
+            $('#item-featured,#item-supports-jain').prop('checked', false);
+            setOptionsEditor('', '');
             modal.show();
         });
 
@@ -110,7 +174,9 @@
             $('#item-preview').attr('src', i.imagePath || '/assets/images/food-main.svg');
             $('#item-available').prop('checked', i.isAvailable);
             $('#item-featured').prop('checked', i.isFeatured);
+            $('#item-supports-jain').prop('checked', !!i.supportsJain);
             $('#item-active').prop('checked', i.isActive);
+            setOptionsEditor(i.optionGroupName || '', i.customOptionsJson || '');
             $('#item-file,#item-video-file').val('');
             setVideoPreview(i.videoPath || '');
             modal.show();
@@ -179,8 +245,24 @@
             if (player) player.pause();
         });
 
+        $('#btn-add-option-row').on('click', function () {
+            if ($('#item-options-list .item-opt-row').length >= 15) {
+                AppAjax.showAlert('Maximum 15 options per item.', 'warning');
+                return;
+            }
+            $('#item-options-list').append(buildOptionRow({ label: '', extraPrice: 0, description: '' }));
+            syncOptionsEmptyState();
+            $('#item-options-list .item-opt-row:last .opt-label').trigger('focus');
+        });
+
+        $(document).on('click', '.btn-remove-opt-row', function () {
+            $(this).closest('.item-opt-row').remove();
+            syncOptionsEmptyState();
+        });
+
         $('#item-form').on('submit', function (e) {
             e.preventDefault();
+            var optPayload = collectOptionsPayload();
             AppAjax.postJson('/FoodItems/Save', {
                 foodItemId: Number($('#item-id').val()),
                 categoryId: Number($('#item-category').val()),
@@ -193,6 +275,9 @@
                 videoPath: $('#item-video-path').val().trim() || null,
                 isAvailable: $('#item-available').is(':checked'),
                 isFeatured: $('#item-featured').is(':checked'),
+                supportsJain: $('#item-supports-jain').is(':checked'),
+                optionGroupName: optPayload.optionGroupName,
+                customOptionsJson: optPayload.customOptionsJson,
                 isActive: $('#item-active').is(':checked'),
                 displayOrder: 0
             }).done(function (res) {

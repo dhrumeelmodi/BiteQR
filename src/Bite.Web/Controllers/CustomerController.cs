@@ -153,52 +153,45 @@ public sealed class CustomerController : Controller
 
         var cart = GetCart();
         var existing = cart.FirstOrDefault(c => c.FoodItemId == request.FoodItemId);
-        var normalizedPref = string.Equals(request.Preference?.Trim(), "Jain", StringComparison.OrdinalIgnoreCase)
+        // Only allow Jain preference when admin enabled SupportsJain for this dish
+        var normalizedPref = menuItem.SupportsJain && string.Equals(request.Preference?.Trim(), "Jain", StringComparison.OrdinalIgnoreCase)
             ? "Jain"
-            : (request.Preference is null ? null : "Regular");
+            : (request.Preference is null ? (menuItem.SupportsJain ? null : "Regular") : "Regular");
         var normalizedNote = request.CookingRequest is null
             ? null
             : (string.IsNullOrWhiteSpace(request.CookingRequest)
                 ? string.Empty
                 : request.CookingRequest.Trim()[..Math.Min(request.CookingRequest.Trim().Length, 140)]);
 
-        // Authoritative variant & extra-price resolution (never trust client-supplied prices)
+        // Authoritative variant & extra-price resolution from database CustomOptionsJson
         string? resolvedVariant = existing?.Variant;
         decimal resolvedExtraPrice = existing?.ExtraPrice ?? 0m;
-        var isBreadAffairs = string.Equals(menuItem.CategoryName, "Bread Affairs", StringComparison.OrdinalIgnoreCase)
-                             && !string.Equals(menuItem.ItemName, SourdoughAddonName, StringComparison.OrdinalIgnoreCase);
-        var isThaiCurry = menuItem.ItemName.Contains("Thai Curry", StringComparison.OrdinalIgnoreCase);
+        var itemOptions = ParseItemOptions(menuItem.CustomOptionsJson);
 
         if (request.Variant is not null || existing is null)
         {
-            var reqVar = request.Variant?.Trim() ?? string.Empty;
-            if (isBreadAffairs)
+            if (itemOptions.Count > 0)
             {
-                if (string.Equals(reqVar, "Sourdough Bread", StringComparison.OrdinalIgnoreCase))
+                var reqVar = request.Variant?.Trim() ?? string.Empty;
+                var matchedOpt = itemOptions.FirstOrDefault(o =>
+                    string.Equals(o.Label.Trim(), reqVar, StringComparison.OrdinalIgnoreCase)) ?? itemOptions[0];
+
+                if (string.Equals(matchedOpt.Label, "Sourdough Bread", StringComparison.OrdinalIgnoreCase))
                 {
                     var sourdoughAddon = menuRes.Data.Items.FirstOrDefault(i =>
                         string.Equals(i.ItemName, SourdoughAddonName, StringComparison.OrdinalIgnoreCase));
-                    if (sourdoughAddon is null || !sourdoughAddon.IsAvailable)
+                    if (sourdoughAddon is not null && !sourdoughAddon.IsAvailable)
                     {
                         return BadRequest(ApiResponse.Fail("Sourdough bread upgrade is currently unavailable.", ErrorCodes.ItemUnavailable));
                     }
-                    resolvedVariant = "Sourdough Bread";
-                    resolvedExtraPrice = sourdoughAddon.Price;
+                    resolvedVariant = matchedOpt.Label;
+                    resolvedExtraPrice = sourdoughAddon is not null ? sourdoughAddon.Price : matchedOpt.ExtraPrice;
                 }
                 else
                 {
-                    resolvedVariant = menuItem.ItemName.Contains("Croissant", StringComparison.OrdinalIgnoreCase)
-                        ? "Classic Croissant"
-                        : "White Jumbo / Panini";
-                    resolvedExtraPrice = 0m;
+                    resolvedVariant = matchedOpt.Label;
+                    resolvedExtraPrice = matchedOpt.ExtraPrice;
                 }
-            }
-            else if (isThaiCurry)
-            {
-                resolvedVariant = string.Equals(reqVar, "Green Curry", StringComparison.OrdinalIgnoreCase)
-                    ? "Green Curry"
-                    : "Red Curry";
-                resolvedExtraPrice = 0m;
             }
             else
             {
@@ -451,6 +444,22 @@ public sealed class CustomerController : Controller
         }
 
         return View(res.Data);
+    }
+
+    private static List<FoodItemOptionDto> ParseItemOptions(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return [];
+        try
+        {
+            var list = System.Text.Json.JsonSerializer.Deserialize<List<FoodItemOptionDto>>(
+                json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            return (list ?? []).Where(o => !string.IsNullOrWhiteSpace(o.Label)).ToList();
+        }
+        catch
+        {
+            return [];
+        }
     }
 
     private List<CartLineItem> GetCart() =>
