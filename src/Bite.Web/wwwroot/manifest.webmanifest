@@ -1,0 +1,16 @@
+{
+  "name": "Bite — Table Ordering & Admin",
+  "short_name": "Bite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EC",
+  "theme_color": "#0B6E66",
+  "icons": [
+    {
+      "src": "/assets/images/restaurant-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+

@@ -72,7 +72,7 @@ public sealed class WebSecurityHeadersMiddleware
             h.Remove("Server");
             h.Remove("X-Powered-By");
             h["X-Content-Type-Options"] = "nosniff";
-            h["X-Frame-Options"] = "DENY";
+            h["X-Frame-Options"] = "SAMEORIGIN";
             h["Referrer-Policy"] = "no-referrer";
             h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
             h["Content-Security-Policy"] =
@@ -83,7 +83,8 @@ public sealed class WebSecurityHeadersMiddleware
                 "media-src 'self' blob:; " +
                 "font-src 'self' data:; " +
                 "connect-src 'self'; " +
-                "frame-ancestors 'none'; " +
+                "frame-src 'self'; " +
+                "frame-ancestors 'self'; " +
                 "base-uri 'self'; " +
                 "form-action 'self';";
             return Task.CompletedTask;

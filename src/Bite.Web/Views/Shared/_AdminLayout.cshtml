@@ -25,6 +25,7 @@
     <title>@ViewData["Title"] - Admin Console</title>
     <link rel="icon" type="image/svg+xml" href="@logoPath" />
     <link rel="apple-touch-icon" href="@logoPath" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
     <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
     <link rel="stylesheet" href="/assets/css/tokens.css" />
@@ -122,6 +123,9 @@
                         <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
                         <span class="ah-btn-label-full">API Health</span>
                         <span class="ah-btn-label-short">Health</span>
+                    </button>
+                    <button type="button" class="btn-fullscreen-toggle d-print-none" data-fullscreen-toggle aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
                     </button>
                     <span class="live-indicator d-none d-sm-inline-flex align-items-center gap-2">
                         <span class="live-dot" aria-hidden="true"></span>Live
@@ -273,6 +277,7 @@
     <script src="/assets/js/glass-alert.js"></script>
     <script src="/assets/js/glass-select.js"></script>
     <script src="/assets/js/pwd-guard.js"></script>
+    <script src="/assets/js/fullscreen-toggle.js"></script>
     <script src="/assets/js/app-ajax.js"></script>
     <script src="/js/admin/admin-shell.js"></script>
     <script src="/js/admin/api-health.js"></script>

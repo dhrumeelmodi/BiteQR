@@ -809,6 +809,51 @@ input[data-no-copy-paste="1"] {
     -webkit-touch-callout: none;
 }
 
+/* Enter / Exit Fullscreen Frosted-Glass Toggle Button */
+.btn-fullscreen-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--glass-specular);
+    color: var(--color-text);
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.btn-fullscreen-toggle:hover {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary-ink);
+}
+.btn-fullscreen-toggle:active {
+    transform: scale(0.93);
+}
+.btn-fullscreen-toggle.is-fullscreen {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+@media (max-width: 359.98px) {
+    .btn-fullscreen-toggle {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        font-size: 13px;
+    }
+}
+
 /* Reusable Live Password Policy Checklist */
 .pwd-checklist {
     list-style: none;

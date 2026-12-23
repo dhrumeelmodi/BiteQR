@@ -60,7 +60,7 @@ public sealed class AuthService : IAuthService
         var restaurantId = row.GetInt32("RestaurantId");
         var lockoutEnd = row.GetNullableDateTime("LockoutEndUtc");
 
-        if (lockoutEnd.HasValue && lockoutEnd.Value > DateTime.UtcNow)
+        if (_jwtSettings.LockoutMinutes > 0 && lockoutEnd.HasValue && lockoutEnd.Value > DateTime.UtcNow)
         {
             var remainingMins = Math.Max(1, (int)Math.Ceiling((lockoutEnd.Value - DateTime.UtcNow).TotalMinutes));
             return ApiResponse<AdminLoginResponseDto>.Fail(
@@ -71,12 +71,15 @@ public sealed class AuthService : IAuthService
         var storedHash = row.GetString("PasswordHash");
         if (!_passwordHasher.Verify(request.Password, storedHash))
         {
-            await _db.ExecuteNonQueryAsync("sp_Admin_RecordFailedLogin",
-            [
-                DbParam.In("p_AdminUserId", adminUserId),
-                DbParam.In("p_MaxAttempts", _jwtSettings.MaxFailedLoginAttempts),
-                DbParam.In("p_LockoutMinutes", _jwtSettings.LockoutMinutes)
-            ], cancellationToken).ConfigureAwait(false);
+            if (_jwtSettings.MaxFailedLoginAttempts > 0 && _jwtSettings.LockoutMinutes > 0)
+            {
+                await _db.ExecuteNonQueryAsync("sp_Admin_RecordFailedLogin",
+                [
+                    DbParam.In("p_AdminUserId", adminUserId),
+                    DbParam.In("p_MaxAttempts", _jwtSettings.MaxFailedLoginAttempts),
+                    DbParam.In("p_LockoutMinutes", _jwtSettings.LockoutMinutes)
+                ], cancellationToken).ConfigureAwait(false);
+            }
 
             await _audit.LogAsync(restaurantId, adminUserId, "Admin", "LOGIN_FAILED_PASSWORD", "AdminUser", adminUserId.ToString(), correlationId, request.ClientIpAddress, null, cancellationToken);
             return ApiResponse<AdminLoginResponseDto>.Fail("Invalid credentials.", ErrorCodes.InvalidCredentials, correlationId: correlationId);

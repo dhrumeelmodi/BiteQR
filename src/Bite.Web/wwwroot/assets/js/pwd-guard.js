@@ -1,12 +1,25 @@
 /* Strict Password Clipboard Guard (100% offline, zero dependencies, CSP-safe)
    Blocks copy, cut, paste, drag/drop, context menu, Ctrl/Cmd+C/V/X, Shift+Insert,
-   and mobile clipboard paste chips on ALL password fields (even when eye-toggled). */
+   and mobile clipboard paste chips on ALL password fields (even when eye-toggled),
+   and displays a clear warning toast + inline validation message. */
 (function () {
     'use strict';
+
+    var BLOCK_MSG = 'Copy and paste are not allowed in password fields.';
+    var lastAlertAt = 0;
 
     function isGuardedField(el) {
         return !!(el && el.nodeType === 1 && el.tagName === 'INPUT' &&
             (el.type === 'password' || el.getAttribute('data-no-copy-paste') === '1'));
+    }
+
+    function notifyBlocked() {
+        var now = Date.now();
+        if (now - lastAlertAt < 1200) return;
+        lastAlertAt = now;
+        if (window.GlassAlert && typeof window.GlassAlert.warning === 'function') {
+            window.GlassAlert.warning(BLOCK_MSG, { title: 'Not Allowed', duration: 2800 });
+        }
     }
 
     function markPasswordFields(root) {
@@ -23,6 +36,9 @@
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        if (e.type !== 'dragover' && e.type !== 'dragstart') {
+            notifyBlocked();
+        }
         return false;
     }
 
@@ -52,7 +68,7 @@
         mo.observe(document.documentElement, { childList: true, subtree: true });
     }
 
-    // Also tag the field right before focus or toggle clicks so type="text" eye toggle stays guarded
+    // Tag the field right before focus so toggling type="text" via eye button stays guarded
     document.addEventListener('focusin', function (e) {
         if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'password') {
             e.target.setAttribute('data-no-copy-paste', '1');
@@ -71,6 +87,7 @@
         if (t === 'insertFromPaste' || t === 'insertFromPasteAsQuotation' || t === 'insertFromDrop' || t === 'deleteByCut') {
             e.preventDefault();
             e.stopPropagation();
+            notifyBlocked();
         }
     }, true);
 
@@ -82,13 +99,14 @@
         if (isMod && (key === 'c' || key === 'v' || key === 'x')) {
             e.preventDefault();
             e.stopPropagation();
+            notifyBlocked();
             return false;
         }
         if ((e.shiftKey || e.ctrlKey) && key === 'insert') {
             e.preventDefault();
             e.stopPropagation();
+            notifyBlocked();
             return false;
         }
     }, true);
 })();
-

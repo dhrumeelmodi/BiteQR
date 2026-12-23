@@ -50,15 +50,6 @@
                 <p class="login-subheading mb-0">Manage orders, tables and menus.</p>
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-            {
-                <div class="d-flex align-items-start gap-2 rounded-3 p-3 mb-3 small" role="alert"
-                     style="background:var(--color-danger-soft);color:var(--color-danger);border:1px solid var(--color-danger);">
-                    <i class="fa-solid fa-circle-exclamation mt-1" aria-hidden="true"></i>
-                    <span>@Model.ErrorMessage</span>
-                </div>
-            }
-
             <form action="/Admin/Login" method="post" autocomplete="off" id="admin-login-form" novalidate>
                 @Html.AntiForgeryToken()
 

@@ -21,6 +21,7 @@
     <title>@ViewData["Title"] - @brand.Name</title>
     <link rel="icon" type="image/svg+xml" href="@logoPath" />
     <link rel="apple-touch-icon" href="@logoPath" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
     <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
     <link rel="stylesheet" href="/assets/css/tokens.css" />
@@ -48,15 +49,29 @@
             {
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     @await RenderSectionAsync("HeaderActions", required: false)
+                    <button type="button" class="btn-fullscreen-toggle d-print-none" data-fullscreen-toggle aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                    </button>
                 </div>
             }
             else if (!isCustomerFlow)
             {
                 <nav aria-label="Primary navigation" class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <button type="button" class="btn-fullscreen-toggle d-print-none" data-fullscreen-toggle aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                    </button>
                     <a href="/Admin/Login" class="btn btn-outline-teal btn-sm px-3">
                         <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Admin Portal
                     </a>
                 </nav>
+            }
+            else
+            {
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <button type="button" class="btn-fullscreen-toggle d-print-none" data-fullscreen-toggle aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                    </button>
+                </div>
             }
         </div>
     </header>
@@ -92,6 +107,7 @@
     <script src="/assets/js/glass-alert.js"></script>
     <script src="/assets/js/glass-select.js"></script>
     <script src="/assets/js/pwd-guard.js"></script>
+    <script src="/assets/js/fullscreen-toggle.js"></script>
     <script src="/assets/js/app-ajax.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

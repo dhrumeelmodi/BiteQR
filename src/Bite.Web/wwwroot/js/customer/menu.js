@@ -75,12 +75,23 @@
     }
 
     function openJumpSheet() {
+        var backdrop = document.getElementById('zm-jump-backdrop');
+        if (backdrop) backdrop.removeAttribute('inert');
         $('#zm-jump-backdrop').addClass('is-open').attr('aria-hidden', 'false');
         $('#zm-jump-fab').attr('aria-expanded', 'true');
     }
 
     function closeJumpSheet() {
+        var backdrop = document.getElementById('zm-jump-backdrop');
+        var fab = document.getElementById('zm-jump-fab');
+        if (backdrop && document.activeElement && backdrop.contains(document.activeElement)) {
+            if (typeof document.activeElement.blur === 'function') document.activeElement.blur();
+            if (fab && typeof fab.focus === 'function') {
+                try { fab.focus({ preventScroll: true }); } catch (_) { }
+            }
+        }
         $('#zm-jump-backdrop').removeClass('is-open').attr('aria-hidden', 'true');
+        if (backdrop) backdrop.setAttribute('inert', '');
         $('#zm-jump-fab').attr('aria-expanded', 'false');
     }
 
@@ -349,6 +360,8 @@
         var body = document.querySelector('#cs-sheet-panel .cs-body');
         if (body) body.scrollTop = 0;
 
+        var backdropEl = document.getElementById('customise-backdrop');
+        if (backdropEl) backdropEl.removeAttribute('inert');
         $('#customise-backdrop').attr('aria-hidden', 'false').addClass('is-open');
         $('body').css('overflow', 'hidden');
         window.setTimeout(function () { $('#cs-close-btn').trigger('focus'); }, 60);
@@ -357,15 +370,20 @@
     function closeCustomiseSheet() {
         var $backdrop = $('#customise-backdrop');
         if (!$backdrop.hasClass('is-open')) return;
+        var backdropEl = $backdrop[0];
+        if (backdropEl && document.activeElement && backdropEl.contains(document.activeElement)) {
+            if (typeof document.activeElement.blur === 'function') document.activeElement.blur();
+        }
+        if (lastFocusEl && typeof lastFocusEl.focus === 'function') {
+            try { lastFocusEl.focus({ preventScroll: true }); } catch (_) { }
+        }
         $backdrop.removeClass('is-open').attr('aria-hidden', 'true');
+        if (backdropEl) backdropEl.setAttribute('inert', '');
         $('body').css('overflow', '');
         if (heroVideo) {
             try { heroVideo.pause(); } catch (_) { }
             heroVideo.removeAttribute('src');
             heroVideo.load();
-        }
-        if (lastFocusEl && typeof lastFocusEl.focus === 'function') {
-            try { lastFocusEl.focus(); } catch (_) { }
         }
     }
 
