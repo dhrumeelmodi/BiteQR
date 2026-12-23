@@ -15,7 +15,7 @@ public static partial class ValidationPatterns
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled | RegexOptions.IgnoreCase)]
     public static partial Regex EmailRegex();
 
-    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9\s\.\-']{1,99}$", RegexOptions.Compiled)]
+    [GeneratedRegex(@"^[A-Za-z][A-Za-z\s\.\-']{1,99}$", RegexOptions.Compiled)]
     public static partial Regex PersonNameRegex();
 
     [GeneratedRegex(@"^\d{4,8}$", RegexOptions.Compiled)]
@@ -52,7 +52,7 @@ public static class MobileNormalizer
     }
 
     public static bool IsValid(string? normalized) =>
-        !string.IsNullOrWhiteSpace(normalized) && ValidationPatterns.GeneralMobileRegex().IsMatch(normalized);
+        !string.IsNullOrWhiteSpace(normalized) && ValidationPatterns.IndianMobileRegex().IsMatch(normalized);
 
     public static string Mask(string? mobile)
     {

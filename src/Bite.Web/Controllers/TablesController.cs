@@ -127,6 +127,7 @@ public sealed class TablesController : AdminControllerBase
     }
 
     [HttpGet("/Tables/PrintQr/{id:int}")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> PrintQr(int id, CancellationToken ct)
     {
         var guard = EnsureAdminToken();
@@ -167,11 +168,12 @@ public sealed class TablesController : AdminControllerBase
             FloorZone = table.FloorZone,
             Version = table.ActiveQrVersion ?? 1,
             QrUrl = qrUrl,
-            QrImageDataUri = _qrImageService.GeneratePngDataUri(qrUrl, 420)
+            QrImageDataUri = _qrImageService.GeneratePngDataUri(qrUrl, 520)
         });
     }
 
     [HttpGet("/Tables/DownloadQr/{id:int}")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> DownloadQr(int id, CancellationToken ct)
     {
         var guard = EnsureAdminToken();
@@ -188,7 +190,7 @@ public sealed class TablesController : AdminControllerBase
             return RedirectToAction(nameof(Index));
         }
 
-        var png = _qrImageService.GeneratePng(BuildQrUrl(res.Data.QrToken), 640);
+        var png = _qrImageService.GeneratePng(BuildQrUrl(res.Data.QrToken), 760);
         return File(png, "image/png", $"QR-Table-{res.Data.TableNumber}-v{res.Data.ActiveQrVersion ?? 1}.png");
     }
 

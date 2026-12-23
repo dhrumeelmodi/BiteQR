@@ -31,17 +31,20 @@ public sealed class NoCacheMiddleware
             || path.StartsWith("/guide", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/account", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/auditlogs", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/customer/menu", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/customer/checkout", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/customer/orderconfirmation", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/customer/cart", StringComparison.OrdinalIgnoreCase);
+            || path.StartsWith("/customer/cart", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/m/", StringComparison.OrdinalIgnoreCase);
 
         if (requiresNoCache)
         {
             context.Response.OnStarting(() =>
             {
-                context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private";
+                context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0, private, proxy-revalidate";
                 context.Response.Headers["Pragma"] = "no-cache";
-                context.Response.Headers["Expires"] = "0";
+                context.Response.Headers["Expires"] = "-1";
+                context.Response.Headers["Surrogate-Control"] = "no-store";
                 context.Response.Headers["Vary"] = "Cookie";
                 return Task.CompletedTask;
             });

@@ -32,18 +32,18 @@
                     <div class="mb-3">
                         <label for="customerName" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
                         <input id="customerName" name="customerName" type="text" class="form-control"
-                               value="@ViewData["VerifiedName"]" maxlength="100" required autocomplete="off"
-                               placeholder="Enter your full name" />
-                        <div class="invalid-feedback">Please enter your full name.</div>
+                               value="@ViewData["VerifiedName"]" minlength="2" maxlength="100" required autocomplete="off"
+                               placeholder="Enter your full name (letters only)" pattern="[A-Za-z][A-Za-z .'\-]{1,99}" />
+                        <div class="invalid-feedback">Full name must contain letters only (no numbers).</div>
                     </div>
 
                     <div class="mb-3">
                         <label for="mobileNumber" class="form-label fw-semibold">Mobile Number <span class="text-danger">*</span></label>
-                        <input id="mobileNumber" name="mobileNumber" type="tel" class="form-control"
-                               value="@ViewData["VerifiedMobile"]" maxlength="15" required autocomplete="off"
-                               placeholder="10-digit mobile number" inputmode="numeric" />
-                        <div class="form-text">Used so our staff can reach you regarding your order if needed.</div>
-                        <div class="invalid-feedback">Please enter a valid 10 to 15 digit mobile number.</div>
+                        <input id="mobileNumber" name="mobileNumber" type="tel" class="form-control font-mono-num"
+                               value="@ViewData["VerifiedMobile"]" maxlength="10" minlength="10" required autocomplete="off"
+                               placeholder="10-digit mobile number (e.g. 9825012345)" inputmode="numeric" pattern="[6-9][0-9]{9}" />
+                        <div class="form-text">Enter a valid 10-digit Indian mobile number (no country code needed).</div>
+                        <div class="invalid-feedback">Please enter a valid 10-digit mobile number starting with 6-9.</div>
                     </div>
 
                     <div class="mb-3">

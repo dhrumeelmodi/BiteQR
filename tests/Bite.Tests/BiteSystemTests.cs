@@ -116,6 +116,9 @@ public sealed class SecurityAndCryptoTests
     [Theory]
     [InlineData("9825012345", "9825012345", true)]
     [InlineData("+91 98250-12345", "9825012345", true)]
+    [InlineData("09825012345", "9825012345", true)]
+    [InlineData("653269568555", "653269568555", false)]
+    [InlineData("1234567890", "1234567890", false)]
     [InlineData("12345", "12345", false)]
     [InlineData("abcdefghij", "", false)]
     public void MobileNormalizer_ValidatesCorrectly(string input, string expected, bool expectedValid)
@@ -123,6 +126,17 @@ public sealed class SecurityAndCryptoTests
         var normalized = MobileNormalizer.Normalize(input);
         Assert.Equal(expected, normalized);
         Assert.Equal(expectedValid, MobileNormalizer.IsValid(normalized));
+    }
+
+    [Theory]
+    [InlineData("Dhrumeel Modi", true)]
+    [InlineData("A. P. J. Abdul-Kalam", true)]
+    [InlineData("dhrumeel232324324", false)]
+    [InlineData("12345", false)]
+    [InlineData("A", false)]
+    public void PersonNameRegex_RejectsDigits(string input, bool expectedValid)
+    {
+        Assert.Equal(expectedValid, ValidationPatterns.PersonNameRegex().IsMatch(input));
     }
 
     [Fact]

@@ -30,6 +30,7 @@ public sealed class CustomerController : Controller
     /// and binds the table strictly into server-side session so customers cannot tamper with table IDs.
     /// </summary>
     [HttpGet]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> ScanQr(string token, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(token))
@@ -38,9 +39,20 @@ public sealed class CustomerController : Controller
             return View("InvalidQr");
         }
 
+        // Safely normalize tokens that some camera/messenger scanners URL-encode or pad with whitespace
+        var cleaned = token.Trim();
+        try { cleaned = Uri.UnescapeDataString(cleaned); } catch { /* keep raw if malformed escape */ }
+        cleaned = new string(cleaned.Where(ch => !char.IsWhiteSpace(ch) && !char.IsControl(ch)).ToArray());
+
+        if (string.IsNullOrEmpty(cleaned) || cleaned.Length > 256)
+        {
+            ViewData["ErrorMessage"] = "Invalid QR code format. Please scan the official QR code on your dining table.";
+            return View("InvalidQr");
+        }
+
         var response = await _api.PostAsync<ValidateQrRequestDto, TableQrValidatedDto>(
             $"{AppConstants.ApiV1Prefix}/customer/validate-qr",
-            new ValidateQrRequestDto { QrToken = token.Trim() },
+            new ValidateQrRequestDto { QrToken = cleaned },
             cancellationToken: ct);
 
         if (!response.Success || response.Data is null)
@@ -52,15 +64,16 @@ public sealed class CustomerController : Controller
         var previousTableId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId);
         if (previousTableId.HasValue && previousTableId.Value != response.Data.TableId)
         {
-            // Clear cart when switching tables via a new QR scan
+            // Clear cart & previous order context when switching tables via a new QR scan
             HttpContext.Session.Remove(AppConstants.CustomerSessionCart);
+            HttpContext.Session.Remove(AppConstants.CustomerSessionLastOrderNumber);
         }
 
         HttpContext.Session.SetInt32(AppConstants.CustomerSessionTableId, response.Data.TableId);
         HttpContext.Session.SetInt32(AppConstants.CustomerSessionRestaurantId, response.Data.RestaurantId);
         HttpContext.Session.SetString(AppConstants.CustomerSessionTableNumber, response.Data.TableNumber);
         HttpContext.Session.SetString(AppConstants.CustomerSessionTableLabel, response.Data.TableLabel);
-        HttpContext.Session.SetString(AppConstants.CustomerSessionQrToken, token.Trim());
+        HttpContext.Session.SetString(AppConstants.CustomerSessionQrToken, cleaned);
 
         return RedirectToAction(nameof(Menu));
     }
@@ -377,12 +390,17 @@ public sealed class CustomerController : Controller
 
         if (customerName.Length < 2)
         {
-            return BadRequest(ApiResponse.Fail("Please enter your full name.", ErrorCodes.ValidationFailed));
+            return BadRequest(ApiResponse.Fail("Please enter your full name (at least 2 letters).", ErrorCodes.ValidationFailed));
+        }
+
+        if (!ValidationPatterns.PersonNameRegex().IsMatch(customerName))
+        {
+            return BadRequest(ApiResponse.Fail("Full name must contain letters only (no numbers or special symbols).", ErrorCodes.ValidationFailed));
         }
 
         if (!MobileNormalizer.IsValid(mobile))
         {
-            return BadRequest(ApiResponse.Fail("Please enter a valid 10 to 15 digit mobile number.", ErrorCodes.ValidationFailed));
+            return BadRequest(ApiResponse.Fail("Please enter a valid 10-digit mobile number starting with 6-9.", ErrorCodes.ValidationFailed));
         }
 
         if (email is not null && !ValidationPatterns.EmailRegex().IsMatch(email))

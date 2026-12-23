@@ -137,3 +137,25 @@ window.AppAjax = (function ($) {
     };
 })(jQuery);
 
+// Strong bfcache / Back-button prevention for Admin & sensitive Customer pages.
+// Forces a live server check whenever the browser tries to restore a cached snapshot.
+(function () {
+    'use strict';
+    var path = (window.location.pathname || '').toLowerCase();
+    var isSensitive = /^\/(admin|orders|tables|foodcategories|fooditems|reports|guide|account|auditlogs|customer\/(menu|cart|checkout|orderconfirmation))/.test(path);
+    if (!isSensitive) return;
+
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+            return;
+        }
+        try {
+            var navEntries = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation');
+            if (navEntries && navEntries.length && navEntries[0].type === 'back_forward') {
+                window.location.reload();
+            }
+        } catch (_) { }
+    });
+})();
+

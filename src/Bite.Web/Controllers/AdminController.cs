@@ -108,7 +108,10 @@ public sealed class AdminController : Controller
 
         HttpContext.Session.Clear();
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
+        Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0, private";
+        Response.Headers["Pragma"] = "no-cache";
+        Response.Headers["Expires"] = "-1";
+        Response.Headers["Clear-Site-Data"] = "\"cache\", \"cookies\", \"storage\"";
         return RedirectToAction(nameof(Login));
     }
 

@@ -39,11 +39,16 @@ public sealed class OrderService : IOrderService
         string? correlationId,
         CancellationToken cancellationToken = default)
     {
+        var customerName = request.CustomerName?.Trim() ?? string.Empty;
         var mobile = MobileNormalizer.Normalize(request.MobileNumber);
         var errors = new List<string>();
         if (request.TableId <= 0) errors.Add("A verified dining table is required.");
-        if (string.IsNullOrWhiteSpace(request.CustomerName)) errors.Add("Customer name is required.");
-        if (!MobileNormalizer.IsValid(mobile)) errors.Add("Valid mobile number is required.");
+        if (customerName.Length < 2)
+            errors.Add("Customer full name is required (at least 2 letters).");
+        else if (!ValidationPatterns.PersonNameRegex().IsMatch(customerName))
+            errors.Add("Full name must contain letters only (no numbers or special symbols).");
+        if (!MobileNormalizer.IsValid(mobile))
+            errors.Add("Please enter a valid 10-digit Indian mobile number starting with 6-9.");
         if (!string.IsNullOrWhiteSpace(request.Email) && !ValidationPatterns.EmailRegex().IsMatch(request.Email.Trim()))
             errors.Add("Email address format is invalid.");
         if (request.Items is null || request.Items.Count == 0)
@@ -80,7 +85,7 @@ public sealed class OrderService : IOrderService
                 var custRes = await tx.ExecuteNonQueryAsync("sp_Customer_CreateOrGet",
                 [
                     DbParam.In("p_RestaurantId", request.RestaurantId),
-                    DbParam.In("p_CustomerName", request.CustomerName.Trim()),
+                    DbParam.In("p_CustomerName", customerName),
                     DbParam.In("p_MobileNumber", mobile),
                     DbParam.In("p_Email", string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim()),
                     DbParam.Out("p_CustomerId", DbType.Int64)

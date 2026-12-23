@@ -65,7 +65,7 @@ public sealed class QrCodeImageService : IQrCodeImageService
             raw[y * rowStride] = 0; // PNG filter type: None
         }
 
-        const byte darkR = 17, darkG = 24, darkB = 39; // #111827 high-contrast dark slate
+        const byte darkR = 15, darkG = 26, darkB = 24; // #0F1A18 ultra-high-contrast near-black on white
         for (var r = 0; r < moduleCount; r++)
         {
             for (var c = 0; c < moduleCount; c++)
