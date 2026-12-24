@@ -69,9 +69,9 @@ public interface IFileSecurityValidator
 
 public interface IReportExportService
 {
-    byte[] ExportToCsv(TabularReportDto report);
-    byte[] ExportToExcel(TabularReportDto report);
-    byte[] ExportToPdf(TabularReportDto report, string restaurantName);
+    byte[] ExportToCsv(TabularReportDto report, string? restaurantName = null, string? footerBrand = null);
+    byte[] ExportToExcel(TabularReportDto report, string? restaurantName = null, string? footerBrand = null);
+    byte[] ExportToPdf(TabularReportDto report, string restaurantName, string? footerBrand = null);
 }
 
 public interface IAuthService

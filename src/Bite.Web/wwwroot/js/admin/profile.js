@@ -360,7 +360,7 @@
             e.preventDefault();
             if ($('#profile-page-config').data('super-admin') !== true) return;
             AppAjax.postJson('/Account/UpdateBranding', {
-                name: 'Bite',
+                name: '',
                 tagline: $('#brand-tagline').val().trim() || null,
                 logoPath: $('#brand-logo-path').val().trim() || null,
                 phone: $('#brand-phone').val().trim() || null,

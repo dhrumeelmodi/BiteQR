@@ -12,7 +12,7 @@
     var initials = string.Join("", displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     if (string.IsNullOrEmpty(initials)) initials = "AD";
     var appCfg = AppSettingsOptions.Value;
-    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var footerBrand = string.IsNullOrWhiteSpace(appCfg.ApplicationName) ? "Bite" : appCfg.ApplicationName;
     var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
     var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
 }
@@ -120,6 +120,34 @@
                     <h1 class="topbar-title mb-0 text-truncate">@ViewData["Title"]</h1>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <!-- Live Customer Order Notification Bell -->
+                    <div class="notif-bell-wrap position-relative d-print-none" id="notif-bell-wrap">
+                        <button type="button" class="btn-notif-bell" id="btn-order-notif" aria-label="Incoming order notifications" aria-haspopup="true" aria-expanded="false" aria-controls="order-notif-panel" title="Incoming customer orders">
+                            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                            <span id="topbar-notif-badge" class="notif-bell-badge d-none" aria-live="polite" aria-atomic="true">0</span>
+                        </button>
+                        <div class="order-notif-panel" id="order-notif-panel" role="region" aria-label="Pending customer orders" aria-hidden="true" inert>
+                            <div class="onp-header">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="onp-title">Order Notifications</span>
+                                    <span class="onp-count-pill" id="onp-pending-pill">0 pending</span>
+                                </div>
+                                <button type="button" class="btn-close btn-sm" id="btn-close-notif" aria-label="Close notifications"></button>
+                            </div>
+                            <div class="onp-list" id="onp-list">
+                                <div class="onp-empty">
+                                    <i class="fa-regular fa-circle-check text-teal mb-1" aria-hidden="true"></i>
+                                    <div>All caught up — no pending orders.</div>
+                                </div>
+                            </div>
+                            <div class="onp-footer">
+                                <a href="/Orders/Index" class="btn btn-teal btn-sm w-100">
+                                    <span>View All Live Orders</span>
+                                    <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <button type="button" class="btn-api-health" id="btn-open-api-health" aria-label="API Health Monitor" title="Inspect &amp; check all application APIs">
                         <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
                         <span class="ah-btn-label-full">API Health</span>
@@ -138,7 +166,7 @@
                 <div id="global-alert-region" aria-live="polite" aria-atomic="true"></div>
                 @RenderBody()
                 <footer class="admin-footer mt-4 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center text-center text-sm-start gap-1 gap-sm-3 small text-muted" role="contentinfo">
-                    <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong>. All rights reserved.</span>
+                    <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@footerBrand</strong>. All rights reserved.</span>
                     @if (hasDevCredit || hasDesignCredit)
                     {
                         var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;

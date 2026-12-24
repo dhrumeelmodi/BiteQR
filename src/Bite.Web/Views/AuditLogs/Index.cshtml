@@ -1,7 +1,16 @@
+@inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
 @{
     ViewData["Title"] = "Audit Logs";
     Layout = "_AdminLayout";
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var footerBrand = string.IsNullOrWhiteSpace(AppSettingsOptions.Value.ApplicationName) ? "Bite" : AppSettingsOptions.Value.ApplicationName;
 }
+
+<div class="d-none d-print-block mb-3 pb-2 border-bottom">
+    <div class="fw-bold fs-5 text-teal">@brand.Name &mdash; Audit Logs</div>
+    <div class="small text-muted">Generated (IST): @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "dd MMM yyyy, hh:mm tt")</div>
+</div>
 
 <div class="card border-0 p-3 mb-3">
     <form id="audit-filter-form" autocomplete="off">
@@ -92,6 +101,14 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="d-none d-print-block mt-3 pt-2 border-top text-center small text-muted">
+    Powered by <strong>@footerBrand</strong>
+    @if (!string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy))
+    {
+        <span> &bull; Developed and Designed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></span>
+    }
 </div>
 
 @section Scripts {

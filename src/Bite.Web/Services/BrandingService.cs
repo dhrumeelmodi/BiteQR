@@ -54,8 +54,16 @@ public sealed class BrandingService : IBrandingService
                 new RestaurantBrandingRequestDto { RestaurantId = _appSettings.DefaultRestaurantId },
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            if (res.Success && res.Data is not null && !string.IsNullOrWhiteSpace(res.Data.Name))
+            if (res.Success && res.Data is not null)
             {
+                if (!string.IsNullOrWhiteSpace(_appSettings.RestaurantName))
+                {
+                    res.Data.Name = _appSettings.RestaurantName.Trim();
+                }
+                else if (string.IsNullOrWhiteSpace(res.Data.Name))
+                {
+                    res.Data.Name = _appSettings.ApplicationName;
+                }
                 var ttl = TimeSpan.FromSeconds(Math.Max(15, _cacheSettings.RestaurantInfoCacheSeconds));
                 _cache.Set(CacheKey, res.Data, ttl);
                 return res.Data;
@@ -69,7 +77,9 @@ public sealed class BrandingService : IBrandingService
         return new RestaurantInfoDto
         {
             RestaurantId = _appSettings.DefaultRestaurantId,
-            Name = _appSettings.ApplicationName,
+            Name = !string.IsNullOrWhiteSpace(_appSettings.RestaurantName)
+                ? _appSettings.RestaurantName.Trim()
+                : _appSettings.ApplicationName,
             Tagline = _appSettings.ApplicationTagline,
             LogoPath = _appSettings.DefaultLogoPath,
             CurrencySymbol = _appSettings.CurrencySymbol,

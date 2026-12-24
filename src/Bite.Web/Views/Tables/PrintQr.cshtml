@@ -1,7 +1,9 @@
 @model TableQrPrintViewModel
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
 @{
     Layout = null;
     var logoPath = string.IsNullOrWhiteSpace(Model.LogoPath) ? "/assets/images/restaurant-logo.svg" : Model.LogoPath;
+    var footerBrand = string.IsNullOrWhiteSpace(AppSettingsOptions.Value.ApplicationName) ? "Bite" : AppSettingsOptions.Value.ApplicationName;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -66,7 +68,11 @@
             </div>
 
             <div class="qr-standee-footer">
-                No App Download Required &bull; Powered by <strong>@Model.RestaurantName</strong>
+                No App Download Required &bull; Powered by <strong>@footerBrand</strong>
+                @if (!string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy))
+                {
+                    <div class="mt-1">Developed and Designed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></div>
+                }
             </div>
         </article>
 

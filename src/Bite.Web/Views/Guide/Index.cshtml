@@ -1,8 +1,10 @@
 @inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
 @{
     ViewData["Title"] = "User Guide";
     Layout = "_AdminLayout";
     var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var footerBrand = string.IsNullOrWhiteSpace(AppSettingsOptions.Value.ApplicationName) ? "Bite" : AppSettingsOptions.Value.ApplicationName;
 }
 @section Styles {
     <link rel="stylesheet" href="/css/admin/guide.css" />
@@ -271,7 +273,7 @@
             <div id="uf4" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Yes! Entering a 6-digit PIN (e.g., <code>380001</code>) fills City and State automatically, and if an exact PIN is missing from the public India Post database (like <code>382420</code>), it checks nearby PINs in the same area and tells you clearly. All three boxes always remain editable.</div></div>
         </div>
         <div class="accordion-item">
-            <h3 class="accordion-header" id="uf5h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf5">Why does the Bite welcome splash appear whenever I refresh the home page?</button></h3>
+            <h3 class="accordion-header" id="uf5h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf5">Why does the @brand.Name welcome splash appear whenever I refresh the home page?</button></h3>
             <div id="uf5" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">The welcome intro screen is designed to play on every visit or refresh of the home page (<code>/</code>). Guests can tap anywhere or press <strong>Skip</strong> to jump straight in immediately.</div></div>
         </div>
         <div class="accordion-item">
@@ -288,6 +290,15 @@
         </div>
     </div>
 </section>
+
+<!-- Print-Only Footer (Always Bite) -->
+<div class="d-none d-print-block mt-3 pt-2 border-top text-center small text-muted">
+    Powered by <strong>@footerBrand</strong>
+    @if (!string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy))
+    {
+        <span> &bull; Developed and Designed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></span>
+    }
+</div>
 
 @section Scripts {
     <script src="/js/admin/guide.js"></script>

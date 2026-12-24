@@ -60,7 +60,7 @@
     </div>
     <div class="row g-3 small">
         <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Dependency Graph</strong><div class="text-muted mt-1"><code>Shared</code> &larr; <code>Domain</code> &larr; <code>Application</code> &larr; <code>Infrastructure</code> &larr; <code>API</code> / <code>Web</code>. Zero EF Core, zero inline SQL, zero ASP.NET Identity (custom RBAC + PBKDF2 + JWT/Cookie).</div></div></div>
-        <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Fixed Brand &amp; Dynamic Settings</strong><div class="text-muted mt-1"><code>sp_Restaurant_UpdateBranding</code> locks <code>Name='Bite'</code>. Logo, tagline, GST, address, dietary mode &amp; prep-time visibility come from MySQL via cached <code>IBrandingService</code>.</div></div></div>
+        <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Config-Driven Branding</strong><div class="text-muted mt-1">Top headers/printouts read <code>ApplicationSettings:RestaurantName</code> via cached <code>IBrandingService</code>; all footers &amp; exports show <code>ApplicationSettings:ApplicationName</code> (<code>Bite</code>).</div></div></div>
         <div class="col-md-4"><div class="border rounded-3 p-3 h-100"><strong>Zero Query Strings &amp; Strict CSP</strong><div class="text-muted mt-1">All API endpoints use <code>POST</code> JSON bodies (except <code>GET /health</code>) or route segments (<code>/m/{token}</code>). External location lookups (India Post / Zippopotam) are proxied server-side so CSP stays <code>connect-src 'self'</code>.</div></div></div>
     </div>
 </section>
@@ -163,6 +163,8 @@
                     <ul class="text-muted mb-0 ps-3">
                         <li><code>Restaurants.DietaryMode</code> (<code>1=All, 2=PureVeg, 3=VegAndVegan</code>)</li>
                         <li><code>Restaurants.ShowPrepTime</code> (<code>1=Show, 0=Hide</code>)</li>
+                        <li><code>Restaurants.EnableCustomerReceiptPrint</code> (<code>1=Show Print Receipt button, 0=Hide</code>)</li>
+                        <li><code>FoodItems.VideoPath</code> &amp; <code>AllowJain</code> / <code>OptionGroupTitle</code> / <code>OptionsJson</code></li>
                         <li><code>Orders.IsDirectOrder</code> (<code>1=No SMS OTP</code>)</li>
                         <li><code>UserRoles.IsActive</code>, <code>RevokedAtUtc</code></li>
                         <li><code>ErrorLogs</code> (full diagnostic context, stack trace, redacted request body, safe headers, <code>AdditionalDataJson</code>)</li>
@@ -172,19 +174,17 @@
                     <h3 class="h6 fw-bold">SQL Scripts (<code>database/</code>)</h3>
                     <ul class="text-muted mb-0 ps-3 d-flex flex-column gap-1">
                         <li><code>00_latest_full_db.sql</code> — consolidated snapshot (run via <code>run_all_scripts.ps1</code>)</li>
-                        <li><code>01_create_database_and_tables.sql</code> — base schema, FKs, indexes &amp; constraints</li>
-                        <li><code>02_stored_procedures.sql</code> — core SPs &amp; 10 report SPs</li>
-                        <li><code>03_seed_data.sql</code> — initial restaurant, roles, menu &amp; sample orders</li>
-                        <li><code>04_account_and_branding_migration.sql</code> — Admin Email OTP &amp; account CRUD SPs</li>
-                        <li><code>05_audit_logs_sp.sql</code> — <code>sp_AuditLog_GetPaged</code></li>
-                        <li><code>06_enforce_soft_delete.sql</code> — <code>UserRoles</code> soft-revoke &amp; <code>sp_Table_SoftDelete</code></li>
-                        <li><code>07_dietary_mode_migration.sql</code> — <code>DietaryMode</code> + server-side menu filter</li>
-                        <li><code>08_direct_order_no_otp.sql</code> — <code>IsDirectOrder</code>, direct order flow, 5s polling</li>
-                        <li><code>09_show_prep_time_migration.sql</code> — <code>ShowPrepTime</code> + updates branding SPs</li>
-                        <li><code>10_fresh_start_bite.sql</code> — clean reset, locks <code>Name='Bite'</code>, single <code>superadmin</code></li>
-                        <li><code>11_dummy_data_bite.sql</code> — sample tables, menu, customers &amp; orders</li>
+                        <li><code>01_create_database_and_tables.sql</code> &ndash; <code>11_dummy_data_bite.sql</code> — base schema, SPs, seed, soft delete, dietary mode, direct order, prep time</li>
                         <li><code>12_error_logs.sql</code> — <code>ErrorLogs</code> table + <code>sp_ErrorLog_Insert</code> / <code>GetPaged</code> / <code>GetById</code></li>
                         <li><code>13_audit_log_customer_info.sql</code> — enriches <code>sp_AuditLog_GetPaged</code> with Customer, Table &amp; Order Total</li>
+                        <li><code>14_food_item_video.sql</code> — dish recipe/process video support (<code>VideoPath</code>)</li>
+                        <li><code>15_fresh_bite_menu_seed.sql</code> &amp; <code>16_fix_branding_name_sp.sql</code> — menu seed &amp; branding SP updates</li>
+                        <li><code>17_fix_soft_deleted_table_unique.sql</code> — allows reusing table numbers after soft delete</li>
+                        <li><code>18_food_item_custom_options.sql</code> — Jain toggle &amp; configurable custom option groups</li>
+                        <li><code>19_customer_validation_constraints.sql</code> — DB constraints for 10-digit mobile &amp; alpha-only name</li>
+                        <li><code>20_dashboard_ist_hours.sql</code> — IST timezone alignment for dashboard hourly analytics</li>
+                        <li><code>21_food_item_cooking_notes.sql</code> &amp; <code>22_remove_quick_notes.sql</code> — free-text cooking requests only</li>
+                        <li><code>23_customer_receipt_print.sql</code> — <code>EnableCustomerReceiptPrint</code> toggle + UTF-8 <code>₹</code> branding SP fix</li>
                     </ul>
                 </div>
             </div>
@@ -195,7 +195,12 @@
     <div class="tab-pane fade" id="dev-ui" role="tabpanel">
         <div class="card border-0 p-4 dev-searchable" data-keywords="frontend offline bootstrap jquery chartjs glassalert glassselect mobile responsive cards api health splash pincode postal zippopotam">
             <ul class="small d-flex flex-column gap-2 mb-0 ps-3">
-                <li><strong>Offline Libraries (<code>wwwroot/assets/</code>)</strong>: Bootstrap 5.1.0, jQuery 3.7.1, jQuery Validate, Chart.js 2.9.4, Font Awesome 6.5.2, Plus Jakarta Sans variable fonts (zero external runtime CDNs).</li>
+                <li><strong>Offline Libraries (<code>wwwroot/assets/</code>)</strong>: Bootstrap 5.1.0, jQuery 3.7.1, jQuery Validate, Chart.js 2.9.4, Three.js r128 (<code>three.min.js</code>), Font Awesome 6.5.2, Space Grotesk, Outfit, Plus Jakarta Sans &amp; JetBrains Mono variable fonts (zero external runtime CDNs).</li>
+                <li><strong>Light-Mode Round 3D Welcome &amp; Global Depth Layer (<code>home-3d.js</code>, <code>depth-3d.css</code>, <code>depth-3d.js</code>)</strong>: Spinning double-sided porcelain &amp; brass QR medallion on <code>/</code> (dynamic <code>data-brand-name</code>), plus subtle app-wide 3D bevel shadows and desktop-only passive tilt (never tilting forms, modals, tables, or Chart.js canvases).</li>
+                <li><strong>Live Order Notification Bell (<code>_AdminLayout.cshtml</code> + <code>admin-shell.js</code> + <code>orders.js</code>)</strong>: Topbar bell icon shows pending customer orders with unread badge, IST timestamp, amount, and direct redirect to <code>/Orders/Details/{orderId}</code>. Reuses existing 5s polling (zero extra API calls) and supports mobile dropdown + <code>Escape</code>/outside close + <code>inert</code> focus safety.</li>
+                <li><strong>Fixed Live Order Buttons &amp; Customer Print Receipt (<code>orders.css</code>, <code>OrderConfirmation.cshtml</code>, <code>receipt.js</code>)</strong>: Order action grid stays locked in place across all status transitions (no layout jump). Confirmation page displays a branded printable receipt when <code>EnableCustomerReceiptPrint</code> is ON.</li>
+                <li><strong>Full 8-Step User Guide PDF Print (<code>Guide/Index.cshtml</code>, <code>guide.js</code>, <code>guide.css</code>)</strong>: Dedicated print-only <code>#guide-print-all-steps</code> prints all 8 steps cleanly in A4 layout with IST timestamp and <code>Bite &bull; Developed and Designed By Catalyst Creators</code> footer.</li>
+                <li><strong>Top vs Bottom Branding Rule</strong>: Every top header, title, receipt, QR standee, printout, report, audit print view, and 3D disc reads <code>ApplicationSettings:RestaurantName</code>; every footer/bottom and PDF/Excel/CSV export prints <code>ApplicationSettings:ApplicationName</code> (<code>Bite</code>) + <code>Developed and Designed By Catalyst Creators</code>.</li>
                 <li><strong>Welcome Splash (<code>home-splash.js</code>)</strong>: Replays on every visit, refresh, and bfcache restore (<code>pageshow</code>) of <code>/</code>; clears legacy <code>sessionStorage</code> key and supports click / <strong>Skip</strong> dismissal.</li>
                 <li><strong>API Health Monitor (<code>ApiHealthController.cs</code> + <code>api-health.js</code>)</strong>: Button beside <code>Live</code> in <code>_AdminLayout.cshtml</code>; dynamically discovers all APIs, runs safe live probes vs route + DB pings (concurrency 3), and collapses to stacked cards below <code>768px</code>.</li>
                 <li><strong>Free Location Lookup Proxy (<code>AccountController.cs</code> + <code>profile.js</code>)</strong>:
@@ -234,7 +239,7 @@
                         <tr><td><code>CacheSettings:RestaurantInfoCacheSeconds / LiveOrderPollIntervalSeconds</code></td><td>Web</td><td>Branding cache TTL (<code>300s</code>) and Live Orders/Dashboard polling interval (<code>5s</code>).</td></tr>
                         <tr><td><code>ApplicationSettings:PublicBaseUrl</code></td><td>Web</td><td>Public URL embedded inside printed table QR links (<code>{PublicBaseUrl}/m/{token}</code>).</td></tr>
                         <tr><td><code>ApplicationSettings:MaxImageUploadBytes / SessionTimeoutMinutes</code></td><td>Web</td><td>Image upload cap (<code>15 MB</code>, &le; 16 MB Kestrel limit) &amp; idle session timeout (<code>60m</code>).</td></tr>
-                        <tr><td><code>ApplicationSettings:ApplicationName / Currency* / OrderPrefix / Copyright*</code></td><td>API / Web</td><td>App name (<code>Bite</code>), currency (<code>₹</code> / <code>INR</code>), order prefix (<code>ORD</code>), footer credits &amp; fallback logo/tagline.</td></tr>
+                        <tr><td><code>ApplicationSettings:RestaurantName / ApplicationName / DevelopedBy</code></td><td>API / Web</td><td>Cafe/restaurant name on top everywhere (<code>RestaurantName</code>), platform footer brand (<code>Bite</code>) + credit (<code>Developed and Designed By Catalyst Creators</code>) on every footer, receipt, printout &amp; export.</td></tr>
                         <tr><td><code>Logging:LogLevel:*</code> &amp; <code>AllowedHosts</code></td><td>API + Web</td><td>Log verbosity &amp; allowed HTTP Host headers (lock to exact domain(s) in Production).</td></tr>
                     </tbody>
                 </table>
@@ -244,7 +249,7 @@
                 <li><strong>Local &amp; Mobile Wi-Fi Testing (<code>launchSettings.json</code>)</strong>: Use the <code>https</code> profile for both projects (API <code>:7101</code>, Web <code>0.0.0.0:7201</code> with LAN <code>PublicBaseUrl</code>). Run <code>dotnet dev-certs https --trust</code> once and allow TCP <code>7201,5201</code> on Windows Firewall (Private).</li>
                 <li><strong>Publishing (Release)</strong>: <code>dotnet publish src/Bite.API -c Release -o D:\Published\Bite.API</code> and <code>dotnet publish src/Bite.Web -c Release -o D:\Published\Bite.Web</code>. Install .NET 10 ASP.NET Core Hosting Bundle on IIS and ensure <code>wwwroot\uploads</code> is writable.</li>
                 <li><strong>Extensible Hooks</strong>: Swap <code>InProcessOrderNotificationBroadcaster</code> for SignalR without touching <code>OrderService</code>; schema includes <code>PaymentTransactions</code> for future gateways.</li>
-                <li><strong>Tests</strong>: <code>tests/Bite.Tests</code> (xUnit + Moq, <strong>23/23 passing</strong>) covers crypto, QR signing/PNG, upload magic bytes, direct orders, password policies, Admin Email OTP, and exports.</li>
+                <li><strong>Tests</strong>: <code>tests/Bite.Tests</code> (xUnit + Moq, <strong>31/31 passing</strong>) covers crypto, QR signing/PNG, upload magic bytes, direct orders, password policies, Admin Email OTP, and exports.</li>
             </ul>
         </div>
     </div>

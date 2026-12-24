@@ -49,8 +49,14 @@
         Object.keys(counts).forEach(function (k) {
             $('#cnt-' + k).text(counts[k]);
         });
-        if (window.BitePendingBadge && typeof window.BitePendingBadge.setCount === 'function') {
-            window.BitePendingBadge.setCount(counts[1]);
+        if (window.BitePendingBadge) {
+            var pendingOrders = orders.filter(function (o) { return Number(o.status) === 1; })
+                .sort(function (a, b) { return Number(b.orderId) - Number(a.orderId); });
+            if (typeof window.BitePendingBadge.setOrders === 'function') {
+                window.BitePendingBadge.setOrders(pendingOrders, counts[1]);
+            } else if (typeof window.BitePendingBadge.setCount === 'function') {
+                window.BitePendingBadge.setCount(counts[1]);
+            }
         }
     }
 

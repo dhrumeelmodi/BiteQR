@@ -173,17 +173,19 @@
             ctx.stroke();
         }
 
-        // Top & bottom curved typography on the teal ring
+        // Top & bottom curved typography on the teal ring (dynamic cafe name from appsettings)
+        var rawBrand = (stage && stage.getAttribute('data-brand-name')) ? stage.getAttribute('data-brand-name').trim() : 'Bite';
+        var brandUpper = rawBrand.toUpperCase();
+        var topLabel = isBack ? (brandUpper.length > 18 ? brandUpper.slice(0, 18) : brandUpper) : (brandUpper.length > 16 ? brandUpper : (brandUpper + ' • SCAN'));
+        var bottomLabel = isBack ? 'NO APP REQUIRED' : 'TABLE T01 • ORDER';
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 28px "Space Grotesk", "Outfit", sans-serif';
+        ctx.font = (topLabel.length > 18 ? '700 22px' : '700 26px') + ' "Space Grotesk", "Outfit", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        var topLabel = isBack ? 'BITE • DIRECT ORDER' : 'BITE • SCAN TO ORDER';
-        var bottomLabel = isBack ? 'NO APP REQUIRED' : 'TABLE T01 • LIVE MENU';
-        drawArcText(ctx, topLabel, cx, cy, 310, -Math.PI * 0.80, -Math.PI * 0.20, false);
+        drawArcText(ctx, topLabel, cx, cy, 310, -Math.PI * 0.86, -Math.PI * 0.14, false);
         ctx.fillStyle = '#FFE3A8';
-        ctx.font = '700 24px "JetBrains Mono", monospace';
-        drawArcText(ctx, bottomLabel, cx, cy, 310, Math.PI * 0.22, Math.PI * 0.78, true);
+        ctx.font = '700 23px "JetBrains Mono", monospace';
+        drawArcText(ctx, bottomLabel, cx, cy, 310, Math.PI * 0.20, Math.PI * 0.80, true);
 
         // Two gold diamond dots separating top and bottom arcs
         ctx.fillStyle = '#F5C166';

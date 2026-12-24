@@ -8,7 +8,7 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var isCustomerFlow = string.Equals(currentController, "Customer", StringComparison.OrdinalIgnoreCase);
     var appCfg = AppSettingsOptions.Value;
-    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var footerBrand = string.IsNullOrWhiteSpace(appCfg.ApplicationName) ? "Bite" : appCfg.ApplicationName;
     var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
     var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
 }
@@ -86,7 +86,7 @@
     {
         <footer class="site-footer py-3 mt-5" role="contentinfo">
             <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-center text-sm-start gap-1 gap-sm-3 small">
-                <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong>. All rights reserved.</span>
+                <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@footerBrand</strong>. All rights reserved.</span>
                 @if (hasDevCredit || hasDesignCredit)
                 {
                     var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;

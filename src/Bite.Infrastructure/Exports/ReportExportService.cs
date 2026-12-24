@@ -19,10 +19,12 @@ public sealed class ReportExportService : IReportExportService
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public byte[] ExportToCsv(TabularReportDto report)
+    public byte[] ExportToCsv(TabularReportDto report, string? restaurantName = null, string? footerBrand = null)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"# {EscapeCsv(report.ReportTitle)}");
+        var topTitle = string.IsNullOrWhiteSpace(restaurantName) ? report.ReportTitle : $"{restaurantName} - {report.ReportTitle}";
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
+        sb.AppendLine($"# {EscapeCsv(topTitle)}");
         sb.AppendLine($"# Period: {EscapeCsv(report.PeriodDescription)} | Generated (IST): {TimeZoneHelper.FormatIst(report.GeneratedAtUtc)}");
         sb.AppendLine(string.Join(',', report.Columns.Select(EscapeCsv)));
 
@@ -41,15 +43,20 @@ public sealed class ReportExportService : IReportExportService
             }
         }
 
+        sb.AppendLine();
+        sb.AppendLine($"# Powered by {EscapeCsv(bottomBrand)}");
+
         return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
     }
 
-    public byte[] ExportToExcel(TabularReportDto report)
+    public byte[] ExportToExcel(TabularReportDto report, string? restaurantName = null, string? footerBrand = null)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Report");
+        var topTitle = string.IsNullOrWhiteSpace(restaurantName) ? report.ReportTitle : $"{restaurantName} — {report.ReportTitle}";
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
 
-        sheet.Cell(1, 1).Value = report.ReportTitle;
+        sheet.Cell(1, 1).Value = topTitle;
         sheet.Cell(1, 1).Style.Font.Bold = true;
         sheet.Cell(1, 1).Style.Font.FontSize = 14;
         sheet.Range(1, 1, 1, Math.Max(1, report.Columns.Count)).Merge();
@@ -103,6 +110,12 @@ public sealed class ReportExportService : IReportExportService
             }
         }
 
+        rowIdx += 1;
+        sheet.Cell(rowIdx, 1).Value = $"Powered by {bottomBrand}";
+        sheet.Cell(rowIdx, 1).Style.Font.Italic = true;
+        sheet.Cell(rowIdx, 1).Style.Font.FontColor = XLColor.DarkGray;
+        sheet.Range(rowIdx, 1, rowIdx, Math.Max(1, report.Columns.Count)).Merge();
+
         sheet.Columns().AdjustToContents();
 
         using var ms = new MemoryStream();
@@ -110,8 +123,9 @@ public sealed class ReportExportService : IReportExportService
         return ms.ToArray();
     }
 
-    public byte[] ExportToPdf(TabularReportDto report, string restaurantName)
+    public byte[] ExportToPdf(TabularReportDto report, string restaurantName, string? footerBrand = null)
     {
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
         return Document.Create(container =>
         {
             container.Page(page =>
@@ -193,12 +207,16 @@ public sealed class ReportExportService : IReportExportService
                     }
                 });
 
-                page.Footer().AlignCenter().Text(x =>
+                page.Footer().Row(row =>
                 {
-                    x.Span("Page ").FontSize(8).FontColor(Colors.Grey.Darken1);
-                    x.CurrentPageNumber().FontSize(8).FontColor(Colors.Grey.Darken1);
-                    x.Span(" of ").FontSize(8).FontColor(Colors.Grey.Darken1);
-                    x.TotalPages().FontSize(8).FontColor(Colors.Grey.Darken1);
+                    row.RelativeItem().AlignLeft().Text($"Powered by {bottomBrand}").FontSize(8).FontColor(Colors.Grey.Darken1);
+                    row.RelativeItem().AlignRight().Text(x =>
+                    {
+                        x.Span("Page ").FontSize(8).FontColor(Colors.Grey.Darken1);
+                        x.CurrentPageNumber().FontSize(8).FontColor(Colors.Grey.Darken1);
+                        x.Span(" of ").FontSize(8).FontColor(Colors.Grey.Darken1);
+                        x.TotalPages().FontSize(8).FontColor(Colors.Grey.Darken1);
+                    });
                 });
             });
         }).GeneratePdf();

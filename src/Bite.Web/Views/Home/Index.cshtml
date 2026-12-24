@@ -7,7 +7,7 @@
     var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
     var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
     var appCfg = AppSettingsOptions.Value;
-    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var footerBrand = string.IsNullOrWhiteSpace(appCfg.ApplicationName) ? "Bite" : appCfg.ApplicationName;
     var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
     var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
     var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;
@@ -128,7 +128,7 @@
 
                     <!-- Interactive Three.js Round 3D QR Dining Disc -->
                     <div class="w3-visual-col">
-                        <div class="w3-canvas-wrap" id="w3-canvas-wrap" aria-label="Interactive 3D Bite round QR dining disc">
+                        <div class="w3-canvas-wrap" id="w3-canvas-wrap" data-brand-name="@brand.Name" aria-label="Interactive 3D @brand.Name round QR dining disc">
                             <div class="w3-core-halo" aria-hidden="true"></div>
                             <canvas id="w3-hero-canvas"></canvas>
 
@@ -280,7 +280,7 @@
 
     <footer class="w3-footer" role="contentinfo">
         <div class="w3-shell w3-footer-inner">
-            <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@copyrightName</strong>. All rights reserved.</span>
+            <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@footerBrand</strong>. All rights reserved.</span>
             @if (hasDevCredit || hasDesignCredit)
             {
                 <span>Developed and Designed By <strong>@creditName</strong></span>

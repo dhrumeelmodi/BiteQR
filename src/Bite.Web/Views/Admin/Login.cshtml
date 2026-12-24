@@ -8,7 +8,7 @@
     var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
     var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
     var appCfg = AppSettingsOptions.Value;
-    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var footerBrand = string.IsNullOrWhiteSpace(appCfg.ApplicationName) ? "Bite" : appCfg.ApplicationName;
     var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
     var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
 }
@@ -93,7 +93,7 @@
         </section>
 
         <footer class="login-page-footer text-center mt-3" role="contentinfo">
-            <span>&copy; @DateTime.UtcNow.Year <strong>@copyrightName</strong></span>
+            <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@footerBrand</strong></span>
             @if (hasDevCredit || hasDesignCredit)
             {
                 var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;

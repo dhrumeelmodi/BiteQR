@@ -296,7 +296,7 @@ public sealed class RestaurantService : IRestaurantService
         CancellationToken cancellationToken = default)
     {
         var errors = new List<string>();
-        const string appBrandName = "Bite";
+        var restaurantName = string.IsNullOrWhiteSpace(request.Name) ? string.Empty : request.Name.Trim();
         if (request.TaxRatePercent < 0 || request.TaxRatePercent > 50)
             errors.Add("Tax rate must be between 0% and 50%.");
         if (!string.IsNullOrWhiteSpace(request.Email) && !ValidationPatterns.EmailRegex().IsMatch(request.Email.Trim()))
@@ -309,7 +309,7 @@ public sealed class RestaurantService : IRestaurantService
         await _db.ExecuteNonQueryAsync("sp_Restaurant_UpdateBranding",
         [
             DbParam.In("p_RestaurantId", request.RestaurantId),
-            DbParam.In("p_Name", appBrandName),
+            DbParam.In("p_Name", restaurantName),
             DbParam.In("p_Tagline", request.Tagline?.Trim()),
             DbParam.In("p_LogoPath", request.LogoPath?.Trim()),
             DbParam.In("p_Address", request.Address?.Trim()),
@@ -329,7 +329,7 @@ public sealed class RestaurantService : IRestaurantService
 
         var details = System.Text.Json.JsonSerializer.Serialize(new
         {
-            name = appBrandName,
+            name = string.IsNullOrWhiteSpace(restaurantName) ? "(unchanged)" : restaurantName,
             taxRatePercent = CurrencyHelper.RoundMoney(request.TaxRatePercent),
             currencyCode,
             dietaryMode = request.DietaryMode.ToString(),

@@ -1,8 +1,10 @@
 @model OrderDto
 @inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
 @{
     ViewData["Title"] = "Order Confirmed";
     var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var footerBrand = string.IsNullOrWhiteSpace(AppSettingsOptions.Value.ApplicationName) ? "Bite" : AppSettingsOptions.Value.ApplicationName;
     var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
     var addressParts = new[] { brand.Address, brand.City, brand.State, brand.PostalCode }
         .Where(p => !string.IsNullOrWhiteSpace(p));
@@ -173,7 +175,8 @@
             <footer class="rp-footer">
                 <p class="rp-thanks">Thank you for dining with @brand.Name!</p>
                 <p class="rp-sub">Printed: @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "dd MMM yyyy, hh:mm tt") IST</p>
-                <p class="rp-sub">This is a computer-generated order receipt. No signature required.</p>
+                <p class="rp-sub">Powered by <strong>@footerBrand</strong> &bull; Developed and Designed By <strong>@(string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy) ? "Catalyst Creators" : AppSettingsOptions.Value.DevelopedBy)</strong></p>
+                <p class="rp-sub">Computer-generated receipt. No signature required.</p>
             </footer>
         </article>
     }

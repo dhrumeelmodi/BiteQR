@@ -306,6 +306,226 @@
 }
 .live-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-success); }
 
+/* Live Customer Order Notification Bell (Dashboard & All Admin Pages) */
+.btn-notif-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur-soft);
+    backdrop-filter: var(--glass-blur-soft);
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--glass-specular), var(--shadow-sm);
+    color: var(--color-text);
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.btn-notif-bell:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-1px);
+}
+.btn-notif-bell:active { transform: translateY(1px) scale(0.97); }
+.btn-notif-bell.has-unread {
+    color: var(--color-primary);
+    border-color: rgba(11, 110, 102, 0.36);
+}
+.notif-bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: var(--color-danger);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(185, 58, 42, 0.38);
+    font-variant-numeric: tabular-nums;
+}
+.notif-bell-badge.badge-pop {
+    animation: pendingPop 0.3s var(--ease-out) 1;
+}
+
+.order-notif-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(460px, 72dvh);
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 1px rgba(190, 182, 166, 0.44), 0 22px 48px -16px rgba(17, 29, 27, 0.28);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 180ms;
+    z-index: 1080;
+    overflow: hidden;
+}
+.order-notif-panel.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+}
+.onp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--color-border);
+    background: rgba(247, 245, 240, 0.72);
+    flex-shrink: 0;
+}
+.onp-title {
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+.onp-count-pill {
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.onp-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px;
+}
+.onp-empty {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-text-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.onp-empty i { font-size: 26px; }
+.onp-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    margin-bottom: 4px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--color-text);
+    border: 1px solid transparent;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.onp-item:last-child { margin-bottom: 0; }
+.onp-item:hover, .onp-item:focus {
+    background: var(--color-primary-soft);
+    border-color: rgba(11, 110, 102, 0.22);
+    color: var(--color-text);
+}
+.onp-item-main { min-width: 0; flex: 1 1 auto; }
+.onp-item-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+}
+.onp-table-tag {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 7px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+.onp-order-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-text-2);
+}
+.onp-guest {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.onp-time {
+    font-size: 11.5px;
+    color: var(--color-text-3);
+}
+.onp-item-right {
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+.onp-amount {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+.onp-go {
+    font-size: 11px;
+    color: var(--color-text-3);
+}
+.onp-footer {
+    padding: 10px 12px;
+    border-top: 1px solid var(--color-border);
+    background: rgba(247, 245, 240, 0.56);
+    flex-shrink: 0;
+}
+@media (max-width: 575.98px) {
+    .order-notif-panel {
+        position: fixed;
+        top: 66px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-height: 68dvh;
+    }
+}
+
 /* iOS Frosted-Glass KPI Cards */
 .kpi-card {
     background: var(--glass-bg);

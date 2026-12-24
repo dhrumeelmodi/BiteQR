@@ -69,7 +69,8 @@ public sealed class CacheSettings
 public sealed class ApplicationSettings
 {
     public const string SectionName = "ApplicationSettings";
-    public string ApplicationName { get; set; } = "Restaurant QR Ordering";
+    public string ApplicationName { get; set; } = "Bite";
+    public string RestaurantName { get; set; } = "The Messy Door Cafe";
     public string ApplicationTagline { get; set; } = "Contactless Table Dining";
     public string DefaultLogoPath { get; set; } = "/assets/images/restaurant-logo.svg";
     public string PublicBaseUrl { get; set; } = string.Empty;
