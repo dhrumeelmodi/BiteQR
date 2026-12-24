@@ -35,6 +35,26 @@
         onScrollNav();
     }
 
+    // Auto-scroll long restaurant/cafe name smoothly right-to-left only when it overflows on narrow screens
+    var brandViewport = document.getElementById('w3-brand-viewport');
+    var brandTrack = document.getElementById('w3-brand-track');
+    if (brandViewport && brandTrack && !prefersReduced) {
+        var updateBrandMarquee = function () {
+            var firstSpan = brandTrack.querySelector('.w3-brand-name');
+            if (!firstSpan) return;
+            brandViewport.classList.remove('is-marquee');
+            var needsScroll = firstSpan.scrollWidth > brandViewport.clientWidth + 2;
+            brandViewport.classList.toggle('is-marquee', needsScroll);
+        };
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(updateBrandMarquee);
+        } else {
+            updateBrandMarquee();
+        }
+        window.addEventListener('resize', updateBrandMarquee);
+        updateBrandMarquee();
+    }
+
     var navToggle = document.getElementById('w3-nav-toggle');
     var navDrawer = document.getElementById('w3-mobile-drawer');
     if (navToggle && navDrawer) {

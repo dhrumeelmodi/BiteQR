@@ -36,10 +36,15 @@
 
     <header class="site-header sticky-top" role="banner">
         <div class="container py-2 d-flex align-items-center justify-content-between gap-2">
-            <a href="@(isCustomerFlow ? "/Customer/Menu" : "/")" class="d-flex align-items-center gap-2 text-decoration-none text-dark min-w-0" aria-label="@brand.Name Home">
+            <a href="@(isCustomerFlow ? "/Customer/Menu" : "/")" class="d-flex align-items-center gap-2 text-decoration-none text-dark flex-grow-1 min-w-0" aria-label="@brand.Name Home">
                 <img src="@logoPath" alt="@brand.Name logo" width="38" height="38" class="brand-logo-frame flex-shrink-0" />
-                <div class="min-w-0">
-                    <div class="brand-title lh-sm text-truncate">@brand.Name</div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="brand-title lh-sm bite-marquee">
+                        <span class="bite-marquee-track">
+                            <span class="bite-marquee-text">@brand.Name</span>
+                            <span class="bite-marquee-dup" aria-hidden="true">@brand.Name</span>
+                        </span>
+                    </div>
                     @if (!isCustomerFlow)
                     {
                         <div class="brand-subtitle d-none d-sm-block text-truncate">@(brand.Tagline ?? "Contactless Table Dining")</div>

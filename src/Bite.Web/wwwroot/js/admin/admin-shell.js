@@ -9,6 +9,9 @@
     function setSidebarOpen(open) {
         $('.admin-sidebar').toggleClass('open', open);
         $('#admin-sidebar-backdrop').toggleClass('show', open);
+        if (open && window.BiteRefreshMarquees) {
+            window.setTimeout(window.BiteRefreshMarquees, 60);
+        }
     }
 
     function setNotifPanelOpen(open) {

@@ -19,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="csrf-token" content="@afToken" />
     <meta name="theme-color" content="#F6F3EC" />
-    <title>@brand.Name — Contactless 3D Table Dining</title>
+    <title>@brand.Name — Welcome to Effortless Table Dining</title>
     <link rel="icon" type="image/svg+xml" href="@logoPath" />
     <link rel="apple-touch-icon" href="@logoPath" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -28,22 +28,40 @@
     <link rel="stylesheet" href="/css/home.css" asp-append-version="true" />
 </head>
 <body class="w3-body">
-    <!-- Ambient Web 3.0 Aurora + Desktop Cursor Spotlight -->
+    <!-- Ambient Warm Light Aurora + Desktop Cursor Spotlight -->
     <div class="w3-aurora" aria-hidden="true"></div>
     <div class="w3-cursor-glow" id="w3-cursor-glow" aria-hidden="true"></div>
 
-    <!-- Intro Splash Screen (replays on every load/refresh of /) -->
+    <!-- Elevated Hospitality Intro Splash Screen (replays on every load/refresh of /) -->
     <div id="bite-splash" class="bite-splash" role="dialog" aria-modal="true" aria-label="Welcome to @brand.Name">
         <button type="button" id="bite-splash-skip" class="splash-skip-btn" aria-label="Skip intro">Skip</button>
+        <div class="splash-aurora" aria-hidden="true"></div>
         <div class="splash-center">
-            <div class="splash-logo-card">
-                <img src="@logoPath" alt="@brand.Name logo" width="56" height="56" class="splash-logo-img" />
+            <div class="splash-emblem-stage" aria-hidden="true">
+                <span class="splash-ripple splash-ripple-1"></span>
+                <span class="splash-ripple splash-ripple-2"></span>
+                <div class="splash-steam-wrap">
+                    <span class="splash-steam splash-steam-1"></span>
+                    <span class="splash-steam splash-steam-2"></span>
+                    <span class="splash-steam splash-steam-3"></span>
+                </div>
+                <div class="splash-logo-card">
+                    <img src="@logoPath" alt="" width="60" height="60" class="splash-logo-img" />
+                </div>
+                <span class="splash-orbit-ring"></span>
             </div>
+            <div class="splash-welcome-kicker">Welcome to</div>
             <div class="splash-wordmark">@brand.Name</div>
-            <div class="splash-tagline">@(string.IsNullOrWhiteSpace(brand.Tagline) ? "Next-Generation Contactless Table Dining" : brand.Tagline)</div>
+            <div class="splash-tagline">@(string.IsNullOrWhiteSpace(brand.Tagline) ? "Fresh flavors, warmly served at your table" : brand.Tagline)</div>
+            <div class="splash-food-pills" aria-hidden="true">
+                <span><i class="fa-solid fa-mug-hot"></i> Freshly Made</span>
+                <span><i class="fa-solid fa-qrcode"></i> Scan &amp; Enjoy</span>
+                <span><i class="fa-solid fa-heart"></i> Served Warm</span>
+            </div>
             <div class="splash-progress-track" aria-hidden="true">
                 <div class="splash-progress-bar"></div>
             </div>
+            <div class="splash-tap-hint" aria-hidden="true">Tap anywhere to enter</div>
         </div>
     </div>
 
@@ -51,13 +69,18 @@
     <header class="w3-nav" id="w3-nav" role="banner">
         <a href="/" class="w3-brand" aria-label="@brand.Name Home">
             <img src="@logoPath" alt="" width="36" height="36" class="w3-brand-logo" />
-            <span class="w3-brand-name">@brand.Name</span>
+            <span class="w3-brand-viewport" id="w3-brand-viewport">
+                <span class="w3-brand-track" id="w3-brand-track">
+                    <span class="w3-brand-name">@brand.Name</span>
+                    <span class="w3-brand-name w3-brand-dup" aria-hidden="true">@brand.Name</span>
+                </span>
+            </span>
         </a>
 
         <nav class="w3-nav-links" aria-label="Primary navigation">
             <a href="#features" class="w3-nav-link">Experience</a>
             <a href="#how-it-works" class="w3-nav-link">How It Works</a>
-            <a href="#security" class="w3-nav-link">Security</a>
+            <a href="#peace-of-mind" class="w3-nav-link">Why Guests Love It</a>
         </nav>
 
         <div class="w3-nav-actions">
@@ -76,10 +99,10 @@
 
     <!-- Mobile Navigation Drawer -->
     <nav class="w3-mobile-drawer" id="w3-mobile-drawer" aria-label="Mobile menu" aria-hidden="true" inert>
-        <a href="#features"><i class="fa-solid fa-cube me-2" aria-hidden="true"></i>Experience</a>
+        <a href="#features"><i class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></i>Experience</a>
         <a href="#how-it-works"><i class="fa-solid fa-route me-2" aria-hidden="true"></i>How It Works</a>
-        <a href="#security"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>Security</a>
-        <a href="/Admin/Login"><i class="fa-solid fa-arrow-right-to-bracket me-2" aria-hidden="true"></i>Open Admin Console</a>
+        <a href="#peace-of-mind"><i class="fa-solid fa-heart me-2" aria-hidden="true"></i>Why Guests Love It</a>
+        <a href="/Admin/Login"><i class="fa-solid fa-arrow-right-to-bracket me-2" aria-hidden="true"></i>Staff Sign In</a>
     </nav>
 
     <main id="main-content">
@@ -90,38 +113,38 @@
                     <div>
                         <div class="w3-eyebrow">
                             <span class="w3-pulse-dot" aria-hidden="true"></span>
-                            <span>Contactless Web 3.0 Dining &bull; Zero App Install</span>
+                            <span>Freshly Made &bull; Served Right at Your Table</span>
                         </div>
                         <h1 class="w3-hero-title">
-                            Dining,<br />
-                            <span class="w3-grad-text">Reimagined</span><br />
-                            in Real Time.
+                            Good Food,<br />
+                            <span class="w3-grad-text">Effortlessly</span><br />
+                            at Your Table.
                         </h1>
                         <p class="w3-hero-sub">
-                            Welcome to <strong>@brand.Name</strong>. Point any smartphone camera at your table QR card to explore dishes, watch kitchen preparation videos, customise orders, and send them straight to the kitchen live.
+                            Welcome to <strong>@brand.Name</strong>. Relax, take your time, and scan your table code to explore every dish, see it crafted fresh, customize it just the way you like, and enjoy warm, unhurried hospitality.
                         </p>
                         <div class="w3-cta-row">
                             <a href="/Admin/Login" class="w3-btn-primary">
-                                <span>Open Admin Console</span>
+                                <span>Staff Sign In</span>
                                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                             </a>
                             <a href="#features" class="w3-btn-glass">
-                                <i class="fa-solid fa-cube" aria-hidden="true"></i>
-                                <span>Explore Experience</span>
+                                <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                                <span>See the Experience</span>
                             </a>
                         </div>
                         <div class="w3-hero-metrics">
                             <div class="w3-metric">
-                                <span class="w3-metric-val">Real-Time</span>
-                                <span class="w3-metric-lbl">Kitchen Pipeline</span>
+                                <span class="w3-metric-val">Hot &amp; Fresh</span>
+                                <span class="w3-metric-lbl">Made to Order</span>
                             </div>
                             <div class="w3-metric">
-                                <span class="w3-metric-val">AES-256</span>
-                                <span class="w3-metric-lbl">Signed QR Tokens</span>
+                                <span class="w3-metric-val">Private &amp; Safe</span>
+                                <span class="w3-metric-lbl">Your Table Only</span>
                             </div>
                             <div class="w3-metric">
-                                <span class="w3-metric-val">IST Live</span>
-                                <span class="w3-metric-lbl">Analytics &amp; Audits</span>
+                                <span class="w3-metric-val">No Waiting</span>
+                                <span class="w3-metric-lbl">Order at Your Pace</span>
                             </div>
                         </div>
                     </div>
@@ -143,19 +166,19 @@
                             <div class="w3-float-chip w3-chip-tl" aria-hidden="true">
                                 <span class="w3-chip-icon"><i class="fa-solid fa-qrcode"></i></span>
                                 <div>
-                                    <div class="w3-chip-title">Verified Table</div>
-                                    <div class="w3-chip-sub">HMAC-SHA512 Signed</div>
+                                    <div class="w3-chip-title">Your Table, Ready</div>
+                                    <div class="w3-chip-sub">No App Download Needed</div>
                                 </div>
                             </div>
                             <div class="w3-float-chip w3-chip-br" aria-hidden="true">
                                 <span class="w3-chip-icon is-gold"><i class="fa-solid fa-bell-concierge"></i></span>
                                 <div>
-                                    <div class="w3-chip-title"><span class="w3-pulse-dot" style="display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:middle;" aria-hidden="true"></span>Live Order Sync</div>
-                                    <div class="w3-chip-sub">Print Receipt Ready</div>
+                                    <div class="w3-chip-title"><span class="w3-pulse-dot" style="display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:middle;" aria-hidden="true"></span>Kitchen Notified</div>
+                                    <div class="w3-chip-sub">Digital Receipt Included</div>
                                 </div>
                             </div>
 
-                            <span class="w3-drag-hint" aria-hidden="true">Drag to spin QR disc</span>
+                            <span class="w3-drag-hint" aria-hidden="true">Spin the menu disc</span>
                         </div>
                     </div>
                 </div>
@@ -171,56 +194,56 @@
         <section class="w3-section" id="features">
             <div class="w3-shell">
                 <div class="w3-sec-head" data-reveal>
-                    <span class="w3-kicker">Architecture &amp; Experience</span>
-                    <h2 class="w3-sec-title">Built for speed, clarity, and effortless hospitality.</h2>
-                    <p class="w3-sec-sub">Every touchpoint is engineered mobile-first with smooth interactions, real-time sync, and strict zero-trust security.</p>
+                    <span class="w3-kicker">Designed Around Guests</span>
+                    <h2 class="w3-sec-title">Unhurried comfort from the first tap to the last bite.</h2>
+                    <p class="w3-sec-sub">Everything feels calm, effortless, and welcoming — so you spend less time waiting and more time enjoying great food and good company.</p>
                 </div>
 
                 <div class="w3-bento-grid">
                     <article class="w3-bento-card w3-span-7 w3-tilt" data-reveal>
                         <div>
-                            <div class="w3-bento-icon mb-3" style="margin-bottom:18px;"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-                            <h3 class="w3-bento-title">Live Table-to-Kitchen Pipeline</h3>
-                            <p class="w3-bento-desc">Orders flow straight from your guest's browser to the kitchen console with instant status updates, live pending badges, and smooth real-time analytics in IST.</p>
+                            <div class="w3-bento-icon mb-3" style="margin-bottom:18px;"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Straight From Your Table to Our Kitchen</h3>
+                            <p class="w3-bento-desc">No waving across the room or waiting for a paper menu. Your order reaches our chefs the moment you tap send, so every dish starts cooking fresh right away.</p>
                         </div>
                         <div class="w3-pipeline-vis" aria-hidden="true">
                             <div class="w3-pipe-node is-active"><i class="fa-solid fa-qrcode"></i><span>Scan</span></div>
-                            <div class="w3-pipe-node is-active"><i class="fa-solid fa-bag-shopping"></i><span>Order</span></div>
-                            <div class="w3-pipe-node"><i class="fa-solid fa-fire-burner"></i><span>Cook</span></div>
-                            <div class="w3-pipe-node"><i class="fa-solid fa-check-double"></i><span>Serve</span></div>
+                            <div class="w3-pipe-node is-active"><i class="fa-solid fa-utensils"></i><span>Choose</span></div>
+                            <div class="w3-pipe-node"><i class="fa-solid fa-fire-burner"></i><span>Cook Fresh</span></div>
+                            <div class="w3-pipe-node"><i class="fa-solid fa-face-smile"></i><span>Enjoy</span></div>
                         </div>
                     </article>
 
-                    <article class="w3-bento-card w3-span-5 w3-tilt" data-reveal data-reveal-delay="1" id="security">
+                    <article class="w3-bento-card w3-span-5 w3-tilt" data-reveal data-reveal-delay="1" id="peace-of-mind">
                         <div>
-                            <div class="w3-bento-icon is-gold" style="margin-bottom:18px;"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-                            <h3 class="w3-bento-title">Zero-Trust Signed QR</h3>
-                            <p class="w3-bento-desc">Every table QR code is cryptographically signed and encrypted so table IDs cannot be forged, guessed, or tampered with.</p>
+                            <div class="w3-bento-icon is-gold" style="margin-bottom:18px;"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Your Table, Truly Yours</h3>
+                            <p class="w3-bento-desc">Each table carries its own unique code, so only guests seated right beside you can order for your table — giving you total privacy, accuracy, and peace of mind.</p>
                         </div>
-                        <span class="w3-code-pill">AES-256-GCM &bull; HMAC-SHA512 &bull; Strict CSP</span>
+                        <span class="w3-code-pill">Private Table &bull; Accurate Service &bull; Worry-Free</span>
                     </article>
 
                     <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal>
                         <div>
                             <div class="w3-bento-icon" style="margin-bottom:18px;"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></div>
-                            <h3 class="w3-bento-title">Dish Video Previews</h3>
-                            <p class="w3-bento-desc">Guests tap any dish to preview autoplaying kitchen preparation videos directly inside a sleek bottom sheet.</p>
+                            <h3 class="w3-bento-title">See Dishes Come Alive</h3>
+                            <p class="w3-bento-desc">Curious how a dish is made? Tap to watch short mouth-watering kitchen videos before you choose, so every order feels exciting and familiar.</p>
                         </div>
                     </article>
 
                     <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal data-reveal-delay="1">
                         <div>
                             <div class="w3-bento-icon is-gold" style="margin-bottom:18px;"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
-                            <h3 class="w3-bento-title">True Mobile-First Flow</h3>
-                            <p class="w3-bento-desc">Thumb-friendly navigation, quick category jump menu, full-screen PWA support, and silky 60fps transitions on every screen.</p>
+                            <h3 class="w3-bento-title">Comfort Right in Your Hand</h3>
+                            <p class="w3-bento-desc">Smooth, clutter-free browsing made for any phone. Quickly jump to desserts, drinks, or Jain options, and add a personal note for our chef.</p>
                         </div>
                     </article>
 
                     <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal data-reveal-delay="2">
                         <div>
-                            <div class="w3-bento-icon" style="margin-bottom:18px;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
-                            <h3 class="w3-bento-title">Instant IST Analytics</h3>
-                            <p class="w3-bento-desc">Smooth spline revenue curves, order mix rings, full audit logs, and one-click Excel, PDF, and CSV exports.</p>
+                            <div class="w3-bento-icon" style="margin-bottom:18px;"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Clear &amp; Easy Receipts</h3>
+                            <p class="w3-bento-desc">See every price clearly before ordering and keep a neat printable receipt right on your phone whenever you want — zero surprises at the table.</p>
                         </div>
                     </article>
                 </div>
@@ -238,19 +261,19 @@
 
                 <div class="w3-steps-grid">
                     <div class="w3-step-card w3-tilt" data-reveal>
-                        <span class="w3-step-num">01 / SCAN</span>
-                        <h3 class="w3-step-title">Scan Table QR</h3>
-                        <p class="w3-step-desc">Point your phone camera at the table standee. Your verified table session opens instantly with encrypted token validation.</p>
+                        <span class="w3-step-num">01 / SIT &amp; SCAN</span>
+                        <h3 class="w3-step-title">Open Your Menu</h3>
+                        <p class="w3-step-desc">No apps to install and no forms to sign up for. Simply point your phone camera at your table disc and your menu opens right away.</p>
                     </div>
                     <div class="w3-step-card w3-tilt" data-reveal data-reveal-delay="1">
-                        <span class="w3-step-num">02 / EXPLORE</span>
-                        <h3 class="w3-step-title">Browse &amp; Customise</h3>
-                        <p class="w3-step-desc">Search dishes, jump between categories, watch prep videos, pick options like Jain or bread upgrades, and add special notes.</p>
+                        <span class="w3-step-num">02 / MAKE IT YOURS</span>
+                        <h3 class="w3-step-title">Choose What You Crave</h3>
+                        <p class="w3-step-desc">Browse at your own pace, watch freshly cooked dish clips, pick Jain or custom options, and leave a friendly note for our chef.</p>
                     </div>
                     <div class="w3-step-card w3-tilt" data-reveal data-reveal-delay="2">
-                        <span class="w3-step-num">03 / SERVE</span>
-                        <h3 class="w3-step-title">Confirm &amp; Enjoy</h3>
-                        <p class="w3-step-desc">Place your order directly with zero OTP friction. The kitchen receives live alerts and prepares your plates fresh to order.</p>
+                        <span class="w3-step-num">03 / RELAX &amp; ENJOY</span>
+                        <h3 class="w3-step-title">Sit Back While We Cook</h3>
+                        <p class="w3-step-desc">Confirm your order in seconds and enjoy good company. Our kitchen gets started immediately and serves your food hot and fresh.</p>
                     </div>
                 </div>
             </div>
@@ -260,17 +283,17 @@
         <section class="w3-section">
             <div class="w3-shell">
                 <div class="w3-cta-banner" data-reveal>
-                    <span class="w3-kicker">Ready To Operate</span>
-                    <h2 class="w3-cta-title">Step into the future of <span class="w3-grad-text">@brand.Name</span>.</h2>
-                    <p class="w3-cta-sub">Manage live orders, print high-contrast QR standees, upload dish videos, and track daily revenue in one unified console.</p>
+                    <span class="w3-kicker">Always Welcoming</span>
+                    <h2 class="w3-cta-title">Warm hospitality meets effortless comfort at <span class="w3-grad-text">@brand.Name</span>.</h2>
+                    <p class="w3-cta-sub">Built to help our team stay present, prepare every dish with care, and make every guest feel right at home.</p>
                     <div class="w3-cta-row" style="justify-content:center;margin-bottom:0;">
                         <a href="/Admin/Login" class="w3-btn-primary">
-                            <span>Launch Admin Console</span>
+                            <span>Staff Sign In</span>
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                         <a href="/Guide/Index" class="w3-btn-glass">
                             <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-                            <span>View System Guide</span>
+                            <span>Read Staff Guide</span>
                         </a>
                     </div>
                 </div>

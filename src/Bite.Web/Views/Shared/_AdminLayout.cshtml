@@ -45,8 +45,13 @@
         <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar navigation">
             <div class="sidebar-brand p-3 d-flex align-items-center gap-2">
                 <img src="@logoPath" alt="@brand.Name logo" width="40" height="40" class="brand-logo-frame" />
-                <div class="overflow-hidden">
-                    <div class="fw-bold text-dark text-truncate" style="font-size:0.98rem;">@brand.Name</div>
+                <div class="overflow-hidden flex-grow-1 min-w-0">
+                    <div class="fw-bold text-dark bite-marquee" style="font-size:0.98rem;">
+                        <span class="bite-marquee-track">
+                            <span class="bite-marquee-text">@brand.Name</span>
+                            <span class="bite-marquee-dup" aria-hidden="true">@brand.Name</span>
+                        </span>
+                    </div>
                     <div class="small text-teal fw-bold" style="font-size:0.7rem;letter-spacing:0.06em;text-transform:uppercase;">Admin Console</div>
                 </div>
             </div>
@@ -113,11 +118,16 @@
 
         <div class="admin-workspace flex-grow-1 d-flex flex-column min-vh-100 min-w-0">
             <header class="admin-topbar px-3 px-md-4 py-2 d-flex align-items-center justify-content-between gap-2 sticky-top" role="banner">
-                <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1 min-w-0">
                     <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="btn-toggle-sidebar" aria-label="Toggle navigation menu">
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
-                    <h1 class="topbar-title mb-0 text-truncate">@ViewData["Title"]</h1>
+                    <h1 class="topbar-title mb-0 bite-marquee flex-grow-1">
+                        <span class="bite-marquee-track">
+                            <span class="bite-marquee-text">@ViewData["Title"]</span>
+                            <span class="bite-marquee-dup" aria-hidden="true">@ViewData["Title"]</span>
+                        </span>
+                    </h1>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <!-- Live Customer Order Notification Bell -->

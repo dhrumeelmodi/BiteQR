@@ -198,5 +198,37 @@ window.AppAjax = (function ($) {
             }
         } catch (_) { }
     });
+
+    // Global Header Name Auto-Scroll (activates ONLY when text overflows on narrow screens)
+    function refreshHeaderMarquees() {
+        try {
+            var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var nodes = document.querySelectorAll('.bite-marquee');
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i];
+                var primary = el.querySelector('.bite-marquee-text');
+                if (!primary) continue;
+                el.classList.remove('is-marquee');
+                if (prefersReduced) continue;
+                var overflow = primary.scrollWidth > el.clientWidth + 2;
+                if (overflow) {
+                    var dur = Math.max(7.5, Math.min(18, primary.scrollWidth / 28));
+                    el.style.setProperty('--bite-mq-dur', dur.toFixed(1) + 's');
+                    el.classList.add('is-marquee');
+                }
+            }
+        } catch (_) { }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refreshHeaderMarquees, { once: true });
+    } else {
+        refreshHeaderMarquees();
+    }
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(refreshHeaderMarquees);
+    }
+    window.addEventListener('resize', refreshHeaderMarquees);
+    window.BiteRefreshMarquees = refreshHeaderMarquees;
 })();
 

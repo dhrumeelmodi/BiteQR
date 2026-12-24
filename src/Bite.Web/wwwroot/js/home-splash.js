@@ -43,7 +43,7 @@
         document.body.style.overflow = 'hidden';
 
         // Restart CSS animations cleanly when restored from bfcache
-        var animated = splash.querySelectorAll('.splash-logo-card, .splash-wordmark, .splash-tagline, .splash-progress-track, .splash-progress-bar, .splash-food-pills, .splash-ripple, .splash-steam, .splash-motif');
+        var animated = splash.querySelectorAll('.splash-logo-card, .splash-wordmark, .splash-welcome-kicker, .splash-tagline, .splash-progress-track, .splash-progress-bar, .splash-food-pills, .splash-ripple, .splash-steam, .splash-orbit-ring, .splash-tap-hint');
         for (var i = 0; i < animated.length; i++) {
             animated[i].style.animation = 'none';
         }
@@ -53,7 +53,7 @@
         }
 
         // Smooth auto-reveal right after the progress bar fills
-        autoDismissTimer = window.setTimeout(dismiss, 1720);
+        autoDismissTimer = window.setTimeout(dismiss, 2100);
     }
 
     var skipBtn = document.getElementById('bite-splash-skip');

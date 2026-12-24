@@ -30,7 +30,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:54378/",
+      "applicationUrl": "http://localhost:15378/",
       "sslPort": 44305
     }
   }

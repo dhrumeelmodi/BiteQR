@@ -230,9 +230,13 @@
     .ah-btn-label-short { display: inline; }
     .btn-api-health { padding: 6px 12px; min-height: 42px; }
 }
-@media (max-width: 379.98px) {
+@media (max-width: 575.98px) {
+    .topbar-title {
+        font-size: 16.5px;
+    }
     .ah-btn-label-short { display: none; }
-    .btn-api-health { width: 42px; height: 42px; padding: 0; justify-content: center; }
+    .btn-api-health { width: 38px; height: 38px; min-height: 38px; padding: 0; justify-content: center; }
+    .btn-notif-bell { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
 }
 
 .ah-modal-icon {
