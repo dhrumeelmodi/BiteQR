@@ -1,9 +1,16 @@
 @model OrderDto
+@inject Bite.Web.Services.IBrandingService Branding
 @{
     ViewData["Title"] = "Order Confirmed";
+    var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
+    var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
+    var addressParts = new[] { brand.Address, brand.City, brand.State, brand.PostalCode }
+        .Where(p => !string.IsNullOrWhiteSpace(p));
+    var fullAddress = string.Join(", ", addressParts);
+    var orderedIst = Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.OrderedAt, "dd MMM yyyy, hh:mm tt") + " IST";
 }
-<section class="container py-4 py-md-5">
-    <div class="order-flow-mini mb-4" aria-label="Order progress">
+<section class="container py-4 py-md-5 receipt-page-wrap">
+    <div class="order-flow-mini mb-4 d-print-none" aria-label="Order progress">
         <span class="order-flow-chip done"><i class="fa-solid fa-check" aria-hidden="true"></i>Menu</span>
         <i class="fa-solid fa-chevron-right text-muted small" aria-hidden="true"></i>
         <span class="order-flow-chip done"><i class="fa-solid fa-check" aria-hidden="true"></i>Cart</span>
@@ -13,7 +20,8 @@
         <span class="order-flow-chip active"><i class="fa-solid fa-check-double" aria-hidden="true"></i>Confirmed</span>
     </div>
 
-    <div class="card border-0 receipt-card p-4 p-md-5 mx-auto" style="max-width:700px;">
+    <!-- Screen Confirmation Card -->
+    <div class="card border-0 receipt-card p-4 p-md-5 mx-auto d-print-none" style="max-width:700px;">
         <div class="text-center mb-4">
             <div class="text-success mb-2"><i class="fa-solid fa-circle-check fa-3x" aria-hidden="true"></i></div>
             <h1 class="h3 fw-bold mb-1">Order Placed Successfully!</h1>
@@ -29,6 +37,13 @@
             <div class="col-6 col-md-3"><span class="text-muted d-block">Ordered (IST)</span><strong>@Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.OrderedAt, "dd MMM, hh:mm tt")</strong></div>
             <div class="col-12 col-sm-6 col-md-3"><span class="text-muted d-block">Grand Total</span><strong class="tabular-nums">₹@Model.GrandTotal.ToString("N2")</strong></div>
         </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.SpecialInstructions))
+        {
+            <div class="alert alert-warning small py-2 px-3 mb-4">
+                <i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i><strong>Note:</strong> @Model.SpecialInstructions
+            </div>
+        }
 
         <div class="receipt-divider"></div>
 
@@ -60,10 +75,113 @@
             </table>
         </div>
 
-        <div class="text-center">
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+            @if (brand.EnableCustomerReceiptPrint)
+            {
+                <button type="button" id="btn-print-receipt" class="btn btn-outline-teal px-4">
+                    <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Receipt
+                </button>
+            }
             <a href="/Customer/Menu" class="btn btn-teal px-4">
                 <i class="fa-solid fa-utensils me-1" aria-hidden="true"></i>Order More Items
             </a>
         </div>
     </div>
+
+    <!-- Print-Only Branded Official Receipt -->
+    @if (brand.EnableCustomerReceiptPrint)
+    {
+        <article class="receipt-print-sheet d-none d-print-block" aria-label="Printable order receipt">
+            <header class="rp-header">
+                <img src="@logoPath" alt="@brand.Name" class="rp-logo" />
+                <h1 class="rp-brand">@brand.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(brand.Tagline))
+                {
+                    <p class="rp-tagline">@brand.Tagline</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(fullAddress))
+                {
+                    <p class="rp-meta">@fullAddress</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(brand.Phone) || !string.IsNullOrWhiteSpace(brand.Email))
+                {
+                    <p class="rp-meta">
+                        @if (!string.IsNullOrWhiteSpace(brand.Phone)) { <span>Ph: @brand.Phone</span> }
+                        @if (!string.IsNullOrWhiteSpace(brand.Phone) && !string.IsNullOrWhiteSpace(brand.Email)) { <span> &bull; </span> }
+                        @if (!string.IsNullOrWhiteSpace(brand.Email)) { <span>@brand.Email</span> }
+                    </p>
+                }
+                @if (!string.IsNullOrWhiteSpace(brand.GstNumber))
+                {
+                    <p class="rp-meta rp-gst">GSTIN: @brand.GstNumber</p>
+                }
+            </header>
+
+            <div class="rp-title-bar">ORDER RECEIPT</div>
+
+            <section class="rp-info-grid">
+                <div><span class="rp-lbl">Order #</span><strong class="font-mono-num">@Model.OrderNumber</strong></div>
+                <div><span class="rp-lbl">Table</span><strong>@Model.TableNumber@(!string.IsNullOrWhiteSpace(Model.TableLabel) && Model.TableLabel != Model.TableNumber ? $" ({Model.TableLabel})" : "")</strong></div>
+                <div><span class="rp-lbl">Date &amp; Time</span><strong>@orderedIst</strong></div>
+                <div><span class="rp-lbl">Status</span><strong>@Model.StatusLabel</strong></div>
+                <div><span class="rp-lbl">Customer</span><strong>@Model.CustomerName</strong></div>
+                <div><span class="rp-lbl">Mobile</span><strong class="font-mono-num">@Model.CustomerMobile</strong></div>
+                @if (!string.IsNullOrWhiteSpace(Model.CustomerEmail))
+                {
+                    <div class="rp-span-2"><span class="rp-lbl">Email</span><strong>@Model.CustomerEmail</strong></div>
+                }
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(Model.SpecialInstructions))
+            {
+                <div class="rp-note">
+                    <strong>Cooking Request:</strong> @Model.SpecialInstructions
+                </div>
+            }
+
+            <table class="rp-items-table">
+                <thead>
+                    <tr>
+                        <th class="rp-col-item">Item</th>
+                        <th class="rp-col-qty">Qty</th>
+                        <th class="rp-col-num">Rate</th>
+                        <th class="rp-col-num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="rp-col-item">@item.ItemName</td>
+                            <td class="rp-col-qty tabular-nums">@item.Quantity</td>
+                            <td class="rp-col-num tabular-nums">₹@item.UnitPrice.ToString("N2")</td>
+                            <td class="rp-col-num tabular-nums rp-bold">₹@item.LineTotal.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <section class="rp-totals">
+                <div class="rp-tot-row"><span>Subtotal (@Model.Items.Sum(i => i.Quantity) items)</span><span class="tabular-nums">₹@Model.SubtotalAmount.ToString("N2")</span></div>
+                @if (Model.TaxRatePercent > 0 || Model.TaxAmount > 0)
+                {
+                    <div class="rp-tot-row"><span>GST / Tax (@Model.TaxRatePercent.ToString("0.##")%)</span><span class="tabular-nums">₹@Model.TaxAmount.ToString("N2")</span></div>
+                }
+                <div class="rp-tot-row rp-grand"><span>Grand Total</span><span class="tabular-nums">₹@Model.GrandTotal.ToString("N2")</span></div>
+            </section>
+
+            <footer class="rp-footer">
+                <p class="rp-thanks">Thank you for dining with @brand.Name!</p>
+                <p class="rp-sub">Printed: @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "dd MMM yyyy, hh:mm tt") IST</p>
+                <p class="rp-sub">This is a computer-generated order receipt. No signature required.</p>
+            </footer>
+        </article>
+    }
 </section>
+
+@section Scripts {
+    @if (brand.EnableCustomerReceiptPrint)
+    {
+        <script src="/js/customer/receipt.js" asp-append-version="true"></script>
+    }
+}

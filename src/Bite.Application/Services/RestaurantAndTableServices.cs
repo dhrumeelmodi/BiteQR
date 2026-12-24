@@ -323,7 +323,8 @@ public sealed class RestaurantService : IRestaurantService
             DbParam.In("p_CurrencySymbol", currencySymbol),
             DbParam.In("p_CurrencyCode", currencyCode),
             DbParam.In("p_DietaryMode", (byte)request.DietaryMode),
-            DbParam.In("p_ShowPrepTime", request.ShowPrepTime ? 1 : 0)
+            DbParam.In("p_ShowPrepTime", request.ShowPrepTime ? 1 : 0),
+            DbParam.In("p_EnableCustomerReceiptPrint", request.EnableCustomerReceiptPrint ? 1 : 0)
         ], cancellationToken).ConfigureAwait(false);
 
         var details = System.Text.Json.JsonSerializer.Serialize(new
@@ -333,6 +334,7 @@ public sealed class RestaurantService : IRestaurantService
             currencyCode,
             dietaryMode = request.DietaryMode.ToString(),
             showPrepTime = request.ShowPrepTime,
+            enableCustomerReceiptPrint = request.EnableCustomerReceiptPrint,
             logoChanged = !string.IsNullOrWhiteSpace(request.LogoPath)
         });
         await _audit.LogAsync(request.RestaurantId, request.UpdatedByAdminUserId, "Admin", "RESTAURANT_BRANDING_UPDATED",
@@ -360,7 +362,8 @@ public sealed class RestaurantService : IRestaurantService
         CurrencySymbol = row.GetString("CurrencySymbol", "₹"),
         CurrencyCode = row.GetString("CurrencyCode", "INR"),
         DietaryMode = (RestaurantDietaryMode)row.GetByte("DietaryMode", (byte)RestaurantDietaryMode.All),
-        ShowPrepTime = row.GetBoolean("ShowPrepTime", true)
+        ShowPrepTime = row.GetBoolean("ShowPrepTime", true),
+        EnableCustomerReceiptPrint = row.GetBoolean("EnableCustomerReceiptPrint", true)
     };
 }
 

@@ -54,6 +54,7 @@ public sealed class RestaurantInfoDto
     public string CurrencyCode { get; set; } = "INR";
     public RestaurantDietaryMode DietaryMode { get; set; } = RestaurantDietaryMode.All;
     public bool ShowPrepTime { get; set; } = true;
+    public bool EnableCustomerReceiptPrint { get; set; } = true;
     public bool IsPureVeg => DietaryMode == RestaurantDietaryMode.PureVeg;
     public bool AllowsNonVeg => DietaryMode == RestaurantDietaryMode.All;
 }
@@ -81,6 +82,7 @@ public sealed class UpdateRestaurantBrandingRequestDto
     public string CurrencyCode { get; set; } = "INR";
     public RestaurantDietaryMode DietaryMode { get; set; } = RestaurantDietaryMode.All;
     public bool ShowPrepTime { get; set; } = true;
+    public bool EnableCustomerReceiptPrint { get; set; } = true;
     public int? UpdatedByAdminUserId { get; set; }
 }
 

@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Bite Design System v2 — Careful Global 3D Depth & Tactile Layer
+   Applies tasteful layered shadows, specular top bevels, soft bottom ridges,
+   and desktop-only subtle perspective tilt across the entire application.
+
+   Safety Guarantees:
+   - ZERO transforms on ancestors of position: fixed elements (modals/FAB/sidebar).
+   - ZERO tilt on forms, inputs, password fields, tables, audit logs, or charts.
+   - Clean @media print reset for razor-sharp QR standee & handbook PDFs.
+   - Respects prefers-reduced-motion & keeps mobile 60fps smooth.
+   ========================================================================== */
+
+:root {
+    --d3-bevel-top: inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+    --d3-bevel-bot: inset 0 -1.5px 0 rgba(176, 168, 152, 0.34);
+    --d3-edge-ring: 0 0 0 1px rgba(190, 182, 166, 0.44);
+    --d3-shadow-rest:
+        0 2px 0 rgba(190, 182, 166, 0.30),
+        0 10px 26px -14px rgba(17, 29, 27, 0.16),
+        0 3px 8px -2px rgba(17, 29, 27, 0.06);
+    --d3-shadow-hover:
+        0 3px 0 rgba(11, 110, 102, 0.22),
+        0 18px 38px -16px rgba(11, 110, 102, 0.20),
+        0 6px 14px -4px rgba(17, 29, 27, 0.09);
+    --d3-shadow-icon:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -2px 0 rgba(17, 29, 27, 0.08),
+        0 6px 14px -6px rgba(17, 29, 27, 0.22);
+    --d3-btn-lip-teal:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -2px 0 rgba(4, 52, 47, 0.45),
+        0 6px 16px -6px rgba(11, 110, 102, 0.44);
+    --d3-btn-lip-glass:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1.5px 0 rgba(176, 168, 152, 0.34),
+        0 4px 12px -6px rgba(17, 29, 27, 0.16);
+}
+
+/* 1. Layered 3D Cards & Display Surfaces */
+.kpi-card,
+.chart-card,
+.order-card,
+.table-card,
+.reports-filter-card,
+.reports-output-header,
+.report-kpi-card,
+.reports-table-card,
+.ah-kpi,
+.guide-hero,
+.flow-step,
+.arch-node,
+.login-card,
+.zm-stat-badge {
+    box-shadow: var(--d3-bevel-top), var(--d3-bevel-bot), var(--d3-edge-ring), var(--d3-shadow-rest) !important;
+    transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 200ms ease;
+}
+
+/* Subtle glossy specular spotlight tracked by depth-3d.js on pure display tiles */
+.d3-tilt-active {
+    position: relative;
+    will-change: transform;
+}
+.d3-tilt-active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        260px circle at var(--d3-mx, 50%) var(--d3-my, 20%),
+        rgba(255, 255, 255, 0.52) 0%,
+        rgba(255, 255, 255, 0) 68%
+    );
+    opacity: 0;
+    transition: opacity 220ms ease;
+    z-index: 1;
+}
+.d3-tilt-active:hover::after {
+    opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kpi-card:hover,
+    .report-kpi-card:hover,
+    .ah-kpi:hover,
+    .table-card:hover,
+    .flow-step:hover,
+    .arch-node:hover,
+    .zm-stat-badge:hover {
+        box-shadow: var(--d3-bevel-top), var(--d3-bevel-bot), 0 0 0 1px rgba(11, 110, 102, 0.24), var(--d3-shadow-hover) !important;
+    }
+    .order-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--d3-bevel-top), var(--d3-bevel-bot), 0 0 0 1px rgba(11, 110, 102, 0.22), var(--d3-shadow-hover) !important;
+    }
+}
+
+/* Keep chart-card stable (no tilt/lift so Chart.js hover hitboxes stay exact) */
+.chart-card {
+    transform: none !important;
+}
+
+/* Subtle 3D shelf depth on Zomato-style menu cards (desktop & mobile friendly) */
+.zm-item-row {
+    border-radius: 20px;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 200ms ease;
+}
+.zm-img-box {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 8px 18px -10px rgba(17, 29, 27, 0.26),
+        0 2px 6px rgba(17, 29, 27, 0.08);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .zm-item-row:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--d3-bevel-top), 0 0 0 1px rgba(190, 182, 166, 0.36), var(--d3-shadow-rest);
+    }
+    .zm-item-row:hover .zm-img-box {
+        transform: scale(1.03) translateY(-1px);
+        box-shadow: 0 14px 26px -12px rgba(11, 110, 102, 0.28), 0 4px 10px rgba(17, 29, 27, 0.10);
+    }
+}
+
+/* 2. Tactile 3D Elevated Icon Wells & Badges */
+.kpi-icon,
+.report-kpi-icon,
+.flow-num,
+.flow-detail-icon,
+.ah-modal-icon,
+.login-brand-badge,
+.brand-logo-frame,
+.profile-avatar {
+    box-shadow: var(--d3-shadow-icon) !important;
+}
+
+/* 3. Tactile 3D Pipeline Tiles & Status Chips */
+.pipeline-tile {
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.86),
+        inset 0 -2px 0 rgba(17, 29, 27, 0.06),
+        0 6px 14px -8px rgba(17, 29, 27, 0.14);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+.order-table-chip,
+.report-table-chip,
+.table-badge-num {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1.5px 0 rgba(176, 168, 152, 0.28),
+        0 3px 8px -4px rgba(17, 29, 27, 0.12);
+}
+
+/* 4. Tactile 3D Push Buttons (crisp lip + realistic press) */
+.btn-teal,
+.btn-primary,
+.login-submit-btn {
+    box-shadow: var(--d3-btn-lip-teal) !important;
+}
+.btn-teal:hover,
+.btn-primary:hover,
+.login-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -2.5px 0 rgba(4, 52, 47, 0.48),
+        0 10px 22px -8px rgba(11, 110, 102, 0.50) !important;
+}
+.btn-teal:active,
+.btn-primary:active,
+.login-submit-btn:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow:
+        inset 0 2px 4px rgba(4, 52, 47, 0.32),
+        0 2px 6px -2px rgba(11, 110, 102, 0.30) !important;
+}
+
+.btn-outline-teal,
+.btn-outline-secondary,
+.btn-api-health,
+.btn-fullscreen-toggle,
+.order-chip:not(.active) {
+    box-shadow: var(--d3-btn-lip-glass);
+}
+.btn-outline-teal:hover,
+.btn-outline-secondary:hover,
+.btn-api-health:hover,
+.btn-fullscreen-toggle:hover,
+.order-chip:not(.active):hover {
+    transform: translateY(-1px);
+}
+.btn-outline-teal:active,
+.btn-outline-secondary:active,
+.btn-api-health:active,
+.btn-fullscreen-toggle:active,
+.order-chip:active {
+    transform: translateY(1px) scale(0.985);
+}
+
+.order-chip.active {
+    box-shadow: var(--d3-btn-lip-teal);
+}
+
+/* 5. Floating Layered Glass Depth for Chrome & Modals */
+.admin-sidebar,
+.admin-topbar,
+.site-header {
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(176, 168, 152, 0.28),
+        0 0 0 1px rgba(190, 182, 166, 0.42),
+        0 16px 38px -18px rgba(17, 29, 27, 0.18),
+        0 4px 12px -4px rgba(17, 29, 27, 0.06) !important;
+}
+
+.admin-mobile-dock {
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1px rgba(190, 182, 166, 0.46),
+        0 16px 36px -12px rgba(17, 29, 27, 0.26) !important;
+}
+
+.modal-content {
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+        0 0 0 1px rgba(190, 182, 166, 0.42),
+        0 30px 70px -20px rgba(17, 29, 27, 0.30),
+        0 10px 24px -10px rgba(17, 29, 27, 0.12) !important;
+}
+
+/* Floating Menu Jump FAB on Customer Menu */
+.zm-jump-fab {
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -2.5px 0 rgba(0, 0, 0, 0.25),
+        0 14px 28px -8px rgba(17, 29, 27, 0.42) !important;
+}
+
+/* 6. Subtle 3D Tilt Preview on QR Print Standee (screen only) */
+@media screen {
+    .qr-standee {
+        box-shadow:
+            inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+            0 0 0 1px rgba(190, 182, 166, 0.46),
+            0 24px 56px -18px rgba(11, 110, 102, 0.26),
+            0 8px 20px -8px rgba(17, 29, 27, 0.12);
+    }
+}
+
+/* 7. Accessibility & Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+    .kpi-card,
+    .report-kpi-card,
+    .ah-kpi,
+    .table-card,
+    .order-card,
+    .flow-step,
+    .arch-node,
+    .zm-item-row,
+    .zm-img-box,
+    .zm-stat-badge,
+    .pipeline-tile,
+    .btn {
+        transition: none !important;
+        transform: none !important;
+    }
+    .d3-tilt-active::after { display: none !important; }
+}
+
+/* 8. Print Reset — Razor-sharp flat output for QR Standees & PDF Handbooks */
+@media print {
+    .kpi-card,
+    .chart-card,
+    .order-card,
+    .table-card,
+    .reports-filter-card,
+    .reports-output-header,
+    .report-kpi-card,
+    .reports-table-card,
+    .guide-hero,
+    .flow-step,
+    .arch-node,
+    .qr-standee {
+        box-shadow: none !important;
+        transform: none !important;
+    }
+    .d3-tilt-active::after { display: none !important; }
+}
+

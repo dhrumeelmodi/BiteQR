@@ -1,176 +1,297 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject Bite.Web.Services.IBrandingService Branding
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
 @{
-    ViewData["Title"] = "Welcome";
+    Layout = null;
+    var afToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
     var brand = await Branding.GetCurrentAsync(Context.RequestAborted);
     var logoPath = string.IsNullOrWhiteSpace(brand.LogoPath) ? "/assets/images/restaurant-logo.svg" : brand.LogoPath;
+    var appCfg = AppSettingsOptions.Value;
+    var copyrightName = string.IsNullOrWhiteSpace(appCfg.CopyrightText) ? brand.Name : appCfg.CopyrightText;
+    var hasDevCredit = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy);
+    var hasDesignCredit = !string.IsNullOrWhiteSpace(appCfg.DesignedBy);
+    var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;
 }
-@section Styles {
-    <link rel="stylesheet" href="/css/home.css" />
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="csrf-token" content="@afToken" />
+    <meta name="theme-color" content="#F6F3EC" />
+    <title>@brand.Name — Contactless 3D Table Dining</title>
+    <link rel="icon" type="image/svg+xml" href="@logoPath" />
+    <link rel="apple-touch-icon" href="@logoPath" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/css/glass-alert.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/home.css" asp-append-version="true" />
+</head>
+<body class="w3-body">
+    <!-- Ambient Web 3.0 Aurora + Desktop Cursor Spotlight -->
+    <div class="w3-aurora" aria-hidden="true"></div>
+    <div class="w3-cursor-glow" id="w3-cursor-glow" aria-hidden="true"></div>
 
-<!-- Premium Welcome Splash Screen (shown ONLY on /) -->
-<div id="bite-splash" class="bite-splash" role="dialog" aria-modal="true" aria-label="Welcome to @brand.Name">
-    <div class="splash-orb splash-orb-1" aria-hidden="true"></div>
-    <div class="splash-orb splash-orb-2" aria-hidden="true"></div>
-    <div class="splash-orb splash-orb-warm" aria-hidden="true"></div>
-    <div class="splash-grid" aria-hidden="true"></div>
-
-    <!-- Subtle Floating Food-Order Motifs (offline Font Awesome icons, zero clutter) -->
-    <div class="splash-motifs" aria-hidden="true">
-        <span class="splash-motif motif-1"><i class="fa-solid fa-qrcode"></i></span>
-        <span class="splash-motif motif-2"><i class="fa-solid fa-utensils"></i></span>
-        <span class="splash-motif motif-3"><i class="fa-solid fa-bowl-food"></i></span>
-        <span class="splash-motif motif-4"><i class="fa-solid fa-bell-concierge"></i></span>
-        <span class="splash-motif motif-5"><i class="fa-solid fa-mug-hot"></i></span>
-        <span class="splash-motif motif-6"><i class="fa-solid fa-pizza-slice"></i></span>
-        <span class="splash-motif motif-7 d-none d-md-flex"><i class="fa-solid fa-burger"></i></span>
-        <span class="splash-motif motif-8 d-none d-md-flex"><i class="fa-solid fa-pepper-hot"></i></span>
-        <span class="splash-motif motif-9 d-none d-md-flex"><i class="fa-solid fa-ice-cream"></i></span>
-        <span class="splash-motif motif-10 d-none d-lg-flex"><i class="fa-solid fa-lemon"></i></span>
-    </div>
-
-    <button type="button" id="bite-splash-skip" class="splash-skip-btn" aria-label="Skip intro">Skip</button>
-
-    <div class="splash-center">
-        <div class="splash-logo-stage">
-            <span class="splash-steam splash-steam-1" aria-hidden="true"></span>
-            <span class="splash-steam splash-steam-2" aria-hidden="true"></span>
-            <span class="splash-steam splash-steam-3" aria-hidden="true"></span>
-            <span class="splash-ripple" aria-hidden="true"></span>
-            <span class="splash-ripple splash-ripple-delay" aria-hidden="true"></span>
+    <!-- Intro Splash Screen (replays on every load/refresh of /) -->
+    <div id="bite-splash" class="bite-splash" role="dialog" aria-modal="true" aria-label="Welcome to @brand.Name">
+        <button type="button" id="bite-splash-skip" class="splash-skip-btn" aria-label="Skip intro">Skip</button>
+        <div class="splash-center">
             <div class="splash-logo-card">
-                <img src="@logoPath" alt="@brand.Name logo" width="64" height="64" class="splash-logo-img" />
+                <img src="@logoPath" alt="@brand.Name logo" width="56" height="56" class="splash-logo-img" />
             </div>
-        </div>
-        <div class="splash-wordmark">@brand.Name</div>
-        <div class="splash-tagline">@(brand.Tagline ?? "Freshly Crafted • Served at Your Table")</div>
-        <div class="splash-progress-track" aria-hidden="true">
-            <div class="splash-progress-bar"></div>
-        </div>
-        <div class="splash-food-pills" aria-hidden="true">
-            <span class="splash-pill"><i class="fa-solid fa-qrcode"></i>Scan QR</span>
-            <span class="splash-pill-dot">&bull;</span>
-            <span class="splash-pill"><i class="fa-solid fa-bowl-food"></i>Pick Dishes</span>
-            <span class="splash-pill-dot">&bull;</span>
-            <span class="splash-pill"><i class="fa-solid fa-bell-concierge"></i>Served Hot</span>
+            <div class="splash-wordmark">@brand.Name</div>
+            <div class="splash-tagline">@(string.IsNullOrWhiteSpace(brand.Tagline) ? "Next-Generation Contactless Table Dining" : brand.Tagline)</div>
+            <div class="splash-progress-track" aria-hidden="true">
+                <div class="splash-progress-bar"></div>
+            </div>
         </div>
     </div>
-</div>
 
-<section class="hero-band py-5">
-    <div class="container py-lg-4">
-        <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-7">
-                <div class="hero-pill d-inline-flex align-items-center gap-2 mb-3">
-                    <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
-                    <span>Contactless Dining &bull; Zero App Install</span>
-                </div>
-                <h1 class="hero-heading mb-3">
-                    Scan. Browse. <span class="accent-underline">Order</span>.
-                </h1>
-                <p class="hero-lead mb-4">
-                    Welcome to <strong>@brand.Name</strong>. Point your phone camera at your table QR card to browse dishes, watch preparation videos, and send your order to the kitchen.
-                </p>
-                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                    <a href="/Admin/Login" class="btn btn-teal btn-guest-primary px-4">
-                        Open admin console
-                    </a>
-                    <a href="#how-it-works" class="btn btn-outline-teal btn-lg px-4">
-                        How it works
-                    </a>
-                </div>
-                <div class="d-flex flex-wrap gap-4 small text-muted fw-semibold">
-                    <span><i class="fa-solid fa-lock text-teal me-1" aria-hidden="true"></i>Signed QR Tokens</span>
-                    <span><i class="fa-solid fa-mobile-screen-button text-teal me-1" aria-hidden="true"></i>Instant Direct Ordering</span>
-                    <span><i class="fa-solid fa-bolt text-teal me-1" aria-hidden="true"></i>Live Kitchen Alerts</span>
-                </div>
-            </div>
+    <!-- Floating Frosted-Glass Navigation Bar -->
+    <header class="w3-nav" id="w3-nav" role="banner">
+        <a href="/" class="w3-brand" aria-label="@brand.Name Home">
+            <img src="@logoPath" alt="" width="36" height="36" class="w3-brand-logo" />
+            <span class="w3-brand-name">@brand.Name</span>
+        </a>
 
-            <div class="col-lg-5">
-                <div class="hero-showcase card border-0 p-4">
-                    <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
-                        <div class="d-flex align-items-center gap-2">
-                            <img src="/assets/images/restaurant-logo.svg" alt="" width="36" height="36" class="brand-logo-frame" />
-                            <div>
-                                <div class="fw-bold small lh-sm">Signature Dishes</div>
-                                <div class="text-muted" style="font-size:0.74rem;">Table Ordering Preview</div>
+        <nav class="w3-nav-links" aria-label="Primary navigation">
+            <a href="#features" class="w3-nav-link">Experience</a>
+            <a href="#how-it-works" class="w3-nav-link">How It Works</a>
+            <a href="#security" class="w3-nav-link">Security</a>
+        </nav>
+
+        <div class="w3-nav-actions">
+            <button type="button" class="w3-fs-btn" data-fullscreen-toggle aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
+                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
+            <a href="/Admin/Login" class="w3-nav-cta">
+                <span>Admin</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" style="font-size:11px;"></i>
+            </a>
+            <button type="button" class="w3-menu-btn" id="w3-nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="w3-mobile-drawer">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="w3-mobile-drawer" id="w3-mobile-drawer" aria-label="Mobile menu" aria-hidden="true" inert>
+        <a href="#features"><i class="fa-solid fa-cube me-2" aria-hidden="true"></i>Experience</a>
+        <a href="#how-it-works"><i class="fa-solid fa-route me-2" aria-hidden="true"></i>How It Works</a>
+        <a href="#security"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>Security</a>
+        <a href="/Admin/Login"><i class="fa-solid fa-arrow-right-to-bracket me-2" aria-hidden="true"></i>Open Admin Console</a>
+    </nav>
+
+    <main id="main-content">
+        <!-- Full-Screen Interactive 3D Hero -->
+        <section class="w3-hero">
+            <div class="w3-shell">
+                <div class="w3-hero-grid">
+                    <div>
+                        <div class="w3-eyebrow">
+                            <span class="w3-pulse-dot" aria-hidden="true"></span>
+                            <span>Contactless Web 3.0 Dining &bull; Zero App Install</span>
+                        </div>
+                        <h1 class="w3-hero-title">
+                            Dining,<br />
+                            <span class="w3-grad-text">Reimagined</span><br />
+                            in Real Time.
+                        </h1>
+                        <p class="w3-hero-sub">
+                            Welcome to <strong>@brand.Name</strong>. Point any smartphone camera at your table QR card to explore dishes, watch kitchen preparation videos, customise orders, and send them straight to the kitchen live.
+                        </p>
+                        <div class="w3-cta-row">
+                            <a href="/Admin/Login" class="w3-btn-primary">
+                                <span>Open Admin Console</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <a href="#features" class="w3-btn-glass">
+                                <i class="fa-solid fa-cube" aria-hidden="true"></i>
+                                <span>Explore Experience</span>
+                            </a>
+                        </div>
+                        <div class="w3-hero-metrics">
+                            <div class="w3-metric">
+                                <span class="w3-metric-val">Real-Time</span>
+                                <span class="w3-metric-lbl">Kitchen Pipeline</span>
+                            </div>
+                            <div class="w3-metric">
+                                <span class="w3-metric-val">AES-256</span>
+                                <span class="w3-metric-lbl">Signed QR Tokens</span>
+                            </div>
+                            <div class="w3-metric">
+                                <span class="w3-metric-val">IST Live</span>
+                                <span class="w3-metric-lbl">Analytics &amp; Audits</span>
                             </div>
                         </div>
-                        <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-2 py-1">Live Menu</span>
                     </div>
-                    <div class="d-flex flex-column gap-3">
-                        <div class="showcase-item d-flex align-items-center gap-3">
-                            <img src="/assets/images/food-starter.svg" alt="Paneer Tikka Platter" class="showcase-thumb" />
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="fw-bold small text-truncate">Paneer Tikka Platter</div>
-                                <div class="text-muted" style="font-size:0.76rem;">Starters &bull; ~15 mins</div>
+
+                    <!-- Interactive Three.js Round 3D QR Dining Disc -->
+                    <div class="w3-visual-col">
+                        <div class="w3-canvas-wrap" id="w3-canvas-wrap" aria-label="Interactive 3D Bite round QR dining disc">
+                            <div class="w3-core-halo" aria-hidden="true"></div>
+                            <canvas id="w3-hero-canvas"></canvas>
+
+                            <!-- Graceful CSS 3D Spinning Round QR Fallback if WebGL is disabled -->
+                            <div id="w3-3d-fallback" class="w3-3d-fallback d-none" aria-hidden="true">
+                                <div class="w3-fallback-ring">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                </div>
                             </div>
-                            <span class="fw-bold text-teal small tabular-nums">₹280</span>
-                        </div>
-                        <div class="showcase-item d-flex align-items-center gap-3">
-                            <img src="/assets/images/food-main.svg" alt="Butter Paneer Masala" class="showcase-thumb" />
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="fw-bold small text-truncate">Butter Paneer Masala</div>
-                                <div class="text-muted" style="font-size:0.76rem;">Main Course &bull; Popular</div>
+
+                            <!-- Floating Glass Telemetry Chips -->
+                            <div class="w3-float-chip w3-chip-tl" aria-hidden="true">
+                                <span class="w3-chip-icon"><i class="fa-solid fa-qrcode"></i></span>
+                                <div>
+                                    <div class="w3-chip-title">Verified Table</div>
+                                    <div class="w3-chip-sub">HMAC-SHA512 Signed</div>
+                                </div>
                             </div>
-                            <span class="fw-bold text-teal small tabular-nums">₹360</span>
-                        </div>
-                        <div class="showcase-item d-flex align-items-center gap-3">
-                            <img src="/assets/images/food-drink.svg" alt="Mango Kesaria Lassi" class="showcase-thumb" />
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="fw-bold small text-truncate">Mango Kesaria Lassi</div>
-                                <div class="text-muted" style="font-size:0.76rem;">Beverages &bull; Chilled</div>
+                            <div class="w3-float-chip w3-chip-br" aria-hidden="true">
+                                <span class="w3-chip-icon is-gold"><i class="fa-solid fa-bell-concierge"></i></span>
+                                <div>
+                                    <div class="w3-chip-title"><span class="w3-pulse-dot" style="display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:middle;" aria-hidden="true"></span>Live Order Sync</div>
+                                    <div class="w3-chip-sub">Print Receipt Ready</div>
+                                </div>
                             </div>
-                            <span class="fw-bold text-teal small tabular-nums">₹165</span>
+
+                            <span class="w3-drag-hint" aria-hidden="true">Drag to spin QR disc</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
 
-<section id="how-it-works" class="container py-5">
-    <div class="text-center mx-auto mb-4" style="max-width:600px;">
-        <div class="text-teal small fw-bold text-uppercase mb-1" style="letter-spacing:0.08em;">Simple 3-Step Flow</div>
-        <h2 class="h3 fw-bold mb-2">From Table Scan to Hot Plates</h2>
-        <p class="text-muted mb-0">Built for speed on mobile browsers—with enterprise-grade security protecting every table and order.</p>
-    </div>
+            <a href="#features" class="w3-scroll-cue" aria-label="Scroll to explore">
+                <span>Scroll</span>
+                <span class="w3-scroll-line" aria-hidden="true"></span>
+            </a>
+        </section>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="step-card card h-100 p-4 border-0">
-                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></div>
-                <div class="small fw-bold text-teal mb-1">Step 01</div>
-                <h3 class="h5 fw-bold mb-2">Scan Table QR</h3>
-                <p class="small text-muted mb-0">Open your camera and tap the table link. Your verified table number is locked automatically without typing a code.</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="step-card card h-100 p-4 border-0">
-                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i></div>
-                <div class="small fw-bold text-teal mb-1">Step 02</div>
-                <h3 class="h5 fw-bold mb-2">Pick Dishes &amp; Cart</h3>
-                <p class="small text-muted mb-0">
-                    @(brand.DietaryMode == RestaurantDietaryMode.PureVeg
-                        ? "Browse our 100% Pure Veg menu, search dishes instantly, and review live subtotal, GST, and grand total."
-                        : brand.DietaryMode == RestaurantDietaryMode.VegAndVegan
-                            ? "Filter by Veg or Vegan, search dishes instantly, and review live subtotal, GST, and grand total."
-                            : "Filter by Veg, Non-Veg, or Vegan, search dishes instantly, and review live subtotal, GST, and grand total.")
-                </p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="step-card card h-100 p-4 border-0">
-                <div class="step-icon bg-teal-subtle text-teal mb-3"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-                <div class="small fw-bold text-teal mb-1">Step 03</div>
-                <h3 class="h5 fw-bold mb-2">Place Order &amp; Enjoy</h3>
-                <p class="small text-muted mb-0">Enter your name and mobile number to confirm your order instantly and alert our kitchen in real time.</p>
-            </div>
-        </div>
-    </div>
-</section>
+        <!-- Asymmetric Bento Feature Showcase -->
+        <section class="w3-section" id="features">
+            <div class="w3-shell">
+                <div class="w3-sec-head" data-reveal>
+                    <span class="w3-kicker">Architecture &amp; Experience</span>
+                    <h2 class="w3-sec-title">Built for speed, clarity, and effortless hospitality.</h2>
+                    <p class="w3-sec-sub">Every touchpoint is engineered mobile-first with smooth interactions, real-time sync, and strict zero-trust security.</p>
+                </div>
 
-@section Scripts {
-    <script src="/js/home-splash.js"></script>
-}
+                <div class="w3-bento-grid">
+                    <article class="w3-bento-card w3-span-7 w3-tilt" data-reveal>
+                        <div>
+                            <div class="w3-bento-icon mb-3" style="margin-bottom:18px;"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Live Table-to-Kitchen Pipeline</h3>
+                            <p class="w3-bento-desc">Orders flow straight from your guest's browser to the kitchen console with instant status updates, live pending badges, and smooth real-time analytics in IST.</p>
+                        </div>
+                        <div class="w3-pipeline-vis" aria-hidden="true">
+                            <div class="w3-pipe-node is-active"><i class="fa-solid fa-qrcode"></i><span>Scan</span></div>
+                            <div class="w3-pipe-node is-active"><i class="fa-solid fa-bag-shopping"></i><span>Order</span></div>
+                            <div class="w3-pipe-node"><i class="fa-solid fa-fire-burner"></i><span>Cook</span></div>
+                            <div class="w3-pipe-node"><i class="fa-solid fa-check-double"></i><span>Serve</span></div>
+                        </div>
+                    </article>
+
+                    <article class="w3-bento-card w3-span-5 w3-tilt" data-reveal data-reveal-delay="1" id="security">
+                        <div>
+                            <div class="w3-bento-icon is-gold" style="margin-bottom:18px;"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Zero-Trust Signed QR</h3>
+                            <p class="w3-bento-desc">Every table QR code is cryptographically signed and encrypted so table IDs cannot be forged, guessed, or tampered with.</p>
+                        </div>
+                        <span class="w3-code-pill">AES-256-GCM &bull; HMAC-SHA512 &bull; Strict CSP</span>
+                    </article>
+
+                    <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal>
+                        <div>
+                            <div class="w3-bento-icon" style="margin-bottom:18px;"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Dish Video Previews</h3>
+                            <p class="w3-bento-desc">Guests tap any dish to preview autoplaying kitchen preparation videos directly inside a sleek bottom sheet.</p>
+                        </div>
+                    </article>
+
+                    <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal data-reveal-delay="1">
+                        <div>
+                            <div class="w3-bento-icon is-gold" style="margin-bottom:18px;"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">True Mobile-First Flow</h3>
+                            <p class="w3-bento-desc">Thumb-friendly navigation, quick category jump menu, full-screen PWA support, and silky 60fps transitions on every screen.</p>
+                        </div>
+                    </article>
+
+                    <article class="w3-bento-card w3-span-4 w3-tilt" data-reveal data-reveal-delay="2">
+                        <div>
+                            <div class="w3-bento-icon" style="margin-bottom:18px;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+                            <h3 class="w3-bento-title">Instant IST Analytics</h3>
+                            <p class="w3-bento-desc">Smooth spline revenue curves, order mix rings, full audit logs, and one-click Excel, PDF, and CSV exports.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-Step Experience Section -->
+        <section class="w3-section" id="how-it-works">
+            <div class="w3-shell">
+                <div class="w3-sec-head is-center" data-reveal>
+                    <span class="w3-kicker">How It Works</span>
+                    <h2 class="w3-sec-title">Three effortless steps from scan to table.</h2>
+                    <p class="w3-sec-sub">No downloads, no accounts, no waiting — just scan and enjoy.</p>
+                </div>
+
+                <div class="w3-steps-grid">
+                    <div class="w3-step-card w3-tilt" data-reveal>
+                        <span class="w3-step-num">01 / SCAN</span>
+                        <h3 class="w3-step-title">Scan Table QR</h3>
+                        <p class="w3-step-desc">Point your phone camera at the table standee. Your verified table session opens instantly with encrypted token validation.</p>
+                    </div>
+                    <div class="w3-step-card w3-tilt" data-reveal data-reveal-delay="1">
+                        <span class="w3-step-num">02 / EXPLORE</span>
+                        <h3 class="w3-step-title">Browse &amp; Customise</h3>
+                        <p class="w3-step-desc">Search dishes, jump between categories, watch prep videos, pick options like Jain or bread upgrades, and add special notes.</p>
+                    </div>
+                    <div class="w3-step-card w3-tilt" data-reveal data-reveal-delay="2">
+                        <span class="w3-step-num">03 / SERVE</span>
+                        <h3 class="w3-step-title">Confirm &amp; Enjoy</h3>
+                        <p class="w3-step-desc">Place your order directly with zero OTP friction. The kitchen receives live alerts and prepares your plates fresh to order.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Finale Glass CTA -->
+        <section class="w3-section">
+            <div class="w3-shell">
+                <div class="w3-cta-banner" data-reveal>
+                    <span class="w3-kicker">Ready To Operate</span>
+                    <h2 class="w3-cta-title">Step into the future of <span class="w3-grad-text">@brand.Name</span>.</h2>
+                    <p class="w3-cta-sub">Manage live orders, print high-contrast QR standees, upload dish videos, and track daily revenue in one unified console.</p>
+                    <div class="w3-cta-row" style="justify-content:center;margin-bottom:0;">
+                        <a href="/Admin/Login" class="w3-btn-primary">
+                            <span>Launch Admin Console</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="/Guide/Index" class="w3-btn-glass">
+                            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                            <span>View System Guide</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="w3-footer" role="contentinfo">
+        <div class="w3-shell w3-footer-inner">
+            <span>&copy; @Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "yyyy") <strong>@copyrightName</strong>. All rights reserved.</span>
+            @if (hasDevCredit || hasDesignCredit)
+            {
+                <span>Developed and Designed By <strong>@creditName</strong></span>
+            }
+        </div>
+    </footer>
+
+    <script src="/assets/js/glass-alert.js" asp-append-version="true"></script>
+    <script src="/assets/js/fullscreen-toggle.js" asp-append-version="true"></script>
+    <script src="/assets/js/three.min.js" asp-append-version="true"></script>
+    <script src="/js/home-splash.js" asp-append-version="true"></script>
+    <script src="/js/home-3d.js" asp-append-version="true"></script>
+</body>
+</html>

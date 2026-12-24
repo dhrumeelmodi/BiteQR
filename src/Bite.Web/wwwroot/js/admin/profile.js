@@ -29,6 +29,7 @@
             $('#brand-postal').val(b.postalCode || '');
             $('#brand-dietary-mode').val(String(b.dietaryMode || 1));
             $('#brand-show-prep-time').prop('checked', b.showPrepTime !== false);
+            $('#brand-enable-receipt-print').prop('checked', b.enableCustomerReceiptPrint !== false);
         });
     }
 
@@ -373,7 +374,8 @@
                 state: $('#brand-state').val().trim() || null,
                 postalCode: $('#brand-postal').val().trim() || null,
                 dietaryMode: Number($('#brand-dietary-mode').val()) || 1,
-                showPrepTime: $('#brand-show-prep-time').is(':checked')
+                showPrepTime: $('#brand-show-prep-time').is(':checked'),
+                enableCustomerReceiptPrint: $('#brand-enable-receipt-print').is(':checked')
             }).done(function (res) {
                 if (res && res.success) {
                     AppAjax.showAlert('Branding saved! Refreshing page to apply everywhere...', 'success');

@@ -25,14 +25,18 @@
     function nextButtons(order) {
         var s = Number(order.status);
         var btns = [];
-        if (s === 1) btns.push({ next: 2, label: 'Start', cls: 'btn-kitchen-info' });
-        if (s === 2) btns.push({ next: 3, label: 'Start preparing', cls: 'btn-kitchen-warning' });
-        if (s === 3) btns.push({ next: 4, label: 'Mark ready', cls: 'btn-kitchen-success' });
-        if (s === 4) btns.push({ next: 5, label: 'Served', cls: 'btn-teal' });
+        if (s === 1) btns.push({ next: 2, label: 'Start', cls: 'btn-kitchen-info btn-primary-step' });
+        if (s === 2) btns.push({ next: 3, label: 'Start Preparing', cls: 'btn-kitchen-warning btn-primary-step' });
+        if (s === 3) btns.push({ next: 4, label: 'Mark Ready', cls: 'btn-kitchen-success btn-primary-step' });
+        if (s === 4) btns.push({ next: 5, label: 'Served', cls: 'btn-teal btn-primary-step' });
         if (s >= 1 && s <= 4) btns.push({ next: 6, label: 'Cancel', cls: 'btn-outline-danger' });
-        return btns.map(function (b) {
+        var totalSlots = btns.length + 1;
+        var gridCls = totalSlots === 1 ? 'has-one' : (totalSlots === 2 ? 'has-two' : '');
+        var buttonsHtml = btns.map(function (b) {
             return '<button type="button" class="btn btn-sm ' + b.cls + ' btn-transition" data-id="' + order.orderId + '" data-cur="' + s + '" data-next="' + b.next + '">' + b.label + '</button>';
-        }).join(' ');
+        }).join('');
+        return '<div class="order-actions-grid ' + gridCls + '">' + buttonsHtml +
+            '<a href="/Orders/Details/' + order.orderId + '" class="btn btn-sm btn-outline-secondary">Details</a></div>';
     }
 
     function updateCounts(orders) {
@@ -116,9 +120,9 @@
                 '</div>' +
                 notesHtml +
                 '<ul class="list-unstyled order-items-box mb-3">' + lines + '</ul>' +
-                '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto pt-2 border-top">' +
-                '<div><span class="small text-muted d-block">Grand Total</span><strong class="fs-5 text-dark tabular-nums">' + AppAjax.formatCurrency(o.grandTotal) + '</strong></div>' +
-                '<div class="d-flex flex-wrap gap-1">' + nextButtons(o) + ' <a href="/Orders/Details/' + o.orderId + '" class="btn btn-sm btn-outline-secondary">Details</a></div>' +
+                '<div class="order-card-footer">' +
+                '<div class="order-total-row"><span class="small text-muted fw-semibold">Grand Total</span><strong class="fs-5 text-dark tabular-nums">' + AppAjax.formatCurrency(o.grandTotal) + '</strong></div>' +
+                nextButtons(o) +
                 '</div></div></div>';
         }).join('');
 

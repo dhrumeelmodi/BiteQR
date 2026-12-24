@@ -59,9 +59,10 @@
             title: '5. Order Is Saved & Receipt Appears',
             ctaText: 'View Live Orders',
             ctaUrl: '/Orders/Index',
-            summary: 'Once submitted, the guest immediately gets an order number receipt showing their table, dishes, total, and current status.',
+            summary: 'Once submitted, the guest immediately gets an order number receipt showing their table, dishes, total, and current status — plus an optional Print Receipt button.',
             tips: [
                 'The cart clears automatically so the guest won\'t accidentally submit twice.',
+                'If enabled in My Profile (SuperAdmin), guests can tap Print Receipt to save or print their full bill with restaurant GST & address details.',
                 'Guests can tap Order More Items anytime if they want extra drinks or dessert.'
             ]
         },
@@ -83,9 +84,9 @@
             title: '7. Accept, Cook, Mark Ready & Serve',
             ctaText: 'Manage Orders',
             ctaUrl: '/Orders/Index',
-            summary: 'Tap the simple buttons on each order card as work moves along: Accept → Start Preparing → Mark Ready → Complete.',
+            summary: 'Tap the fixed-position buttons on each order card as work moves along: Start → Start Preparing → Mark Ready → Served.',
             tips: [
-                'Only the valid next button is shown, keeping the kitchen workflow fast and mistake-free.',
+                'Action buttons stay locked in the exact same spot on every status so kitchen staff never miss-tap during rush hour.',
                 'If an order must be cancelled, tap Cancel and type a short reason for your records.',
                 'Open Details on any order to view the full timeline of who updated what and when.'
             ]
@@ -134,8 +135,30 @@
         $('#btn-next-step').prop('disabled', currentIndex === steps.length - 1);
     }
 
+    function renderAllStepsForPrint() {
+        var $target = $('#guide-print-all-steps');
+        if (!$target.length) return;
+        var html = steps.map(function (s, idx) {
+            var tipsHtml = s.tips.map(function (t) {
+                return '<li>' + AppAjax.escapeHtml(t) + '</li>';
+            }).join('');
+            return '<div class="gp-step-card">' +
+                '<div class="gp-step-head">' +
+                '<span class="gp-step-num">' + (idx + 1) + '</span>' +
+                '<div>' +
+                '<div class="gp-step-actor">' + AppAjax.escapeHtml(s.actor) + '</div>' +
+                '<div class="gp-step-title">' + AppAjax.escapeHtml(s.title) + '</div>' +
+                '</div></div>' +
+                '<p class="gp-step-summary">' + AppAjax.escapeHtml(s.summary) + '</p>' +
+                '<ul class="gp-step-tips">' + tipsHtml + '</ul>' +
+                '</div>';
+        }).join('');
+        $target.html(html);
+    }
+
     $(function () {
         renderStep(0);
+        renderAllStepsForPrint();
         $('.flow-step').on('click', function () { renderStep(Number($(this).data('step'))); });
         $('#btn-prev-step').on('click', function () { renderStep(currentIndex - 1); });
         $('#btn-next-step').on('click', function () { renderStep(currentIndex + 1); });

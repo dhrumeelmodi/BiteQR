@@ -39,6 +39,7 @@
         currencyCode: 'Currency',
         dietaryMode: 'Menu Dietary Mode',
         showPrepTime: 'Show Prep Time',
+        enableCustomerReceiptPrint: 'Customer Print Receipt',
         logoChanged: 'Logo Updated',
         customerName: 'Customer Name',
         customerMobile: 'Customer Mobile',
@@ -94,6 +95,7 @@
         if (val === null || val === undefined || val === '') return '-';
         if (typeof val === 'boolean') {
             if (key === 'showPrepTime') return val ? 'Visible to customers' : 'Hidden from customers';
+            if (key === 'enableCustomerReceiptPrint') return val ? 'Enabled for customers' : 'Disabled for customers';
             if (key === 'logoChanged') return val ? 'Yes (new image uploaded)' : 'No';
             return val ? 'Yes' : 'No';
         }

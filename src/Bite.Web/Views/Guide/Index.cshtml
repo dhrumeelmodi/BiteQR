@@ -8,8 +8,22 @@
     <link rel="stylesheet" href="/css/admin/guide.css" />
 }
 
+<!-- Print-Only Executive Handbook Header (IST) -->
+<div class="d-none d-print-block guide-print-header mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <div class="gp-brand">@brand.Name &bull; Staff &amp; Owner Handbook</div>
+            <div class="gp-sub">Complete Operating Guide &mdash; All 8 Ordering Steps, Roles, Settings &amp; FAQ</div>
+        </div>
+        <div class="gp-meta">
+            <div>Generated (IST)</div>
+            <strong>@Bite.Shared.Utilities.TimeZoneHelper.FormatIst(DateTime.UtcNow, "dd MMM yyyy, hh:mm tt")</strong>
+        </div>
+    </div>
+</div>
+
 <!-- Hero -->
-<section class="guide-hero card border-0 p-4 mb-4">
+<section class="guide-hero card border-0 p-4 mb-4 d-print-none">
     <div class="row align-items-center g-3">
         <div class="col-lg-8">
             <span class="badge bg-teal-subtle text-teal border border-teal-subtle rounded-pill px-3 py-2 mb-2 fw-semibold">
@@ -40,20 +54,21 @@
 </section>
 
 <!-- Plain-English 8-Step Customer-to-Kitchen Journey -->
-<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="steps journey how it works scan order kitchen finish report direct no otp">
+<section class="card border-0 p-4 mb-4 guide-searchable" data-keywords="steps journey how it works scan order kitchen finish report direct no otp print receipt">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h2 class="h5 fw-bold mb-0"><i class="fa-solid fa-route text-teal me-2" aria-hidden="true"></i>From Table Scan to Happy Guest (8 Simple Steps)</h2>
-            <small class="text-muted">Tap any step to see what your guest or staff member should do.</small>
+            <small class="text-muted d-print-none">Tap any step to see what your guest or staff member should do.</small>
+            <small class="text-muted d-none d-print-inline">Complete step-by-step workflow from table setup to sales reports.</small>
         </div>
-        <span class="badge bg-light text-dark border px-3 py-2" id="flow-progress-label">Step 1 of 8</span>
+        <span class="badge bg-light text-dark border px-3 py-2 d-print-none" id="flow-progress-label">Step 1 of 8</span>
     </div>
 
-    <div class="progress mb-4" style="height: 6px;" role="progressbar" aria-label="Guide progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="flow-progress-wrap">
+    <div class="progress mb-4 d-print-none" style="height: 6px;" role="progressbar" aria-label="Guide progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="flow-progress-wrap">
         <div class="progress-bar bg-teal" id="flow-progress-bar" style="width: 12.5%;"></div>
     </div>
 
-    <div class="flow-stepper mb-4" role="tablist" aria-label="Simple ordering steps">
+    <div class="flow-stepper mb-4 d-print-none" role="tablist" aria-label="Simple ordering steps">
         <button type="button" class="flow-step active" role="tab" aria-selected="true" data-step="0"><span class="flow-num">1</span><span class="flow-label">Table Cards</span></button>
         <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="1"><span class="flow-num">2</span><span class="flow-label">Guest Scans</span></button>
         <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="2"><span class="flow-num">3</span><span class="flow-label">Picks Food</span></button>
@@ -64,7 +79,7 @@
         <button type="button" class="flow-step" role="tab" aria-selected="false" data-step="7"><span class="flow-num">8</span><span class="flow-label">Sales Reports</span></button>
     </div>
 
-    <div class="flow-detail border rounded-4 p-4 bg-light">
+    <div class="flow-detail border rounded-4 p-4 bg-light d-print-none">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
             <div class="d-flex align-items-center gap-3">
                 <span class="flow-detail-icon bg-teal text-white rounded-3"><i id="fd-icon" class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
@@ -89,6 +104,9 @@
             </button>
         </div>
     </div>
+
+    <!-- Print-Only Complete 8-Step List (populated from guide.js so zero drift!) -->
+    <div id="guide-print-all-steps" class="d-none d-print-block guide-print-steps"></div>
 </section>
 
 <!-- SuperAdmin vs Admin Comparison -->
@@ -195,10 +213,10 @@
         <div class="card border-0 p-4 h-100">
             <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-bell-concierge text-teal me-2" aria-hidden="true"></i>What Each Order Status Means</h2>
             <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                <li class="d-flex align-items-center gap-2"><span class="status-pill status-1">Pending</span><span>Just arrived — tap <strong>Accept</strong> to confirm it.</span></li>
-                <li class="d-flex align-items-center gap-2"><span class="status-pill status-2">Accepted</span><span>Confirmed — tap <strong>Start Preparing</strong> when cooking starts.</span></li>
-                <li class="d-flex align-items-center gap-2"><span class="status-pill status-3">Preparing</span><span>Being cooked — tap <strong>Mark Ready</strong> once plated.</span></li>
-                <li class="d-flex align-items-center gap-2"><span class="status-pill status-4">Ready</span><span>Ready to serve at the table number shown on the card.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-1">Pending</span><span>Just arrived &mdash; tap <strong>Start</strong> to accept it.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-2">Accepted</span><span>Confirmed &mdash; tap <strong>Start Preparing</strong> when cooking starts.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-3">Preparing</span><span>Being cooked &mdash; tap <strong>Mark Ready</strong> once plated.</span></li>
+                <li class="d-flex align-items-center gap-2"><span class="status-pill status-4">Ready</span><span>Ready at pass &mdash; tap <strong>Served</strong> after delivering to the table.</span></li>
                 <li class="d-flex align-items-center gap-2"><span class="status-pill status-5">Completed</span><span>Served &amp; counted in today's finished sales.</span></li>
                 <li class="d-flex align-items-center gap-2"><span class="status-pill status-6">Cancelled</span><span>Stopped (you can add a short reason like "Guest changed mind").</span></li>
             </ul>
@@ -213,6 +231,7 @@
                 <li><strong>Smart PIN Auto-Fill &amp; Suggestions:</strong> Type a 6-digit Indian PIN code (like <code>380001</code> or <code>382420</code>) to auto-fill <strong>City</strong> and <strong>State</strong>. Start typing in City or State for live suggestions — all three boxes stay fully editable.</li>
                 <li><strong>Pure Veg Mode:</strong> In <strong>Menu Dietary Mode</strong>, choose <em>Pure Veg Only</em> to automatically hide Non-Veg &amp; Egg dishes and filters everywhere.</li>
                 <li><strong>Prep Time Toggle:</strong> Switch <strong>Show Prep Time (mins) to Customers</strong> OFF to hide cooking times across every dish at once.</li>
+                <li><strong>Customer Print Receipt Toggle:</strong> SuperAdmin can turn <strong>Allow Customers to Print Receipt</strong> ON or OFF in <em>My Profile</em> to show/hide a printable official bill on the order confirmation screen.</li>
                 <li><strong>Live Cart Stepper:</strong> Customers can add, increase, or reduce item counts directly on every menu card using the <strong>[ − qty + ]</strong> button.</li>
             </ul>
         </div>

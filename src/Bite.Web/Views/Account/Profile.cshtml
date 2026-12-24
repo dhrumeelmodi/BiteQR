@@ -152,7 +152,7 @@
                         <input id="brand-postal" type="text" class="form-control" maxlength="20" inputmode="numeric" placeholder="e.g. 380001" autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
                         <div id="postal-lookup-status" class="form-text" aria-live="polite"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label for="brand-dietary-mode" class="form-label fw-semibold">Menu Dietary Mode</label>
                         <select id="brand-dietary-mode" class="form-select" @(!isSuperAdmin ? "disabled" : "")>
                             <option value="1">Veg &amp; Non-Veg (Show All Options)</option>
@@ -168,6 +168,15 @@
                                 <label class="form-check-label fw-semibold" for="brand-show-prep-time">Show Prep Time (mins) to Customers</label>
                             </div>
                             <div class="small text-muted">Turn OFF to hide preparation time across all dishes on the customer menu.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="border rounded-3 p-3 bg-light w-100 mt-md-2">
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" id="brand-enable-receipt-print" checked autocomplete="off" @(!isSuperAdmin ? "disabled" : "") />
+                                <label class="form-check-label fw-semibold" for="brand-enable-receipt-print">Allow Customers to Print Receipt</label>
+                            </div>
+                            <div class="small text-muted">Show a Print Receipt button on the customer order confirmation screen with full bill details.</div>
                         </div>
                     </div>
                 </div>

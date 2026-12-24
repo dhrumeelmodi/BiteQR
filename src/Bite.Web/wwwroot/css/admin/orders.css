@@ -223,15 +223,59 @@
 }
 
 .order-card .btn-transition {
-    min-height: 48px;
-    padding: 10px 18px;
-    font-size: 15px;
+    min-height: 46px;
+    padding: 8px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* Fixed, non-jumping order card footer (Grand Total row + locked button grid) */
+.order-card-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+.order-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.order-actions-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+.order-actions-grid.has-two {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.order-actions-grid.has-one {
+    grid-template-columns: 1fr;
+}
+.order-actions-grid .btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    justify-content: center;
 }
 
 @media (max-width: 991.98px) {
     .orders-sticky-bar { top: 60px; }
-    .order-card .btn-transition { min-height: 52px; }
+    .order-card .btn-transition,
+    .order-actions-grid .btn { min-height: 48px; }
 }
-@media (max-width: 575.98px) {
-    .order-card .btn-transition { flex: 1 1 auto; }
+@media (max-width: 399.98px) {
+    .order-actions-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .order-actions-grid .btn-primary-step {
+        grid-column: 1 / -1;
+    }
 }
