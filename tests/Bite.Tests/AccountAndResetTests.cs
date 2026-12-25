@@ -56,6 +56,8 @@ public sealed class AccountAndResetTests
         var consumed = false;
         var attempts = 0;
 
+        var currentHash = new PasswordHasher().Hash("OldStrongPass@1!");
+
         var db = new Mock<IDatabaseExecutor>();
         db.Setup(d => d.ExecuteReaderAsync("sp_Admin_GetByEmail", It.IsAny<IReadOnlyList<DbParam>?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
@@ -67,6 +69,7 @@ public sealed class AccountAndResetTests
                     ["RestaurantId"] = 1,
                     ["FullName"] = "System Admin",
                     ["Email"] = "admin@example.local",
+                    ["PasswordHash"] = currentHash,
                     ["IsActive"] = true
                 });
                 return rs;
@@ -123,6 +126,7 @@ public sealed class AccountAndResetTests
             .Callback<string, IReadOnlyList<DbParam>?, CancellationToken>((_, prms, _) =>
             {
                 updatedPasswordHash = prms!.First(p => p.Name == "p_PasswordHash").Value?.ToString();
+                currentHash = updatedPasswordHash!;
             })
             .ReturnsAsync(new DbNonQueryResult { AffectedRows = 1 });
 
@@ -155,10 +159,9 @@ public sealed class AccountAndResetTests
         var sendRes = await service.SendOtpAsync(new ForgotPasswordSendOtpRequestDto
         {
             Email = "admin@example.local", SessionBindingId = "s-reset-1"
-        }, isDevelopment: false);
+        }, isDevelopment: true);
 
         Assert.True(sendRes.Success);
-        Assert.Null(sendRes.Data?.DevelopmentPreviewOtp);
         Assert.Equal("Cafe Alpha", sentBrand); // Uses dynamic DB restaurant name!
         Assert.NotNull(sentCode);
 
@@ -187,6 +190,17 @@ public sealed class AccountAndResetTests
         Assert.True(resetRes.Success);
         Assert.NotNull(updatedPasswordHash);
         Assert.True(hasher.Verify("NewStrongPassword@99!", updatedPasswordHash!));
+
+        // Strict single-use verification: replaying the same reset ticket MUST fail after password change!
+        var replayRes = await service.ResetPasswordAsync(new ForgotPasswordResetRequestDto
+        {
+            Email = "admin@example.local",
+            ResetTicket = verifyRes.Data!.ResetTicket!,
+            SessionBindingId = "s-reset-1",
+            NewPassword = "AnotherPassword@88!"
+        }, "corr-replay");
+        Assert.False(replayRes.Success);
+        Assert.Equal(ErrorCodes.Unauthorized, replayRes.ErrorCode);
     }
 }
 

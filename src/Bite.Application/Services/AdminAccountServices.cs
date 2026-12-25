@@ -390,6 +390,15 @@ public sealed class AdminPasswordResetService : IAdminPasswordResetService
         var otpHash = ComputeBoundHash(email, request.SessionBindingId, otpCode);
         var sessionHash = _hmacSigner.ComputeSha256Hex(request.SessionBindingId);
 
+        var sent = await _emailSender.SendPasswordResetOtpAsync(email, fullName, brandName, otpCode, _otpSettings.ExpirySeconds, cancellationToken).ConfigureAwait(false);
+        if (!sent)
+        {
+            _logger.LogError("Failed sending admin password reset email to {MaskedEmail}.", masked);
+            return ApiResponse<ForgotPasswordSendOtpResponseDto>.Fail(
+                "Unable to send the verification email right now. Please check email service configuration or try again later.",
+                ErrorCodes.InternalError);
+        }
+
         await _db.ExecuteNonQueryAsync("sp_AdminOtp_Save",
         [
             DbParam.In("p_RestaurantId", restaurantId),
@@ -406,16 +415,7 @@ public sealed class AdminPasswordResetService : IAdminPasswordResetService
             DbParam.Out("p_AdminOtpId", DbType.Int64)
         ], cancellationToken).ConfigureAwait(false);
 
-        var sent = await _emailSender.SendPasswordResetOtpAsync(email, fullName, brandName, otpCode, _otpSettings.ExpirySeconds, cancellationToken).ConfigureAwait(false);
-        if (!sent)
-        {
-            _logger.LogError("Failed sending admin password reset email to {MaskedEmail}.", masked);
-            return ApiResponse<ForgotPasswordSendOtpResponseDto>.Fail("Unable to dispatch verification email right now. Please try again later.", ErrorCodes.InternalError);
-        }
-
-        var isMockDev = isDevelopment && string.Equals(_emailSettings.Provider, "Mock", StringComparison.OrdinalIgnoreCase);
-        genericResponse.DevelopmentPreviewOtp = isMockDev ? otpCode : null;
-
+        // Security: Never return OTP codes to the client in any environment.
         return ApiResponse<ForgotPasswordSendOtpResponseDto>.Ok(genericResponse,
             $"If an active account matches {masked}, a verification OTP has been sent to your email.");
     }
@@ -470,9 +470,16 @@ public sealed class AdminPasswordResetService : IAdminPasswordResetService
 
         await _db.ExecuteNonQueryAsync("sp_AdminOtp_MarkConsumed", [DbParam.In("p_AdminOtpId", otpId)], cancellationToken).ConfigureAwait(false);
 
-        // Issue short-lived HMAC-signed reset ticket bound to email + session + expiry
+        // Fetch current password hash fingerprint so the reset ticket is strictly single-use:
+        // the instant the password changes, any replay of this ticket fails signature verification.
+        var adminSet = await _db.ExecuteReaderAsync("sp_Admin_GetByEmail", [DbParam.In("p_Email", email)], cancellationToken).ConfigureAwait(false);
+        var adminRow = adminSet.FirstOrDefault;
+        if (adminRow is null || !adminRow.GetBoolean("IsActive"))
+            return ApiResponse<ForgotPasswordVerifyOtpResponseDto>.Fail("Account not found or inactive.", ErrorCodes.NotFound);
+
+        var pwdFingerprint = _hmacSigner.ComputeSha256Hex(adminRow.GetString("PasswordHash"));
         var expUnix = DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds();
-        var payload = $"{email}|{request.SessionBindingId}|{expUnix}";
+        var payload = $"{email}|{request.SessionBindingId}|{expUnix}|{pwdFingerprint}";
         var sig = _hmacSigner.ComputeSignature(_encryptionSettings.OtpHashKey, "RESET|" + payload);
         var ticket = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{expUnix}.{sig}"));
 
@@ -511,15 +518,17 @@ public sealed class AdminPasswordResetService : IAdminPasswordResetService
         if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expUnix)
             return ApiResponse.Fail("Your reset window expired. Please request a new OTP.", ErrorCodes.OtpExpired, correlationId: correlationId);
 
-        var sig = decoded[(dot + 1)..];
-        var payload = $"{email}|{request.SessionBindingId}|{expUnix}";
-        if (!_hmacSigner.VerifySignature(_encryptionSettings.OtpHashKey, "RESET|" + payload, sig))
-            return ApiResponse.Fail("Invalid reset authorization.", ErrorCodes.Unauthorized, correlationId: correlationId);
-
         var adminSet = await _db.ExecuteReaderAsync("sp_Admin_GetByEmail", [DbParam.In("p_Email", email)], cancellationToken).ConfigureAwait(false);
         var adminRow = adminSet.FirstOrDefault;
         if (adminRow is null || !adminRow.GetBoolean("IsActive"))
             return ApiResponse.Fail("Account not found or inactive.", ErrorCodes.NotFound, correlationId: correlationId);
+
+        // Verify signature including current password hash fingerprint (prevents ticket replay!)
+        var pwdFingerprint = _hmacSigner.ComputeSha256Hex(adminRow.GetString("PasswordHash"));
+        var sig = decoded[(dot + 1)..];
+        var payload = $"{email}|{request.SessionBindingId}|{expUnix}|{pwdFingerprint}";
+        if (!_hmacSigner.VerifySignature(_encryptionSettings.OtpHashKey, "RESET|" + payload, sig))
+            return ApiResponse.Fail("This reset link/session is no longer valid. Please request a new OTP.", ErrorCodes.Unauthorized, correlationId: correlationId);
 
         var adminUserId = adminRow.GetInt32("AdminUserId");
         var restaurantId = adminRow.GetInt32("RestaurantId");

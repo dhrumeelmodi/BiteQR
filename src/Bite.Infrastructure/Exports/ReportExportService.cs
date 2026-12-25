@@ -23,7 +23,7 @@ public sealed class ReportExportService : IReportExportService
     {
         var sb = new StringBuilder();
         var topTitle = string.IsNullOrWhiteSpace(restaurantName) ? report.ReportTitle : $"{restaurantName} - {report.ReportTitle}";
-        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Created & Developed By Catalyst Creators" : footerBrand;
         sb.AppendLine($"# {EscapeCsv(topTitle)}");
         sb.AppendLine($"# Period: {EscapeCsv(report.PeriodDescription)} | Generated (IST): {TimeZoneHelper.FormatIst(report.GeneratedAtUtc)}");
         sb.AppendLine(string.Join(',', report.Columns.Select(EscapeCsv)));
@@ -54,7 +54,7 @@ public sealed class ReportExportService : IReportExportService
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Report");
         var topTitle = string.IsNullOrWhiteSpace(restaurantName) ? report.ReportTitle : $"{restaurantName} — {report.ReportTitle}";
-        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Created & Developed By Catalyst Creators" : footerBrand;
 
         sheet.Cell(1, 1).Value = topTitle;
         sheet.Cell(1, 1).Style.Font.Bold = true;
@@ -125,7 +125,7 @@ public sealed class ReportExportService : IReportExportService
 
     public byte[] ExportToPdf(TabularReportDto report, string restaurantName, string? footerBrand = null)
     {
-        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Developed and Designed By Catalyst Creators" : footerBrand;
+        var bottomBrand = string.IsNullOrWhiteSpace(footerBrand) ? "Bite • Created & Developed By Catalyst Creators" : footerBrand;
         return Document.Create(container =>
         {
             container.Page(page =>

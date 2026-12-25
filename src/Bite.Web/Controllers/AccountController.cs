@@ -22,6 +22,7 @@ public sealed class AccountController : Controller
 {
     private const string ResetEmailSessionKey = "Account.ResetEmail";
     private const string ResetTicketSessionKey = "Account.ResetTicket";
+    private const string ResetBindingSessionKey = "Account.ResetBinding";
 
     private static readonly string[] IndianStatesAndUTs =
     [
@@ -596,46 +597,72 @@ public sealed class AccountController : Controller
     public async Task<IActionResult> SendResetOtp([FromBody] ForgotPasswordSendOtpRequestDto request, CancellationToken ct)
     {
         var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(email) || !ValidationPatterns.EmailRegex().IsMatch(email))
+        {
+            return BadRequest(ApiResponse.Fail("Please enter a valid email address.", ErrorCodes.ValidationFailed));
+        }
+
+        // Dedicated cryptographic session binding (never relies on uninitialized Session.Id)
+        var binding = HttpContext.Session.GetString(ResetBindingSessionKey);
+        if (string.IsNullOrWhiteSpace(binding))
+        {
+            binding = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+            HttpContext.Session.SetString(ResetBindingSessionKey, binding);
+        }
+
         var res = await _api.PostAsync<ForgotPasswordSendOtpRequestDto, ForgotPasswordSendOtpResponseDto>(
             $"{AppConstants.ApiV1Prefix}/auth/forgot-password/send-otp",
             new ForgotPasswordSendOtpRequestDto
             {
                 Email = email,
-                SessionBindingId = HttpContext.Session.Id,
+                SessionBindingId = binding,
                 ClientIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
             },
             cancellationToken: ct);
 
-        if (res.Success)
+        if (res.Success && res.Data is not null)
         {
             HttpContext.Session.SetString(ResetEmailSessionKey, email);
             HttpContext.Session.Remove(ResetTicketSessionKey);
+            return Ok(ApiResponse<object>.Ok(new
+            {
+                maskedEmail = res.Data.MaskedEmail,
+                expiresInSeconds = res.Data.ExpiresInSeconds,
+                resendCooldownSeconds = res.Data.ResendCooldownSeconds
+            }, res.Message));
         }
 
-        return res.Success ? Ok(res) : BadRequest(res);
+        return BadRequest(ApiResponse.Fail(res.Message ?? "Unable to send OTP right now.", res.ErrorCode ?? ErrorCodes.InternalError));
     }
 
     [HttpPost]
     [AllowAnonymous]
     public async Task<IActionResult> VerifyResetOtp([FromBody] ForgotPasswordVerifyOtpRequestDto request, CancellationToken ct)
     {
-        var email = HttpContext.Session.GetString(ResetEmailSessionKey) ?? (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+        var email = HttpContext.Session.GetString(ResetEmailSessionKey) ?? string.Empty;
+        var binding = HttpContext.Session.GetString(ResetBindingSessionKey) ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(binding))
+        {
+            return BadRequest(ApiResponse.Fail("Your reset session expired. Please request a new verification code.", ErrorCodes.OtpExpired));
+        }
+
         var res = await _api.PostAsync<ForgotPasswordVerifyOtpRequestDto, ForgotPasswordVerifyOtpResponseDto>(
             $"{AppConstants.ApiV1Prefix}/auth/forgot-password/verify-otp",
             new ForgotPasswordVerifyOtpRequestDto
             {
                 Email = email,
                 OtpCode = request.OtpCode?.Trim() ?? string.Empty,
-                SessionBindingId = HttpContext.Session.Id
+                SessionBindingId = binding
             },
             cancellationToken: ct);
 
         if (res.Success && res.Data is { Verified: true, ResetTicket.Length: > 0 })
         {
             HttpContext.Session.SetString(ResetTicketSessionKey, res.Data.ResetTicket);
+            return Ok(ApiResponse<object>.Ok(new { verified = true }, res.Message));
         }
 
-        return res.Success ? Ok(ApiResponse<object>.Ok(new { verified = true }, res.Message)) : BadRequest(res);
+        return BadRequest(ApiResponse.Fail(res.Message ?? "Invalid OTP.", res.ErrorCode ?? ErrorCodes.OtpInvalid));
     }
 
     [HttpPost]
@@ -644,6 +671,13 @@ public sealed class AccountController : Controller
     {
         var email = HttpContext.Session.GetString(ResetEmailSessionKey) ?? string.Empty;
         var ticket = HttpContext.Session.GetString(ResetTicketSessionKey) ?? string.Empty;
+        var binding = HttpContext.Session.GetString(ResetBindingSessionKey) ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(ticket) || string.IsNullOrWhiteSpace(binding))
+        {
+            ClearResetSession();
+            return BadRequest(ApiResponse.Fail("Your password reset session expired. Please request a new OTP.", ErrorCodes.Unauthorized));
+        }
 
         var res = await _api.PostAsync<ForgotPasswordResetRequestDto, object?>(
             $"{AppConstants.ApiV1Prefix}/auth/forgot-password/reset",
@@ -651,18 +685,24 @@ public sealed class AccountController : Controller
             {
                 Email = email,
                 ResetTicket = ticket,
-                SessionBindingId = HttpContext.Session.Id,
+                SessionBindingId = binding,
                 NewPassword = request.NewPassword
             },
             cancellationToken: ct);
 
-        if (res.Success)
+        if (res.Success || res.ErrorCode is ErrorCodes.OtpExpired or ErrorCodes.Unauthorized)
         {
-            HttpContext.Session.Remove(ResetEmailSessionKey);
-            HttpContext.Session.Remove(ResetTicketSessionKey);
+            ClearResetSession();
         }
 
         return res.Success ? Ok(res) : BadRequest(res);
+    }
+
+    private void ClearResetSession()
+    {
+        HttpContext.Session.Remove(ResetEmailSessionKey);
+        HttpContext.Session.Remove(ResetTicketSessionKey);
+        HttpContext.Session.Remove(ResetBindingSessionKey);
     }
 
     private string? GetAccessToken() => HttpContext.Session.GetString(AppConstants.AdminSessionAccessToken);

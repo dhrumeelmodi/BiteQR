@@ -48,3 +48,12 @@ public enum ReportExportFormat : byte
     Pdf = 3
 }
 
+public enum QueueStatus : byte
+{
+    Waiting = 1,
+    Called = 2,
+    Seated = 3,
+    Cancelled = 4,
+    NoShow = 5
+}
+

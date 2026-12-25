@@ -34,8 +34,9 @@
             <h2 class="h4 fw-bold mb-2">How @brand.Name's QR Ordering Works</h2>
             <p class="text-muted mb-0">
                 No technical background needed! This guide explains in simple everyday language how guests order straight from their table,
-                how your team handles incoming orders together, how to set up branding &amp; address details with PIN auto-fill,
-                how to check system health with one tap, and the difference between Owner and Staff accounts.
+                how walk-in guests join the <strong>Waitlist Queue</strong> using your cafe entrance QR, how your team handles incoming orders together,
+                how to set up branding, GST number (optional on receipts) &amp; address details with PIN auto-fill,
+                and the difference between Owner and Staff accounts.
             </p>
         </div>
         <div class="col-lg-4 text-lg-end d-print-none">
@@ -162,7 +163,7 @@
             </thead>
             <tbody>
                 <tr>
-                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Tables &amp; QR Codes, Categories, Menu Items &amp; Reports</td>
+                    <td class="mobile-card-title fw-semibold">Dashboard, Live Orders, Waitlist Queue, Tables &amp; QR Codes, Categories, Menu Items &amp; Reports</td>
                     <td data-label="Admin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                     <td data-label="SuperAdmin" class="text-md-center"><span class="badge bg-success-subtle text-success border rounded-pill px-2 py-1">Full Access</span></td>
                 </tr>
@@ -225,11 +226,24 @@
         </div>
     </div>
 
-    <div class="col-md-6 guide-searchable" data-keywords="pure veg non veg vegan dietary mode prep time minutes hide show menu profile rupee bite pincode city state">
+    <div class="col-md-6 guide-searchable" data-keywords="waitlist queue door qr entrance walk-in waiting guests call guest seat token standee">
+        <div class="card border-0 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-users-line text-teal me-2" aria-hidden="true"></i>Cafe Door Waitlist Queue QR (When Tables Are Full)</h2>
+            <ol class="small text-muted d-flex flex-column gap-2 mb-0 ps-3">
+                <li>Open <strong>Waitlist Queue</strong> in the sidebar to print or download your <strong>Entrance Door QR Standee</strong> and place it at the cafe door.</li>
+                <li>When tables are full, walk-in guests scan the entrance QR, enter their <strong>Name</strong>, <strong>10-digit Mobile</strong>, and <strong>Guest Count</strong> (plus an optional seating note).</li>
+                <li>Guests receive a live <strong>Token #</strong> ticket showing how many parties and guests are ahead of them (auto-refreshes every 8 seconds).</li>
+                <li>On your Admin screen, tap the guest's <strong>phone number</strong> to call directly, tap <strong>Call Guest</strong> to flash <em>&ldquo;Your Table is Ready!&rdquo;</em> on their phone, then tap <strong>Seat</strong> (or <strong>No Show</strong> / <strong>Cancel</strong>).</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="col-md-6 guide-searchable" data-keywords="pure veg non veg vegan dietary mode prep time minutes hide show menu profile rupee bite pincode city state gst gstin receipt">
         <div class="card border-0 p-4 h-100">
             <h2 class="h6 fw-bold mb-3"><i class="fa-solid fa-sliders text-teal me-2" aria-hidden="true"></i>Branding, Address &amp; Menu Settings</h2>
             <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-2">
                 <li><strong>Fixed App Name:</strong> The application name is always locked to <strong>Bite</strong>. Customize your logo (JPG/PNG/WEBP, up to <strong>15 MB</strong>), tagline, phone, email, GST number, and tax % in <strong>My Profile</strong>.</li>
+                <li><strong>Optional GST Number on Receipts:</strong> Enter your cafe's <strong>GST Number</strong> in <em>My Profile</em> and it automatically prints on both the customer confirmation screen and printed receipt. Leave it blank to hide GSTIN completely.</li>
                 <li><strong>Smart PIN Auto-Fill &amp; Suggestions:</strong> Type a 6-digit Indian PIN code (like <code>380001</code> or <code>382420</code>) to auto-fill <strong>City</strong> and <strong>State</strong>. Start typing in City or State for live suggestions — all three boxes stay fully editable.</li>
                 <li><strong>Pure Veg Mode:</strong> In <strong>Menu Dietary Mode</strong>, choose <em>Pure Veg Only</em> to automatically hide Non-Veg &amp; Egg dishes and filters everywhere.</li>
                 <li><strong>Prep Time Toggle:</strong> Switch <strong>Show Prep Time (mins) to Customers</strong> OFF to hide cooking times across every dish at once.</li>
@@ -288,6 +302,14 @@
             <h3 class="accordion-header" id="uf8h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf8">How do I find the Sign Out button on a mobile phone?</button></h3>
             <div id="uf8" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tap the <strong>menu icon (☰)</strong> at the top-left or <strong>More</strong> at the bottom-right. The <strong>Sign Out</strong> button stays pinned at the very bottom of the side drawer, and the middle menu scrolls smoothly above it.</div></div>
         </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf9h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf9">How does the Cafe Door Waitlist Queue QR reset every day?</button></h3>
+            <div id="uf9" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Tokens automatically restart at <strong>#1</strong> every morning (India Standard Time), so each day begins fresh with no manual reset needed. Your printed entrance QR card stays the same every day.</div></div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="uf10h"><button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#uf10">How do I open Bite full screen on Android without the Chrome exit banner?</button></h3>
+            <div id="uf10" class="accordion-collapse collapse" data-bs-parent="#userFaq"><div class="accordion-body small text-muted">Android Chrome always shows its own exit-full-screen message when using browser full screen. For smooth permanent full screen with <strong>no exit banner</strong>, open Bite in Chrome, tap <strong>⋮ (menu) → Add to Home screen / Install app</strong>, and launch Bite from your Home Screen icon.</div></div>
+        </div>
     </div>
 </section>
 
@@ -296,7 +318,7 @@
     Powered by <strong>@footerBrand</strong>
     @if (!string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy))
     {
-        <span> &bull; Developed and Designed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></span>
+        <span> &bull; Created &amp; Developed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></span>
     }
 </div>
 

@@ -22,6 +22,8 @@ public static class AppConstants
     public const string CustomerSessionVerifiedName = "Customer.VerifiedName";
     public const string CustomerSessionVerifiedEmail = "Customer.VerifiedEmail";
     public const string CustomerSessionLastOrderNumber = "Customer.LastOrderNumber";
+    public const string CustomerSessionQueueRestaurantId = "Customer.QueueRestaurantId";
+    public const string CustomerSessionQueueCode = "Customer.QueueCode";
 
     public const string AdminSessionAccessToken = "Admin.JwtAccessToken";
     public const string AdminSessionRefreshToken = "Admin.JwtRefreshToken";

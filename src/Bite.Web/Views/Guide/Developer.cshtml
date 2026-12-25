@@ -14,10 +14,10 @@
             </span>
             <h2 class="h4 fw-bold mb-2">System Design &amp; Architecture Blueprint</h2>
             <p class="text-muted mb-0">
-                Up-to-date technical reference covering Clean Architecture layers, direct-order flow, RBAC (<code>SuperAdmin</code> vs <code>Admin</code>),
-                security controls, all <strong>55</strong> API v1 endpoints, dynamic API Health Monitor, DB <code>ErrorLogs</code> pipeline,
-                server-side PIN/City/State proxy, all <strong>12</strong> MySQL migrations (<strong>19</strong> tables, <strong>71</strong> stored procedures),
-                commented <code>appsettings.json</code> key reference, mobile-first offline UI, and LAN/Production deployment.
+                Up-to-date technical reference covering Clean Architecture layers, direct-order flow, <strong>Cafe Door Queue / Waitlist QR</strong> module,
+                RBAC (<code>SuperAdmin</code> vs <code>Admin</code>), security controls, all <strong>62</strong> API v1 endpoints, dynamic API Health Monitor,
+                DB <code>ErrorLogs</code> pipeline, server-side PIN/City/State proxy, all <strong>24</strong> MySQL scripts (<strong>20</strong> tables, <strong>76</strong> stored procedures),
+                mobile &amp; server performance optimizations, commented <code>appsettings.json</code> key reference, and LAN/Production deployment.
             </p>
         </div>
         <div class="col-lg-4 text-lg-end d-print-none">
@@ -68,8 +68,8 @@
 <!-- Tabs -->
 <ul class="nav nav-pills guide-tabs mb-3 flex-nowrap overflow-auto pb-1 d-print-none" role="tablist">
     <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#dev-security" type="button" role="tab">Security &amp; RBAC</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-api" type="button" role="tab">API v1 Catalog (55)</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-db" type="button" role="tab">DB &amp; Migrations (01–12)</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-api" type="button" role="tab">API v1 Catalog (62)</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-db" type="button" role="tab">DB &amp; Migrations (01–24)</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-ui" type="button" role="tab">Mobile UI &amp; Proxies</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#dev-ext" type="button" role="tab">Config Keys &amp; Deploy</button></li>
 </ul>
@@ -87,7 +87,7 @@
                         <tr><td>Admin Auth</td><td>JWT Bearer HS512 (64B CSPRNG key) + SHA-512 hashed refresh tokens + lockout (5 tries / 15 min)</td><td><code>JwtTokenService.cs</code>, <code>AuthService.cs</code></td></tr>
                         <tr><td>MVC &rarr; API</td><td>HMAC-SHA512 over <code>METHOD|PATH|TS|NONCE|SHA256(BODY)</code> + replay window (300s)</td><td><code>CommonApiService.cs</code>, <code>ServiceRequestAuthMiddleware</code></td></tr>
                         <tr><td>Payload Crypto</td><td>Optional AES-256-GCM envelope (<code>v1.&lt;nonce&gt;.&lt;tag&gt;.&lt;cipher&gt;</code>) + key-rotation fallback</td><td><code>AesGcmProtector.cs</code>, <code>CryptoServices.cs</code></td></tr>
-                        <tr><td>Table QR Tokens</td><td>HMAC-SHA512 signed <code>r.t.v.nonce</code> + DB SHA-512 hash + version revocation</td><td><code>QrTokenService.cs</code>, <code>TableQrCodes</code></td></tr>
+                        <tr><td>Table &amp; Queue QR Tokens</td><td>HMAC-SHA512 signed <code>r.t.v.nonce</code> (table) &amp; versioned URL-safe <code>q.{restaurantId}.{version}.{sig}</code> (entrance waitlist via <code>RestaurantSettings.QueueQrVersion</code>) + DB SHA-512 hash</td><td><code>QrTokenService.cs</code>, <code>QueueService.cs</code>, <code>TableQrCodes</code></td></tr>
                         <tr><td>Direct Customer Orders</td><td>No SMS OTP; authoritative DB price/tax tx + optimistic concurrency status guard + rate limit (<code>orders</code>: 12/min)</td><td><code>OrderService.cs</code>, <code>OrdersController</code></td></tr>
                         <tr><td>Admin Email OTP</td><td>CSPRNG 6-digit, HMAC-SHA512 hash-only, expiry + cooldown + rate limit (Forgot Password only)</td><td><code>AdminPasswordResetService.cs</code></td></tr>
                         <tr><td>Persistent Error Logging</td><td>Unhandled API &amp; Web exceptions saved to MySQL <code>ErrorLogs</code> with safe headers &amp; secret redaction (<code>[REDACTED]</code>)</td><td><code>GlobalExceptionMiddleware</code>, <code>WebExceptionMiddleware</code>, <code>ErrorLogService</code></td></tr>
@@ -102,7 +102,7 @@
                 <table class="table table-sm table-striped align-middle small mb-0">
                     <thead><tr><th>Policy</th><th>Roles Allowed</th><th>Protected Modules</th></tr></thead>
                     <tbody>
-                        <tr><td><code>RequireAdmin</code></td><td><code>Admin</code>, <code>SuperAdmin</code></td><td>Dashboard, Live Orders, Tables &amp; QR (incl. soft delete), Categories, Food Items, Reports &amp; Exports, API Health Monitor, Location Lookup Proxy, User Guide, own Profile/Password.</td></tr>
+                        <tr><td><code>RequireAdmin</code></td><td><code>Admin</code>, <code>SuperAdmin</code></td><td>Dashboard, Live Orders, <strong>Waitlist Queue</strong>, Tables &amp; QR (incl. soft delete), Categories, Food Items, Reports &amp; Exports, API Health Monitor, Location Lookup Proxy, User Guide, own Profile/Password.</td></tr>
                         <tr><td><code>RequireSuperAdmin</code></td><td><code>SuperAdmin</code> only</td><td>Update Branding/Logo/Address/Dietary Mode/Prep Time, Admin Team CRUD (create/edit/role/active/unlock/soft delete), Audit Logs, Error Logs (<code>list</code>/<code>get-by-id</code>), Developer Guide.</td></tr>
                     </tbody>
                 </table>
@@ -115,7 +115,7 @@
         <div class="card border-0 p-4 dev-searchable" data-keywords="api endpoints post get health system catalog ping error-logs v1 auth customer orders tables food categories items reports dashboard audit restaurant">
             <div class="alert alert-light border small mb-3">
                 <i class="fa-solid fa-heart-pulse text-teal me-1" aria-hidden="true"></i>
-                <strong>Live Discovery:</strong> The topbar <strong>API Health</strong> modal reads all <strong>55</strong> endpoints dynamically from ASP.NET Core <code>EndpointDataSource</code> via <code>POST /api/v1/system/api-catalog</code>. Safe reads run real end-to-end probes; mutating/credential routes run non-destructive route + DB ping checks.
+                <strong>Live Discovery:</strong> The topbar <strong>API Health</strong> modal reads all <strong>62</strong> endpoints dynamically from ASP.NET Core <code>EndpointDataSource</code> via <code>POST /api/v1/system/api-catalog</code>. Safe reads run real end-to-end probes; mutating/credential routes run non-destructive route + DB ping checks.
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-striped align-middle small mb-0">
@@ -131,6 +131,7 @@
                         <tr><td><code>/api/v1/error-logs</code></td><td><code>log</code> (HMAC from Bite.Web), <code>list</code>, <code>get-by-id</code></td><td>HMAC (write) / SuperAdmin (read)</td></tr>
                         <tr><td><code>/api/v1/customer</code></td><td><code>validate-qr</code>, <code>menu</code> <em>(direct ordering — no SMS OTP)</em></td><td>Service HMAC</td></tr>
                         <tr><td><code>/api/v1/orders</code></td><td><code>create</code> (Rate: <code>orders</code>), <code>get-by-number</code>, <code>get-by-id</code>, <code>get-by-status</code>, <code>update-status</code></td><td>HMAC / Admin JWT</td></tr>
+                        <tr><td><code>/api/v1/queue</code></td><td><code>validate-qr</code>, <code>join</code> (Rate: <code>orders</code>), <code>status</code>, <code>qr-token</code>, <code>regenerate-qr</code>, <code>list</code>, <code>update-status</code></td><td>HMAC / Admin JWT</td></tr>
                         <tr><td><code>/api/v1/tables</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>set-active</code>, <code>delete</code>, <code>generate-qr</code>, <code>order-history</code></td><td>Admin JWT</td></tr>
                         <tr><td><code>/api/v1/food-categories</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>delete</code></td><td>Admin JWT</td></tr>
                         <tr><td><code>/api/v1/food-items</code></td><td><code>get-all</code>, <code>get-by-id</code>, <code>create</code>, <code>update</code>, <code>set-availability</code>, <code>delete</code></td><td>Admin JWT</td></tr>
@@ -148,16 +149,16 @@
             <div class="alert alert-light border small mb-3">
                 <i class="fa-solid fa-database text-teal me-1" aria-hidden="true"></i>
                 <strong>SP-Only &amp; Soft-Delete Policy:</strong> <code>SecureDatabaseExecutor.cs</code> is the <em>only</em> class instantiating <code>MySqlConnection</code>.
-                Every call uses <code>CommandType.StoredProcedure</code> (strictly <code>sp_</code>-prefixed). Latest DB has <strong>19 tables</strong> and <strong>71 stored procedures</strong>.
+                Every call uses <code>CommandType.StoredProcedure</code> (strictly <code>sp_</code>-prefixed). Latest DB has <strong>20 tables</strong> and <strong>76 stored procedures</strong>.
             </div>
             <div class="row g-3 small">
                 <div class="col-md-5">
-                    <h3 class="h6 fw-bold">Database Tables (19)</h3>
+                    <h3 class="h6 fw-bold">Database Tables (20)</h3>
                     <p class="text-muted mb-2">
                         <code>Restaurants</code>, <code>Roles</code>, <code>AdminUsers</code>, <code>UserRoles</code>, <code>RefreshTokens</code>, <code>AdminOtpVerifications</code>,
                         <code>RestaurantTables</code>, <code>TableQrCodes</code>, <code>FoodCategories</code>, <code>FoodItems</code>, <code>Customers</code>,
                         <code>CustomerOtpVerifications</code> <em>(legacy dormant)</em>, <code>Orders</code>, <code>OrderItems</code>, <code>OrderStatusHistory</code>,
-                        <code>PaymentTransactions</code>, <code>AuditLogs</code>, <code>ErrorLogs</code> <em>(new in migration 12)</em>, <code>RestaurantSettings</code>.
+                        <code>PaymentTransactions</code>, <code>QueueEntries</code> <em>(new in migration 24)</em>, <code>AuditLogs</code>, <code>ErrorLogs</code>, <code>RestaurantSettings</code>.
                     </p>
                     <h3 class="h6 fw-bold mt-3">Key Columns Added by Migrations</h3>
                     <ul class="text-muted mb-0 ps-3">
@@ -185,6 +186,7 @@
                         <li><code>20_dashboard_ist_hours.sql</code> — IST timezone alignment for dashboard hourly analytics</li>
                         <li><code>21_food_item_cooking_notes.sql</code> &amp; <code>22_remove_quick_notes.sql</code> — free-text cooking requests only</li>
                         <li><code>23_customer_receipt_print.sql</code> — <code>EnableCustomerReceiptPrint</code> toggle + UTF-8 <code>₹</code> branding SP fix</li>
+                        <li><code>24_queue_waitlist_module.sql</code> — <code>queueentries</code> table + 5 <code>sp_Queue_*</code> procedures (daily IST token reset, FIFO active queue, status transitions)</li>
                     </ul>
                 </div>
             </div>
@@ -198,9 +200,12 @@
                 <li><strong>Offline Libraries (<code>wwwroot/assets/</code>)</strong>: Bootstrap 5.1.0, jQuery 3.7.1, jQuery Validate, Chart.js 2.9.4, Three.js r128 (<code>three.min.js</code>), Font Awesome 6.5.2, Space Grotesk, Outfit, Plus Jakarta Sans &amp; JetBrains Mono variable fonts (zero external runtime CDNs).</li>
                 <li><strong>Light-Mode Round 3D Welcome &amp; Global Depth Layer (<code>home-3d.js</code>, <code>depth-3d.css</code>, <code>depth-3d.js</code>)</strong>: Spinning double-sided porcelain &amp; brass QR medallion on <code>/</code> (dynamic <code>data-brand-name</code>), plus subtle app-wide 3D bevel shadows and desktop-only passive tilt (never tilting forms, modals, tables, or Chart.js canvases).</li>
                 <li><strong>Live Order Notification Bell (<code>_AdminLayout.cshtml</code> + <code>admin-shell.js</code> + <code>orders.js</code>)</strong>: Topbar bell icon shows pending customer orders with unread badge, IST timestamp, amount, and direct redirect to <code>/Orders/Details/{orderId}</code>. Reuses existing 5s polling (zero extra API calls) and supports mobile dropdown + <code>Escape</code>/outside close + <code>inert</code> focus safety.</li>
+                <li><strong>Mobile &amp; Server Performance Optimizations</strong>: Brotli + Gzip <code>ResponseCompression</code> (<code>EnableForHttps</code>), <code>asp-append-version="true"</code> with 1-year <code>immutable</code> caching for versioned assets (7-day for fonts/images/vendor libs), mobile/touch <code>backdrop-filter: none</code> GPU fast-path + <code>content-visibility: auto</code> on cards, 30s <code>IMemoryCache</code> for public menu lookups, keep-alive <code>SocketsHttpHandler</code> pooling, streaming JSON deserialization in <code>CommonApiService</code>, <code>5s</code> Live Orders polling, and guarded <code>pwd-guard.js</code> <code>MutationObserver</code>.</li>
+                <li><strong>Cafe Door Waitlist Queue QR (<code>QueueController</code>, <code>QueueService</code>, <code>Views/Queue/*</code>)</strong>: Clean route <code>/q/{token}</code> validates versioned signed door token into session &rarr; mobile guest join (<code>Join.cshtml</code>) &rarr; live auto-polling token ticket (<code>Status.cshtml</code>, 8s interval + vibrate alert when Called). Admin board (<code>Index.cshtml</code>) offers KPIs, printable entrance standee (<code>PrintQr.cshtml</code>), PNG download, <strong>Regenerate QR</strong> (bumps <code>QueueQrVersion</code> in <code>RestaurantSettings</code> and invalidates old printed QRs), one-tap <code>tel:</code> dialing, and status buttons.</li>
+                <li><strong>Conditional GSTIN on Order Receipts (<code>OrderConfirmation.cshtml</code>)</strong>: Both the on-screen confirmation card and the print-only official receipt render <code>GSTIN: ...</code> strictly when <code>brand.GstNumber</code> is non-empty in <em>My Profile</em>.</li>
                 <li><strong>Fixed Live Order Buttons &amp; Customer Print Receipt (<code>orders.css</code>, <code>OrderConfirmation.cshtml</code>, <code>receipt.js</code>)</strong>: Order action grid stays locked in place across all status transitions (no layout jump). Confirmation page displays a branded printable receipt when <code>EnableCustomerReceiptPrint</code> is ON.</li>
-                <li><strong>Full 8-Step User Guide PDF Print (<code>Guide/Index.cshtml</code>, <code>guide.js</code>, <code>guide.css</code>)</strong>: Dedicated print-only <code>#guide-print-all-steps</code> prints all 8 steps cleanly in A4 layout with IST timestamp and <code>Bite &bull; Developed and Designed By Catalyst Creators</code> footer.</li>
-                <li><strong>Top vs Bottom Branding Rule</strong>: Every top header, title, receipt, QR standee, printout, report, audit print view, and 3D disc reads <code>ApplicationSettings:RestaurantName</code>; every footer/bottom and PDF/Excel/CSV export prints <code>ApplicationSettings:ApplicationName</code> (<code>Bite</code>) + <code>Developed and Designed By Catalyst Creators</code>.</li>
+                <li><strong>Full 8-Step User Guide PDF Print (<code>Guide/Index.cshtml</code>, <code>guide.js</code>, <code>guide.css</code>)</strong>: Dedicated print-only <code>#guide-print-all-steps</code> prints all 8 steps cleanly in A4 layout with IST timestamp and <code>Bite &bull; Created &amp; Developed By Catalyst Creators</code> footer.</li>
+                <li><strong>Top vs Bottom Branding Rule</strong>: Every top header, title, receipt, QR standee, printout, report, audit print view, and 3D disc reads <code>ApplicationSettings:RestaurantName</code>; every footer/bottom and PDF/Excel/CSV export prints <code>ApplicationSettings:ApplicationName</code> (<code>Bite</code>) + <code>Created &amp; Developed By Catalyst Creators</code>.</li>
                 <li><strong>Welcome Splash (<code>home-splash.js</code>)</strong>: Replays on every visit, refresh, and bfcache restore (<code>pageshow</code>) of <code>/</code>; clears legacy <code>sessionStorage</code> key and supports click / <strong>Skip</strong> dismissal.</li>
                 <li><strong>API Health Monitor (<code>ApiHealthController.cs</code> + <code>api-health.js</code>)</strong>: Button beside <code>Live</code> in <code>_AdminLayout.cshtml</code>; dynamically discovers all APIs, runs safe live probes vs route + DB pings (concurrency 3), and collapses to stacked cards below <code>768px</code>.</li>
                 <li><strong>Free Location Lookup Proxy (<code>AccountController.cs</code> + <code>profile.js</code>)</strong>:
@@ -233,13 +238,13 @@
                         <tr><td><code>EncryptionSettings:EnablePayloadEncryption</code></td><td>API + Web</td><td>Set <code>true</code> when Web &amp; API run across separate hosts/networks (keep in sync).</td></tr>
                         <tr><td><code>EncryptionSettings:RequireServiceSignature / ...ReplayWindowSeconds</code></td><td>API</td><td>Enforces HMAC + timestamp/nonce replay window (default <code>true</code> / <code>300s</code>).</td></tr>
                         <tr><td><code>OtpSettings:*</code></td><td>API</td><td>Admin Forgot-Password OTP length (<code>6</code>), expiry (<code>300s</code>), max attempts (<code>5</code>), resend cooldown (<code>60s</code>), window limits (<code>5 / 15m</code>).</td></tr>
-                        <tr><td><code>EmailSettings:*</code></td><td>API</td><td><code>Provider</code>: <code>"Mock"</code> (Dev only — throws in Production!) or <code>"Smtp"</code> with host, port, SSL, credentials, from email/name &amp; timeout.</td></tr>
+                        <tr><td><code>EmailSettings:*</code></td><td>API</td><td><code>Provider</code>: <strong>must be explicitly set</strong> to <code>"Smtp"</code> (or <code>"Mock"</code> in Development only — never sends or displays OTPs in the UI). Single-use reset tickets are bound to the current password hash fingerprint.</td></tr>
                         <tr><td><code>ApiSettings:CommandTimeoutSeconds</code></td><td>API</td><td>MySQL stored procedure timeout (default <code>30s</code>).</td></tr>
                         <tr><td><code>ApiSettings:BaseUrl / TimeoutSeconds</code></td><td>Web</td><td>Internal Bite.API URL (IIS Express <code>:44399</code>, Kestrel <code>:7101</code>, or live URL) &amp; timeout (<code>30s</code>).</td></tr>
                         <tr><td><code>CacheSettings:RestaurantInfoCacheSeconds / LiveOrderPollIntervalSeconds</code></td><td>Web</td><td>Branding cache TTL (<code>300s</code>) and Live Orders/Dashboard polling interval (<code>5s</code>).</td></tr>
                         <tr><td><code>ApplicationSettings:PublicBaseUrl</code></td><td>Web</td><td>Public URL embedded inside printed table QR links (<code>{PublicBaseUrl}/m/{token}</code>).</td></tr>
                         <tr><td><code>ApplicationSettings:MaxImageUploadBytes / SessionTimeoutMinutes</code></td><td>Web</td><td>Image upload cap (<code>15 MB</code>, &le; 16 MB Kestrel limit) &amp; idle session timeout (<code>60m</code>).</td></tr>
-                        <tr><td><code>ApplicationSettings:RestaurantName / ApplicationName / DevelopedBy</code></td><td>API / Web</td><td>Cafe/restaurant name on top everywhere (<code>RestaurantName</code>), platform footer brand (<code>Bite</code>) + credit (<code>Developed and Designed By Catalyst Creators</code>) on every footer, receipt, printout &amp; export.</td></tr>
+                        <tr><td><code>ApplicationSettings:RestaurantName / ApplicationName / DevelopedBy</code></td><td>API / Web</td><td>Cafe/restaurant name on top everywhere (<code>RestaurantName</code>), platform footer brand (<code>Bite</code>) + credit (<code>Created &amp; Developed By Catalyst Creators</code>) on every footer, receipt, printout &amp; export.</td></tr>
                         <tr><td><code>Logging:LogLevel:*</code> &amp; <code>AllowedHosts</code></td><td>API + Web</td><td>Log verbosity &amp; allowed HTTP Host headers (lock to exact domain(s) in Production).</td></tr>
                     </tbody>
                 </table>

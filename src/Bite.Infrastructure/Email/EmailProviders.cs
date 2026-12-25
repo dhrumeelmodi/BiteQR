@@ -47,11 +47,16 @@ public sealed class MockEmailSender : IEmailSender
 public sealed class SmtpEmailSender : IEmailSender
 {
     private readonly EmailSettings _settings;
+    private readonly ApplicationSettings _appSettings;
     private readonly ILogger<SmtpEmailSender> _logger;
 
-    public SmtpEmailSender(IOptions<EmailSettings> settings, ILogger<SmtpEmailSender> logger)
+    public SmtpEmailSender(
+        IOptions<EmailSettings> settings,
+        ILogger<SmtpEmailSender> logger,
+        IOptions<ApplicationSettings>? appSettings = null)
     {
         _settings = settings.Value;
+        _appSettings = appSettings?.Value ?? new ApplicationSettings();
         _logger = logger;
     }
 
@@ -71,28 +76,102 @@ public sealed class SmtpEmailSender : IEmailSender
 
         try
         {
-            var minutes = Math.Max(1, expirySeconds / 60);
-            var safeBrand = WebUtility.HtmlEncode(restaurantName);
-            var safeName = WebUtility.HtmlEncode(recipientName);
+            var minutes = Math.Max(1, (int)Math.Ceiling(expirySeconds / 60.0));
+            var displayBrand = string.IsNullOrWhiteSpace(restaurantName) ? "Bite" : restaurantName.Trim();
+            var safeBrand = WebUtility.HtmlEncode(displayBrand);
+            var safeName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? "Administrator" : recipientName.Trim());
             var safeOtp = WebUtility.HtmlEncode(otpCode);
+            var safeYear = DateTime.UtcNow.Year;
+            var senderName = string.IsNullOrWhiteSpace(_settings.FromName) ? $"{displayBrand} Security" : _settings.FromName;
+
+            var footerApp = string.IsNullOrWhiteSpace(_appSettings.ApplicationName) ? "Bite" : _appSettings.ApplicationName.Trim();
+            var createdBy = string.IsNullOrWhiteSpace(_appSettings.DevelopedBy) ? "Catalyst Creators" : _appSettings.DevelopedBy.Trim();
+            var safeFooterApp = WebUtility.HtmlEncode(footerApp);
+            var safeCreatedBy = WebUtility.HtmlEncode(createdBy);
+
+            var plainText =
+                $"{displayBrand} — Password Reset Code\n\n" +
+                $"Hello {recipientName},\n\n" +
+                $"Use this one-time verification code to reset your Admin Console password:\n\n" +
+                $"    {otpCode}\n\n" +
+                $"This code expires in {minutes} minute(s) and can only be used once.\n" +
+                "Never share this code with anyone. If you did not request a password reset, you can safely ignore this email.\n\n" +
+                $"Powered by {footerApp} • Created & Developed By {createdBy}";
+
+            var htmlBody = $@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"" />
+  <meta name=""viewport"" content=""width=device-width,initial-scale=1.0"" />
+  <title>{safeBrand} Verification Code</title>
+</head>
+<body style=""margin:0;padding:0;background-color:#F7F5F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1C1F1E;"">
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" border=""0"" style=""background-color:#F7F5F0;padding:32px 12px;"">
+    <tr>
+      <td align=""center"">
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" border=""0"" style=""max-width:520px;background-color:#FFFFFF;border:1px solid #E4DFD3;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(28,31,30,0.08);"">
+          <tr>
+            <td style=""background-color:#0B6E66;padding:24px 28px;border-bottom:4px solid #E8A33D;"">
+              <div style=""font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#CDEAE5;margin-bottom:4px;"">Admin Security Verification</div>
+              <div style=""font-size:22px;font-weight:800;color:#FFFFFF;letter-spacing:-0.3px;"">{safeBrand}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style=""padding:28px 28px 20px;"">
+              <p style=""margin:0 0 12px;font-size:15px;line-height:1.5;color:#1C1F1E;"">Hello <strong>{safeName}</strong>,</p>
+              <p style=""margin:0 0 22px;font-size:14.5px;line-height:1.6;color:#5C625F;"">
+                We received a request to reset the password for your <strong>{safeBrand}</strong> Admin Console account. Enter the one-time verification code below to continue:
+              </p>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" border=""0"" style=""margin:0 0 20px;"">
+                <tr>
+                  <td align=""center"" style=""background-color:#E7F3F0;border:1.5px dashed #0B6E66;border-radius:14px;padding:20px 16px;"">
+                    <div style=""font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#063F38;margin-bottom:8px;"">One-Time Verification Code</div>
+                    <div style=""font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:34px;font-weight:800;letter-spacing:10px;color:#0B6E66;padding-left:10px;"">{safeOtp}</div>
+                    <div style=""margin-top:10px;font-size:12.5px;color:#063F38;font-weight:600;"">Valid for {minutes} minute(s) &bull; Single use only</div>
+                  </td>
+                </tr>
+              </table>
+
+              <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" border=""0"" style=""margin:0 0 18px;"">
+                <tr>
+                  <td style=""background-color:#FDF3E1;border-left:4px solid #E8A33D;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:#6B4208;"">
+                    <strong>Security tip:</strong> Never share this code with anyone. {safeBrand} staff will never ask for your password reset code over phone or chat.
+                  </td>
+                </tr>
+              </table>
+
+              <p style=""margin:0;font-size:13px;line-height:1.55;color:#7D837F;"">
+                If you didn&rsquo;t request this reset, you can safely ignore this email &mdash; your account password will stay unchanged.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style=""background-color:#F7F5F0;border-top:1px solid #E4DFD3;padding:16px 28px;text-align:center;"">
+              <div style=""font-size:12px;color:#5C625F;margin-bottom:4px;"">Powered by <strong>{safeFooterApp}</strong> &bull; Created &amp; Developed By <strong>{safeCreatedBy}</strong></div>
+              <div style=""font-size:11px;color:#7D837F;"">&copy; {safeYear} {safeBrand}. Please do not reply directly to this message.</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>";
 
             using var message = new MailMessage
             {
-                From = new MailAddress(_settings.FromEmail, string.IsNullOrWhiteSpace(_settings.FromName) ? restaurantName : _settings.FromName),
-                Subject = $"{restaurantName} — Password Reset Verification Code",
-                IsBodyHtml = true,
-                Body = $@"<div style=""font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #e4e9ee;border-radius:12px;background:#ffffff;"">
-                    <h2 style=""color:#0b6e66;margin:0 0 12px;"">{safeBrand}</h2>
-                    <p style=""color:#334155;"">Hello {safeName},</p>
-                    <p style=""color:#334155;"">Use the verification code below to reset your admin password. This code expires in <strong>{minutes} minute(s)</strong> and can only be used once:</p>
-                    <div style=""font-size:28px;font-weight:800;letter-spacing:8px;text-align:center;background:#e9f6f4;color:#0b6e66;padding:16px;border-radius:8px;margin:20px 0;"">{safeOtp}</div>
-                    <p style=""color:#64748b;font-size:12px;"">If you did not request a password reset, you can safely ignore this email.</p>
-                </div>"
+                From = new MailAddress(_settings.FromEmail, senderName),
+                Subject = $"{displayBrand} — Your Password Reset Code"
             };
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainText, System.Text.Encoding.UTF8, "text/plain"));
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(htmlBody, System.Text.Encoding.UTF8, "text/html"));
             message.To.Add(new MailAddress(toEmail, recipientName));
 
             using var smtp = new SmtpClient(_settings.SmtpHost, _settings.SmtpPort)
             {
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
                 EnableSsl = _settings.EnableSsl,
                 Timeout = Math.Max(5, _settings.TimeoutSeconds) * 1000
             };
@@ -103,6 +182,7 @@ public sealed class SmtpEmailSender : IEmailSender
             }
 
             await smtp.SendMailAsync(message, cancellationToken).ConfigureAwait(false);
+            _logger.LogInformation("Password reset OTP email dispatched via SMTP to {MaskedEmail}.", MockEmailSender.MaskEmail(toEmail));
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

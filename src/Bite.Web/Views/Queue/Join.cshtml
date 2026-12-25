@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Join Waitlist";
+    var restaurantName = ViewData["RestaurantName"] as string ?? "Bite";
+    var logoPath = ViewData["LogoPath"] as string ?? "/assets/images/restaurant-logo.svg";
+    var tagline = ViewData["Tagline"] as string;
+    var existingCode = ViewData["ExistingQueueCode"] as string;
+}
+
+<section class="container py-3 py-md-5 px-3">
+    <div class="card border-0 p-3 p-sm-4 p-md-5 mx-auto" style="max-width:540px;border-radius:22px;">
+        <div class="text-center mb-4">
+            <img src="@logoPath" alt="@restaurantName" width="56" height="56" class="brand-logo-frame mb-2" />
+            <div class="small text-teal fw-bold text-uppercase" style="letter-spacing:0.06em;">Waitlist Queue</div>
+            <h1 class="h3 fw-bold mb-1">Welcome to @restaurantName</h1>
+            <p class="text-muted small mb-0">@(string.IsNullOrWhiteSpace(tagline) ? "Enter your details and we will call you as soon as your table is ready." : tagline)</p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(existingCode))
+        {
+            <div class="alert alert-info small d-flex flex-wrap align-items-center justify-content-between gap-2 rounded-4 mb-3">
+                <span><i class="fa-solid fa-ticket me-1" aria-hidden="true"></i>Already have a ticket today?</span>
+                <a href="/Queue/Status/@existingCode" class="btn btn-sm btn-outline-teal">View @existingCode</a>
+            </div>
+        }
+
+        <form id="queue-join-form" novalidate autocomplete="off">
+            <div class="mb-3">
+                <label for="q-name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                <input id="q-name" type="text" class="form-control" maxlength="100" required placeholder="Enter your full name" autocomplete="off" />
+                <div class="invalid-feedback">Please enter your name (letters and spaces only).</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="q-mobile" class="form-label fw-semibold">Mobile Number <span class="text-danger">*</span></label>
+                <input id="q-mobile" type="tel" class="form-control" maxlength="10" inputmode="numeric" required placeholder="10-digit mobile number" autocomplete="off" />
+                <div class="form-text">We will call this number when your table is ready.</div>
+                <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="q-guests" class="form-label fw-semibold">How many guests? <span class="text-danger">*</span></label>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <button type="button" class="btn btn-outline-secondary" id="btn-guests-minus" aria-label="Decrease guests" style="min-width:46px;min-height:46px;">
+                        <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                    </button>
+                    <input id="q-guests" type="number" class="form-control text-center fw-bold fs-5 tabular-nums" value="2" min="1" max="30" readonly style="min-height:46px;" />
+                    <button type="button" class="btn btn-outline-teal" id="btn-guests-plus" aria-label="Increase guests" style="min-width:46px;min-height:46px;">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Quick guest count">
+                    @foreach (var n in new[] { 1, 2, 3, 4, 6, 8 })
+                    {
+                        <button type="button" class="btn btn-sm @(n == 2 ? "btn-teal" : "btn-outline-secondary") rounded-pill px-3 btn-guest-quick" data-guests="@n" style="min-height:40px;">@n @(n == 1 ? "Guest" : "Guests")</button>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="q-notes" class="form-label fw-semibold">Preference / Note <span class="text-muted small">(Optional)</span></label>
+                <input id="q-notes" type="text" class="form-control" maxlength="250" placeholder="e.g. Outdoor seating, high chair, birthday table..." autocomplete="off" />
+            </div>
+
+            <button type="submit" id="btn-join-queue" class="btn btn-teal btn-lg w-100">
+                <i class="fa-solid fa-user-check me-2" aria-hidden="true"></i>Join Waitlist Queue
+            </button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/customer/queue-join.js" asp-append-version="true"></script>
+}
+

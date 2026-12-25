@@ -1,0 +1,80 @@
+@model QueueEntryDto
+@{
+    ViewData["Title"] = $"Queue Token #{Model.TokenNumber}";
+    var statusInt = (int)Model.Status;
+    var restName = string.IsNullOrWhiteSpace(Model.RestaurantName) ? "Bite" : Model.RestaurantName;
+    var logoPath = string.IsNullOrWhiteSpace(Model.LogoPath) ? "/assets/images/restaurant-logo.svg" : Model.LogoPath;
+}
+
+<section class="container py-3 py-md-5 px-3" id="queue-status-root" data-code="@Model.QueueCode" data-status="@statusInt">
+    <div class="card border-0 p-3 p-sm-4 p-md-5 mx-auto text-center" style="max-width:520px;border-radius:22px;">
+        <div class="mb-3">
+            <img src="@logoPath" alt="@restName" width="48" height="48" class="brand-logo-frame mb-2" />
+            <div class="small text-muted fw-semibold">@restName</div>
+        </div>
+
+        <div id="qs-called-banner" class="alert alert-success rounded-4 py-3 px-3 mb-3 @(Model.Status == QueueStatus.Called ? "" : "d-none")">
+            <div class="fw-bold fs-5 mb-1"><i class="fa-solid fa-bell me-2" aria-hidden="true"></i>Your Table is Ready!</div>
+            <div class="small">Please walk up to the host desk — we are ready to seat your party.</div>
+        </div>
+
+        <div class="rounded-4 py-4 px-3 mb-3 border" style="background:var(--color-surface-2);">
+            <div class="small text-uppercase fw-bold text-muted" style="letter-spacing:0.06em;">Your Queue Token</div>
+            <div class="display-3 fw-bold text-teal font-mono-num mb-1" id="qs-token">#@Model.TokenNumber</div>
+            <div class="small font-mono-num text-muted">@Model.QueueCode</div>
+        </div>
+
+        <div class="mb-3">
+            <span id="qs-status-pill" class="badge rounded-pill px-3 py-2 fs-6 @(Model.Status == QueueStatus.Called ? "bg-success" : Model.Status == QueueStatus.Seated ? "bg-primary" : Model.Status == QueueStatus.Waiting ? "bg-warning text-dark" : "bg-secondary")">
+                @(Model.Status == QueueStatus.Called ? "Table Ready — Please Come In" : Model.StatusLabel)
+            </span>
+        </div>
+
+        <div class="row g-2 mb-4" id="qs-ahead-row">
+            <div class="col-6">
+                <div class="p-3 rounded-3 border bg-white">
+                    <div class="small text-muted">Parties Ahead</div>
+                    <div class="h4 fw-bold mb-0 tabular-nums" id="qs-parties-ahead">@Model.PartiesAhead</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 rounded-3 border bg-white">
+                    <div class="small text-muted">Guests Ahead</div>
+                    <div class="h4 fw-bold mb-0 tabular-nums" id="qs-guests-ahead">@Model.GuestsAhead</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-start small rounded-3 border p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Guest</span><strong>@Model.CustomerName</strong></div>
+            <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Party Size</span><strong>@Model.GuestCount @(Model.GuestCount == 1 ? "Guest" : "Guests")</strong></div>
+            <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Mobile</span><strong class="font-mono-num">@Model.MobileNumber</strong></div>
+            <div class="d-flex justify-content-between py-1"><span class="text-muted">Joined (IST)</span><strong>@Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.JoinedAt, "hh:mm tt")</strong></div>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="pt-2 mt-1 border-top text-muted"><i class="fa-regular fa-note-sticky me-1" aria-hidden="true"></i>@Model.Notes</div>
+            }
+        </div>
+
+        <div class="small text-muted mb-3" id="qs-auto-hint">
+            <i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Updates automatically every 8 seconds. Keep this page open or wait for our call.
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+            <button type="button" id="btn-refresh-ticket" class="btn btn-outline-teal px-3" style="min-height:44px;">
+                <i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Refresh Now
+            </button>
+            @if (!string.IsNullOrWhiteSpace(Model.RestaurantPhone))
+            {
+                <a href="tel:@Model.RestaurantPhone" class="btn btn-outline-secondary px-3" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="fa-solid fa-phone me-1" aria-hidden="true"></i>Call Cafe
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="/js/customer/queue-status.js" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,83 @@
+@inject Microsoft.Extensions.Options.IOptions<Bite.Shared.Options.ApplicationSettings> AppSettingsOptions
+@{
+    Layout = null;
+    var restName = ViewData["RestaurantName"] as string ?? "Bite";
+    var logoPath = ViewData["LogoPath"] as string ?? "/assets/images/restaurant-logo.svg";
+    var doorQrUrl = ViewData["DoorQrUrl"] as string ?? "";
+    var doorQrDataUri = ViewData["DoorQrDataUri"] as string ?? "";
+    var footerBrand = string.IsNullOrWhiteSpace(AppSettingsOptions.Value.ApplicationName) ? "Bite" : AppSettingsOptions.Value.ApplicationName;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Print Waitlist QR - @restName</title>
+    <link rel="icon" type="image/svg+xml" href="@logoPath" />
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/fonts/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/css/admin/tables.css" />
+</head>
+<body class="qr-print-page p-3 p-md-5">
+    <div class="container text-center">
+        <article class="qr-standee mx-auto">
+            <div class="qr-standee-header">
+                <div class="qr-brand-logo-wrap mx-auto mb-2">
+                    <img src="@logoPath" alt="@restName" width="54" height="54" class="qr-brand-logo" />
+                </div>
+                <h1 class="h3 fw-bold mb-1">@restName</h1>
+                <p class="qr-standee-kicker mb-0">Entrance Waitlist Queue</p>
+            </div>
+
+            <div class="qr-standee-body">
+                <div class="qr-frame mx-auto mb-4">
+                    <span class="qr-corner qr-tl" aria-hidden="true"></span>
+                    <span class="qr-corner qr-tr" aria-hidden="true"></span>
+                    <span class="qr-corner qr-bl" aria-hidden="true"></span>
+                    <span class="qr-corner qr-br" aria-hidden="true"></span>
+                    <img src="@doorQrDataUri" alt="Waitlist Door QR Code" class="qr-print-img img-fluid" />
+                </div>
+
+                <div class="qr-table-pill mb-2">
+                    <i class="fa-solid fa-users me-1" aria-hidden="true"></i>Full House?
+                </div>
+                <div class="qr-table-title mb-2">Join Our Waitlist</div>
+                <p class="small text-muted mb-3">Scan to save your spot and let us know how many guests are with you. We will call you the moment your table is ready!</p>
+
+                <div class="qr-steps-strip">
+                    <span><i class="fa-solid fa-camera text-teal me-1" aria-hidden="true"></i>Scan QR</span>
+                    <span aria-hidden="true">&bull;</span>
+                    <span><i class="fa-solid fa-user-plus text-teal me-1" aria-hidden="true"></i>Enter Details</span>
+                    <span aria-hidden="true">&bull;</span>
+                    <span><i class="fa-solid fa-bell text-teal me-1" aria-hidden="true"></i>We Call You</span>
+                </div>
+            </div>
+
+            <div class="qr-standee-footer">
+                No App Download Required &bull; Powered by <strong>@footerBrand</strong>
+                @if (!string.IsNullOrWhiteSpace(AppSettingsOptions.Value.DevelopedBy))
+                {
+                    <div class="mt-1">Created &amp; Developed By <strong>@AppSettingsOptions.Value.DevelopedBy</strong></div>
+                }
+            </div>
+        </article>
+
+        <div class="mt-4 d-print-none d-flex flex-column flex-sm-row justify-content-center gap-2">
+            <button type="button" class="btn btn-teal px-4" id="btn-print-qr" style="min-height:44px;">
+                <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Entrance Standee
+            </button>
+            <a href="@doorQrUrl" class="btn btn-outline-teal px-4" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>Test Queue Link
+            </a>
+            <a href="/Queue/Index" class="btn btn-outline-secondary px-4" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to Waitlist
+            </a>
+        </div>
+    </div>
+    <script src="/assets/js/jquery.min.js"></script>
+    <script src="/js/admin/print-qr.js"></script>
+</body>
+</html>
+

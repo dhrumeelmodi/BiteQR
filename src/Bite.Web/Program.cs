@@ -223,11 +223,21 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Clean route-segment QR entry point (ZERO query strings!)
+// Clean route-segment QR entry points (ZERO query strings!)
 app.MapControllerRoute(
     name: "qr_landing",
     pattern: "m/{token}",
     defaults: new { controller = "Customer", action = "ScanQr" });
+
+app.MapControllerRoute(
+    name: "queue_qr_landing",
+    pattern: "q/{token}",
+    defaults: new { controller = "Queue", action = "ScanDoorQr" });
+
+app.MapControllerRoute(
+    name: "queue_status",
+    pattern: "Queue/Status/{queueCode}",
+    defaults: new { controller = "Queue", action = "Status" });
 
 app.MapControllerRoute(
     name: "order_confirmation",

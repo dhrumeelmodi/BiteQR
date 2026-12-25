@@ -49,19 +49,30 @@ builder.Services.AddSingleton<IQrTokenService, QrTokenService>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<IOrderNotificationBroadcaster, InProcessOrderNotificationBroadcaster>();
 
-// Email Provider selection strictly via configuration (used for Admin Forgot-Password OTP)
-var emailProviderName = builder.Configuration[$"{EmailSettings.SectionName}:Provider"] ?? "Mock";
+// Email Provider selection strictly via configuration (used for Admin Forgot-Password OTP).
+// Never silently falls back to Mock; missing/invalid provider fails fast at startup.
+var emailProviderName = builder.Configuration[$"{EmailSettings.SectionName}:Provider"]?.Trim();
 if (string.Equals(emailProviderName, "Smtp", StringComparison.OrdinalIgnoreCase))
 {
+    var smtpHost = builder.Configuration[$"{EmailSettings.SectionName}:SmtpHost"];
+    var fromEmail = builder.Configuration[$"{EmailSettings.SectionName}:FromEmail"];
+    if (string.IsNullOrWhiteSpace(smtpHost) || string.IsNullOrWhiteSpace(fromEmail))
+    {
+        throw new InvalidOperationException("EmailSettings:SmtpHost and EmailSettings:FromEmail must be configured when EmailSettings:Provider is 'Smtp'.");
+    }
     builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 }
-else
+else if (string.Equals(emailProviderName, "Mock", StringComparison.OrdinalIgnoreCase))
 {
     if (!builder.Environment.IsDevelopment())
     {
         throw new InvalidOperationException("Mock email provider is permitted ONLY in Development environment. Configure EmailSettings:Provider='Smtp' for production.");
     }
     builder.Services.AddScoped<IEmailSender, MockEmailSender>();
+}
+else
+{
+    throw new InvalidOperationException("EmailSettings:Provider must be explicitly set to 'Smtp' (or 'Mock' in Development only).");
 }
 
 // Application Services DI
@@ -75,6 +86,7 @@ builder.Services.AddScoped<ITableService, TableService>();
 builder.Services.AddScoped<IFoodCategoryService, FoodCategoryService>();
 builder.Services.AddScoped<IFoodItemService, FoodItemService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IQueueService, QueueService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 

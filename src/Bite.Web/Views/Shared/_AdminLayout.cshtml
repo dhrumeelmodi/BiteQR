@@ -66,6 +66,10 @@
                     <span class="flex-grow-1">Live Orders</span>
                     <span id="sidebar-pending-badge" class="nav-pending-badge d-none" aria-live="polite" aria-atomic="true" title="Pending orders">0</span>
                 </a>
+                <a class="nav-link admin-nav-link @(controller == "Queue" ? "active" : "")" href="/Queue/Index">
+                    <i class="fa-solid fa-users-line fa-fw" aria-hidden="true"></i>
+                    <span>Waitlist Queue</span>
+                </a>
 
                 <div class="nav-section-label mt-3">Menu &amp; Floor</div>
                 <a class="nav-link admin-nav-link @(controller == "Tables" ? "active" : "")" href="/Tables/Index">
@@ -180,7 +184,7 @@
                     @if (hasDevCredit || hasDesignCredit)
                     {
                         var creditName = !string.IsNullOrWhiteSpace(appCfg.DevelopedBy) ? appCfg.DevelopedBy : appCfg.DesignedBy;
-                        <span>Developed and Designed By <strong>@creditName</strong></span>
+                        <span>Created &amp; Developed By <strong>@creditName</strong></span>
                     }
                 </footer>
             </main>

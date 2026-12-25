@@ -36,7 +36,9 @@ public sealed class NoCacheMiddleware
             || path.StartsWith("/customer/checkout", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/customer/orderconfirmation", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/customer/cart", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/m/", StringComparison.OrdinalIgnoreCase);
+            || path.StartsWith("/m/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/q/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/queue", StringComparison.OrdinalIgnoreCase);
 
         if (requiresNoCache)
         {

@@ -172,8 +172,6 @@ public sealed class ForgotPasswordSendOtpResponseDto
     public string MaskedEmail { get; set; } = string.Empty;
     public int ExpiresInSeconds { get; set; }
     public int ResendCooldownSeconds { get; set; }
-    /// <summary>Populated ONLY when environment is Development and EmailSettings:Provider is Mock.</summary>
-    public string? DevelopmentPreviewOtp { get; set; }
 }
 
 public sealed class ForgotPasswordVerifyOtpRequestDto
@@ -751,5 +749,104 @@ public sealed class SystemDbPingDto
     public string Message { get; set; } = string.Empty;
     public DateTime ServerTimeUtc { get; set; } = DateTime.UtcNow;
     public List<string> RegisteredRoutes { get; set; } = [];
+}
+
+// ---------------------- QUEUE / WAITLIST QR ----------------------
+public sealed class QueueQrRequestDto
+{
+    public int RestaurantId { get; set; }
+    public int? AdminUserId { get; set; }
+}
+
+public sealed class QueueQrTokenDto
+{
+    public int RestaurantId { get; set; }
+    public int Version { get; set; } = 1;
+    public string Token { get; set; } = string.Empty;
+    public string RestaurantName { get; set; } = string.Empty;
+    public string? LogoPath { get; set; }
+}
+
+public sealed class ValidateQueueQrRequestDto
+{
+    public string Token { get; set; } = string.Empty;
+}
+
+public sealed class QueueDoorInfoDto
+{
+    public int RestaurantId { get; set; }
+    public string RestaurantName { get; set; } = string.Empty;
+    public string? LogoPath { get; set; }
+    public string? Tagline { get; set; }
+    public int WaitingParties { get; set; }
+    public int WaitingGuests { get; set; }
+}
+
+public sealed class QueueJoinRequestDto
+{
+    public int RestaurantId { get; set; }
+    public string CustomerName { get; set; } = string.Empty;
+    public string MobileNumber { get; set; } = string.Empty;
+    public int GuestCount { get; set; } = 2;
+    public string? Notes { get; set; }
+    public string? ClientIpAddress { get; set; }
+}
+
+public sealed class QueueByCodeRequestDto
+{
+    public int RestaurantId { get; set; }
+    public string QueueCode { get; set; } = string.Empty;
+}
+
+public sealed class QueueListRequestDto
+{
+    public int RestaurantId { get; set; }
+}
+
+public sealed class QueueUpdateStatusRequestDto
+{
+    public int RestaurantId { get; set; }
+    public long QueueEntryId { get; set; }
+    public QueueStatus NewStatus { get; set; }
+    public int? AdminUserId { get; set; }
+}
+
+public sealed class QueueSummaryDto
+{
+    public int WaitingParties { get; set; }
+    public int WaitingGuests { get; set; }
+    public int CalledParties { get; set; }
+    public int SeatedToday { get; set; }
+    public int CancelledToday { get; set; }
+    public long LatestQueueEntryId { get; set; }
+}
+
+public sealed class QueueEntryDto
+{
+    public long QueueEntryId { get; set; }
+    public int RestaurantId { get; set; }
+    public int TokenNumber { get; set; }
+    public string QueueCode { get; set; } = string.Empty;
+    public string CustomerName { get; set; } = string.Empty;
+    public string MobileNumber { get; set; } = string.Empty;
+    public int GuestCount { get; set; }
+    public string? Notes { get; set; }
+    public QueueStatus Status { get; set; }
+    public string StatusLabel => Status == QueueStatus.NoShow ? "No Show" : Status.ToString();
+    public DateTime JoinedAt { get; set; }
+    public DateTime? CalledAt { get; set; }
+    public DateTime? SeatedAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
+    public int PartiesAhead { get; set; }
+    public int GuestsAhead { get; set; }
+    public string? RestaurantName { get; set; }
+    public string? LogoPath { get; set; }
+    public string? RestaurantPhone { get; set; }
+}
+
+public sealed class QueueBoardDto
+{
+    public QueueSummaryDto Summary { get; set; } = new();
+    public List<QueueEntryDto> Entries { get; set; } = [];
 }
 

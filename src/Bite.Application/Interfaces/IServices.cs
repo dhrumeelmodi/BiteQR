@@ -149,6 +149,17 @@ public interface IOrderService
     Task<ApiResponse<OrderDto>> UpdateStatusAsync(UpdateOrderStatusRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
 }
 
+public interface IQueueService
+{
+    Task<ApiResponse<QueueQrTokenDto>> GetDoorQrTokenAsync(int restaurantId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueQrTokenDto>> RegenerateDoorQrTokenAsync(QueueQrRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueDoorInfoDto>> ValidateDoorQrTokenAsync(ValidateQueueQrRequestDto request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueEntryDto>> JoinAsync(QueueJoinRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueEntryDto>> GetByCodeAsync(QueueByCodeRequestDto request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueBoardDto>> GetTodayBoardAsync(int restaurantId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<QueueBoardDto>> UpdateStatusAsync(QueueUpdateStatusRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
+}
+
 public interface IDashboardService
 {
     Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(DashboardRequestDto request, CancellationToken cancellationToken = default);

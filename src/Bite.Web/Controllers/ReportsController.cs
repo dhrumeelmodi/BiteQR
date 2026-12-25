@@ -78,7 +78,7 @@ public sealed class ReportsController : AdminControllerBase
         var brandName = (await _branding.GetCurrentAsync(ct)).Name;
         var appName = string.IsNullOrWhiteSpace(_appSettings.ApplicationName) ? "Bite" : _appSettings.ApplicationName;
         var credit = string.IsNullOrWhiteSpace(_appSettings.DevelopedBy) ? _appSettings.DesignedBy : _appSettings.DevelopedBy;
-        var footerBrand = string.IsNullOrWhiteSpace(credit) ? appName : $"{appName} • Developed and Designed By {credit}";
+        var footerBrand = string.IsNullOrWhiteSpace(credit) ? appName : $"{appName} • Created & Developed By {credit}";
 
         return request.Format switch
         {
