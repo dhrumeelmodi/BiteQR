@@ -153,6 +153,18 @@
                         <div id="postal-lookup-status" class="form-text" aria-live="polite"></div>
                     </div>
                     <div class="col-12">
+                        <label for="brand-google-review-url" class="form-label fw-semibold">
+                            <i class="fa-solid fa-star text-warning me-1" aria-hidden="true"></i>Google Maps Review Link <span class="text-muted small">(Optional)</span>
+                        </label>
+                        <div class="input-group">
+                            <input id="brand-google-review-url" type="url" class="form-control" maxlength="500" placeholder="https://g.page/r/... or https://maps.app.goo.gl/..." autocomplete="off" @(!isSuperAdmin ? "readonly" : "") />
+                            <a id="btn-test-google-review" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-teal disabled" aria-disabled="true" title="Open review link in new tab">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Test Link</span>
+                            </a>
+                        </div>
+                        <div class="form-text">Paste your cafe's Google Maps review link (must start with <code>https://</code>). Shows a <strong>Rate on Google</strong> button on the customer menu &amp; order confirmation page.</div>
+                    </div>
+                    <div class="col-12">
                         <label for="brand-dietary-mode" class="form-label fw-semibold">Menu Dietary Mode</label>
                         <select id="brand-dietary-mode" class="form-select" @(!isSuperAdmin ? "disabled" : "")>
                             <option value="1">Veg &amp; Non-Veg (Show All Options)</option>
@@ -194,6 +206,6 @@
 </div>
 
 @section Scripts {
-    <script src="/js/admin/profile.js"></script>
+    <script src="/js/admin/profile.js" asp-append-version="true"></script>
 }
 

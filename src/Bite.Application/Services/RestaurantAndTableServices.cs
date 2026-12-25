@@ -301,6 +301,14 @@ public sealed class RestaurantService : IRestaurantService
             errors.Add("Tax rate must be between 0% and 50%.");
         if (!string.IsNullOrWhiteSpace(request.Email) && !ValidationPatterns.EmailRegex().IsMatch(request.Email.Trim()))
             errors.Add("Please enter a valid contact email.");
+        string? googleReviewUrl = string.IsNullOrWhiteSpace(request.GoogleReviewUrl) ? null : request.GoogleReviewUrl.Trim();
+        if (googleReviewUrl is not null)
+        {
+            if (googleReviewUrl.Length > 500)
+                errors.Add("Google Review link must be 500 characters or fewer.");
+            else if (!Uri.TryCreate(googleReviewUrl, UriKind.Absolute, out var reviewUri) || reviewUri.Scheme != Uri.UriSchemeHttps)
+                errors.Add("Google Review link must be a valid https:// URL (for example, https://g.page/r/... or https://maps.app.goo.gl/...).");
+        }
         var currencySymbol = string.IsNullOrWhiteSpace(request.CurrencySymbol) ? "₹" : request.CurrencySymbol.Trim();
         var currencyCode = string.IsNullOrWhiteSpace(request.CurrencyCode) ? "INR" : request.CurrencyCode.Trim().ToUpperInvariant();
         if (errors.Count > 0)
@@ -324,7 +332,8 @@ public sealed class RestaurantService : IRestaurantService
             DbParam.In("p_CurrencyCode", currencyCode),
             DbParam.In("p_DietaryMode", (byte)request.DietaryMode),
             DbParam.In("p_ShowPrepTime", request.ShowPrepTime ? 1 : 0),
-            DbParam.In("p_EnableCustomerReceiptPrint", request.EnableCustomerReceiptPrint ? 1 : 0)
+            DbParam.In("p_EnableCustomerReceiptPrint", request.EnableCustomerReceiptPrint ? 1 : 0),
+            DbParam.In("p_GoogleReviewUrl", googleReviewUrl)
         ], cancellationToken).ConfigureAwait(false);
 
         var details = System.Text.Json.JsonSerializer.Serialize(new
@@ -335,6 +344,7 @@ public sealed class RestaurantService : IRestaurantService
             dietaryMode = request.DietaryMode.ToString(),
             showPrepTime = request.ShowPrepTime,
             enableCustomerReceiptPrint = request.EnableCustomerReceiptPrint,
+            hasGoogleReviewUrl = googleReviewUrl is not null,
             logoChanged = !string.IsNullOrWhiteSpace(request.LogoPath)
         });
         await _audit.LogAsync(request.RestaurantId, request.UpdatedByAdminUserId, "Admin", "RESTAURANT_BRANDING_UPDATED",
@@ -363,7 +373,8 @@ public sealed class RestaurantService : IRestaurantService
         CurrencyCode = row.GetString("CurrencyCode", "INR"),
         DietaryMode = (RestaurantDietaryMode)row.GetByte("DietaryMode", (byte)RestaurantDietaryMode.All),
         ShowPrepTime = row.GetBoolean("ShowPrepTime", true),
-        EnableCustomerReceiptPrint = row.GetBoolean("EnableCustomerReceiptPrint", true)
+        EnableCustomerReceiptPrint = row.GetBoolean("EnableCustomerReceiptPrint", true),
+        GoogleReviewUrl = row.GetNullableString("GoogleReviewUrl")
     };
 }
 

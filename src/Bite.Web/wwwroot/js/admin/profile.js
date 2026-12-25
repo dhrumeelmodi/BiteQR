@@ -30,7 +30,29 @@
             $('#brand-dietary-mode').val(String(b.dietaryMode || 1));
             $('#brand-show-prep-time').prop('checked', b.showPrepTime !== false);
             $('#brand-enable-receipt-print').prop('checked', b.enableCustomerReceiptPrint !== false);
+            $('#brand-google-review-url').val(b.googleReviewUrl || '');
+            syncGoogleReviewPreview();
         });
+    }
+
+    function isSafeHttpsUrl(val) {
+        if (!val) return false;
+        try {
+            var u = new URL(val);
+            return u.protocol === 'https:' && !!u.hostname;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function syncGoogleReviewPreview() {
+        var val = ($('#brand-google-review-url').val() || '').trim();
+        var $btn = $('#btn-test-google-review');
+        if (isSafeHttpsUrl(val)) {
+            $btn.attr('href', val).removeClass('disabled').attr('aria-disabled', 'false');
+        } else {
+            $btn.attr('href', '#').addClass('disabled').attr('aria-disabled', 'true');
+        }
     }
 
     function initLocationAutocomplete() {
@@ -356,9 +378,17 @@
             });
         });
 
+        $('#brand-google-review-url').on('input change', syncGoogleReviewPreview);
+
         $('#branding-form').on('submit', function (e) {
             e.preventDefault();
             if ($('#profile-page-config').data('super-admin') !== true) return;
+            var reviewUrl = ($('#brand-google-review-url').val() || '').trim();
+            if (reviewUrl && !isSafeHttpsUrl(reviewUrl)) {
+                AppAjax.showAlert('Google Maps Review Link must start with https:// (for example, https://g.page/r/... or https://maps.app.goo.gl/...).', 'warning', { title: 'Invalid Review Link' });
+                $('#brand-google-review-url').trigger('focus');
+                return;
+            }
             AppAjax.postJson('/Account/UpdateBranding', {
                 name: '',
                 tagline: $('#brand-tagline').val().trim() || null,
@@ -375,7 +405,8 @@
                 postalCode: $('#brand-postal').val().trim() || null,
                 dietaryMode: Number($('#brand-dietary-mode').val()) || 1,
                 showPrepTime: $('#brand-show-prep-time').is(':checked'),
-                enableCustomerReceiptPrint: $('#brand-enable-receipt-print').is(':checked')
+                enableCustomerReceiptPrint: $('#brand-enable-receipt-print').is(':checked'),
+                googleReviewUrl: reviewUrl || null
             }).done(function (res) {
                 if (res && res.success) {
                     AppAjax.showAlert('Branding saved! Refreshing page to apply everywhere...', 'success');

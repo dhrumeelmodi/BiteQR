@@ -55,6 +55,7 @@ public sealed class RestaurantInfoDto
     public RestaurantDietaryMode DietaryMode { get; set; } = RestaurantDietaryMode.All;
     public bool ShowPrepTime { get; set; } = true;
     public bool EnableCustomerReceiptPrint { get; set; } = true;
+    public string? GoogleReviewUrl { get; set; }
     public bool IsPureVeg => DietaryMode == RestaurantDietaryMode.PureVeg;
     public bool AllowsNonVeg => DietaryMode == RestaurantDietaryMode.All;
 }
@@ -83,6 +84,7 @@ public sealed class UpdateRestaurantBrandingRequestDto
     public RestaurantDietaryMode DietaryMode { get; set; } = RestaurantDietaryMode.All;
     public bool ShowPrepTime { get; set; } = true;
     public bool EnableCustomerReceiptPrint { get; set; } = true;
+    public string? GoogleReviewUrl { get; set; }
     public int? UpdatedByAdminUserId { get; set; }
 }
 

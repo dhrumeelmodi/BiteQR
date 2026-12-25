@@ -21,6 +21,10 @@
         .Where(g => g.Items.Count > 0)
         .ToList();
     var firstCatId = groupedCategories.FirstOrDefault()?.Category.CategoryId ?? 0;
+    var rawReviewUrl = Model.Menu.Restaurant.GoogleReviewUrl?.Trim();
+    var hasGoogleReview = !string.IsNullOrWhiteSpace(rawReviewUrl)
+        && Uri.TryCreate(rawReviewUrl, UriKind.Absolute, out var reviewUri)
+        && reviewUri.Scheme == Uri.UriSchemeHttps;
 }
 @section Styles {
     <link rel="stylesheet" href="/css/customer/menu.css" asp-append-version="true" />
@@ -69,6 +73,13 @@
                             <span class="fssai-mark fssai-veg" aria-hidden="true"></span>
                             <span>Pure Veg</span>
                         </span>
+                    }
+                    @if (hasGoogleReview)
+                    {
+                        <a href="@rawReviewUrl" target="_blank" rel="noopener noreferrer" class="zm-google-review-btn" aria-label="Rate @Model.Menu.Restaurant.Name on Google Maps">
+                            <i class="fa-solid fa-star" aria-hidden="true"></i>
+                            <span>Rate on Google</span>
+                        </a>
                     }
                 </div>
             </div>

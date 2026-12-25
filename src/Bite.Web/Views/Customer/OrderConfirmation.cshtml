@@ -10,6 +10,10 @@
         .Where(p => !string.IsNullOrWhiteSpace(p));
     var fullAddress = string.Join(", ", addressParts);
     var orderedIst = Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.OrderedAt, "dd MMM yyyy, hh:mm tt") + " IST";
+    var rawReviewUrl = brand.GoogleReviewUrl?.Trim();
+    var hasGoogleReview = !string.IsNullOrWhiteSpace(rawReviewUrl)
+        && Uri.TryCreate(rawReviewUrl, UriKind.Absolute, out var reviewUri)
+        && reviewUri.Scheme == Uri.UriSchemeHttps;
 }
 <section class="container py-4 py-md-5 receipt-page-wrap">
     <div class="order-flow-mini mb-4 d-print-none" aria-label="Order progress">
@@ -87,6 +91,12 @@
                 <button type="button" id="btn-print-receipt" class="btn btn-outline-teal px-4">
                     <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Receipt
                 </button>
+            }
+            @if (hasGoogleReview)
+            {
+                <a href="@rawReviewUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary px-4">
+                    <i class="fa-solid fa-star text-warning me-1" aria-hidden="true"></i>Rate on Google
+                </a>
             }
             <a href="/Customer/Menu" class="btn btn-teal px-4">
                 <i class="fa-solid fa-utensils me-1" aria-hidden="true"></i>Order More Items

@@ -173,6 +173,38 @@
     font-size: 12.5px;
     font-weight: 700;
 }
+.zm-google-review-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FFF9EB 0%, #FDF2D4 100%);
+    border: 1px solid rgba(217, 143, 33, 0.42);
+    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -2px 0 rgba(217, 143, 33, 0.20), var(--shadow-sm);
+    color: #7A4B04;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms ease, border-color 160ms ease;
+}
+.zm-google-review-btn i {
+    color: #E09218;
+    font-size: 13px;
+}
+.zm-google-review-btn:hover,
+.zm-google-review-btn:focus {
+    color: #5E3802;
+    border-color: rgba(217, 143, 33, 0.68);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 18px -8px rgba(217, 143, 33, 0.36);
+}
+.zm-google-review-btn:active {
+    transform: scale(0.97);
+}
 
 /* Floating Search Bar */
 .zm-search-bar {
