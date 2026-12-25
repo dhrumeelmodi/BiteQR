@@ -29,9 +29,18 @@
     }
 
     var nav = document.getElementById('w3-nav');
-    if (nav) {
-        var onScrollNav = function () { nav.classList.toggle('is-scrolled', window.scrollY > 24); };
+    var progressBar = document.getElementById('w3-scroll-progress-bar');
+    if (nav || progressBar) {
+        var onScrollNav = function () {
+            var y = window.scrollY || 0;
+            if (nav) nav.classList.toggle('is-scrolled', y > 24);
+            if (progressBar) {
+                var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                progressBar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, y / max)) + ')';
+            }
+        };
         window.addEventListener('scroll', onScrollNav, { passive: true });
+        window.addEventListener('resize', onScrollNav, { passive: true });
         onScrollNav();
     }
 
@@ -107,7 +116,16 @@
                 var r = el.getBoundingClientRect();
                 var px = (e.clientX - r.left) / r.width - 0.5;
                 var py = (e.clientY - r.top) / r.height - 0.5;
-                el.style.transform = 'perspective(900px) rotateY(' + (px * 7) + 'deg) rotateX(' + (-py * 6) + 'deg) translateY(-4px)';
+                el.style.transform = 'perspective(960px) rotateY(' + (px * 8.5) + 'deg) rotateX(' + (-py * 7) + 'deg) translateY(-5px)';
+            }, { passive: true });
+            el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+        });
+        document.querySelectorAll('.w3-tilt-soft').forEach(function (el) {
+            el.addEventListener('pointermove', function (e) {
+                var r = el.getBoundingClientRect();
+                var px = (e.clientX - r.left) / r.width - 0.5;
+                var py = (e.clientY - r.top) / r.height - 0.5;
+                el.style.transform = 'perspective(1200px) rotateY(' + (px * 3.2) + 'deg) rotateX(' + (-py * 2.4) + 'deg)';
             }, { passive: true });
             el.addEventListener('pointerleave', function () { el.style.transform = ''; });
         });
@@ -459,6 +477,38 @@
     clocheGroup.add(clochePlate, clocheDome, clocheKnob);
     wheel.add(clocheGroup);
 
+    // C2. Orbiting Miniature 3D Porcelain Cafe Cup (opposite side of the disc)
+    var cupGroup = new THREE.Group();
+    var cupSaucer = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.20, 0.036, 28), porcelainEdge);
+    var cupRimRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.016, 12, 28), brassMat);
+    cupRimRing.rotation.x = Math.PI / 2;
+    cupRimRing.position.y = 0.26;
+    var cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 24), porcelainEdge);
+    cupBody.position.y = 0.14;
+    var cupCoffee = new THREE.Mesh(
+        new THREE.CircleGeometry(0.145, 24),
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.2, metalness: 0.05 })
+    );
+    cupCoffee.rotation.x = -Math.PI / 2;
+    cupCoffee.position.y = 0.258;
+    var cupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 10, 20, Math.PI * 1.15), brassMat);
+    cupHandle.position.set(0.15, 0.14, 0);
+    cupHandle.rotation.z = -Math.PI * 0.55;
+    cupGroup.add(cupSaucer, cupBody, cupRimRing, cupCoffee, cupHandle);
+    wheel.add(cupGroup);
+
+    // Sculpted Porcelain Turntable Pedestal underneath the hovering rings
+    var pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.12, 1.32, 0.11, 56),
+        porcelainEdge
+    );
+    pedestal.position.y = -2.06;
+    wheel.add(pedestal);
+    var pedestalTrim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.022, 12, 72), brassMat);
+    pedestalTrim.rotation.x = Math.PI / 2;
+    pedestalTrim.position.y = -2.06;
+    wheel.add(pedestalTrim);
+
     // D. Orbiting Order-Sync Pearls (teal & saffron gold)
     var orbs = [];
     var orbGeo = new THREE.SphereGeometry(0.105, 18, 18);
@@ -508,19 +558,21 @@
     resize();
     window.addEventListener('resize', resize);
 
-    // Smooth mouse-follow & touch drag
-    var targetY = 0, targetX = 0, dragY = 0, dragX = 0, dragging = false, lx = 0, ly = 0;
+    // Smooth mouse-follow & touch drag with tactile inertia
+    var targetY = 0, targetX = 0, dragY = 0, dragX = 0, velY = 0, dragging = false, lx = 0, ly = 0;
     if (!isTouch) {
         window.addEventListener('pointermove', function (e) {
-            targetY = ((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1) * 0.38;
-            targetX = ((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1) * 0.22;
+            targetY = ((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1) * 0.42;
+            targetX = ((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1) * 0.24;
         }, { passive: true });
     }
-    canvas.addEventListener('pointerdown', function (e) { dragging = true; lx = e.clientX; ly = e.clientY; }, { passive: true });
+    canvas.addEventListener('pointerdown', function (e) { dragging = true; velY = 0; lx = e.clientX; ly = e.clientY; }, { passive: true });
     window.addEventListener('pointermove', function (e) {
         if (!dragging) return;
-        dragY += (e.clientX - lx) * 0.012;
-        dragX = Math.max(-0.55, Math.min(0.55, dragX + (e.clientY - ly) * 0.008));
+        var dx = e.clientX - lx;
+        velY = dx * 0.012;
+        dragY += velY;
+        dragX = Math.max(-0.58, Math.min(0.58, dragX + (e.clientY - ly) * 0.008));
         lx = e.clientX; ly = e.clientY;
     }, { passive: true });
     window.addEventListener('pointerup', function () { dragging = false; }, { passive: true });
@@ -542,30 +594,38 @@
         var scrollFactor = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
 
         if (!prefersReduced) {
-            // Smooth round medallion spin (continuous turntable rotation + subtle tilt)
-            var autoSpin = t * 0.42;
-            wheel.rotation.y += ((autoSpin + targetY + dragY) - wheel.rotation.y) * 0.07;
-            wheel.rotation.x += ((0.10 + targetX + dragX) - wheel.rotation.x) * 0.07;
-            wheel.position.y = Math.sin(t * 1.15) * 0.11 - scrollFactor * 0.28;
+            if (!dragging) {
+                dragY += velY;
+                velY *= 0.94;
+            }
+            // Smooth round medallion spin (continuous turntable rotation + inertia + scroll depth)
+            var autoSpin = t * 0.42 + scrollFactor * 1.1;
+            wheel.rotation.y += ((autoSpin + targetY + dragY) - wheel.rotation.y) * 0.075;
+            wheel.rotation.x += ((0.10 + targetX + dragX - scrollFactor * 0.14) - wheel.rotation.x) * 0.075;
+            wheel.position.y = Math.sin(t * 1.15) * 0.11 - scrollFactor * 0.26;
 
             // Gentle counter-rotation on the concentric orbital rings
-            outerRing.rotation.z = t * 0.32;
-            midRing.rotation.z = -t * 0.38;
-            baseRing.rotation.z = t * 0.28;
-            baseRingGold.rotation.z = -t * 0.45;
+            outerRing.rotation.z = t * 0.34;
+            midRing.rotation.z = -t * 0.40;
+            baseRing.rotation.z = t * 0.30;
+            baseRingGold.rotation.z = -t * 0.46;
 
-            // Orbit miniature dining cloche gracefully around the round QR medallion
-            var ca = t * 0.68;
-            clocheGroup.position.set(Math.cos(ca) * 2.18, Math.sin(t * 1.6) * 0.18 + 0.36, Math.sin(ca) * 1.38);
+            // Orbit miniature dining cloche & porcelain cafe cup around the medallion
+            var ca = t * 0.66;
+            clocheGroup.position.set(Math.cos(ca) * 2.18, Math.sin(t * 1.6) * 0.18 + 0.38, Math.sin(ca) * 1.38);
             clocheGroup.rotation.y = -ca;
+
+            var cua = ca + Math.PI;
+            cupGroup.position.set(Math.cos(cua) * 2.16, Math.cos(t * 1.45) * 0.16 - 0.18, Math.sin(cua) * 1.34);
+            cupGroup.rotation.y = -cua * 0.8;
 
             for (var i = 0; i < orbs.length; i++) {
                 var o = orbs[i], d = o.userData;
-                var a = d.angle + t * (i % 2 === 0 ? 0.54 : -0.44);
+                var a = d.angle + t * (i % 2 === 0 ? 0.56 : -0.46);
                 o.position.set(Math.cos(a) * d.radius, Math.sin(t * 1.35 + d.phase) * 0.36, Math.sin(a) * d.radius * 0.52);
             }
 
-            dust.rotation.y = t * 0.04;
+            dust.rotation.y = t * 0.045;
             shadowPlane.scale.setScalar(1 - Math.sin(t * 1.15) * 0.06);
         }
 
