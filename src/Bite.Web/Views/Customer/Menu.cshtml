@@ -1,6 +1,6 @@
 @model CustomerMenuViewModel
 @{
-    ViewData["Title"] = $"Table {Model.TableNumber} Menu";
+    ViewData["Title"] = Model.IsTakeaway ? "Takeaway Menu" : $"Table {Model.TableNumber} Menu";
     var currency = Model.Menu.Restaurant.CurrencySymbol;
     var istNow = Bite.Shared.Utilities.TimeZoneHelper.ToIst(DateTime.UtcNow);
     var greeting = istNow.Hour < 12 ? "Good morning" : istNow.Hour < 17 ? "Good afternoon" : "Good evening";
@@ -30,9 +30,18 @@
     <link rel="stylesheet" href="/css/customer/menu.css" asp-append-version="true" />
 }
 @section HeaderActions {
-    <span class="menu-header-table" aria-label="Verified dining table">
-        <i class="fa-solid fa-chair" aria-hidden="true"></i><span>Table @Model.TableNumber</span>
-    </span>
+    @if (Model.IsTakeaway)
+    {
+        <span class="menu-header-table" aria-label="Takeaway order mode">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Takeaway</span>
+        </span>
+    }
+    else
+    {
+        <span class="menu-header-table" aria-label="Verified dining table">
+            <i class="fa-solid fa-chair" aria-hidden="true"></i><span>Table @Model.TableNumber</span>
+        </span>
+    }
     <a href="/Customer/Cart" class="menu-header-cart text-nowrap" aria-label="View shopping cart">
         <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span class="d-none d-sm-inline">Cart</span>
         <span id="header-cart-count" class="menu-header-cart-count tabular-nums">@Model.CartCount</span>
@@ -47,7 +56,14 @@
                 <div class="min-w-0">
                     <div class="zm-hero-kicker">
                         <span class="zm-open-dot" aria-hidden="true"></span>
-                        <span>@greeting &middot; Table @Model.TableNumber@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "" : $" · {Model.TableLabel}")</span>
+                        @if (Model.IsTakeaway)
+                        {
+                            <span>@greeting &middot; Takeaway Order (Pickup at Counter)</span>
+                        }
+                        else
+                        {
+                            <span>@greeting &middot; Table @Model.TableNumber@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "" : $" · {Model.TableLabel}")</span>
+                        }
                     </div>
                     <h1 class="zm-hero-title">@Model.Menu.Restaurant.Name</h1>
                     <p class="zm-hero-subtitle mb-0">
@@ -413,7 +429,7 @@
                     <span class="mx-1 opacity-75">&middot;</span>
                     <strong id="sticky-cart-total">@currency@Model.CartTotal.ToString("N2")</strong>
                 </span>
-                <span class="sticky-cart-sub">Table @Model.TableNumber &middot; View order summary</span>
+                <span class="sticky-cart-sub">@(Model.IsTakeaway ? "Takeaway Order" : $"Table {Model.TableNumber}") &middot; View order summary</span>
             </div>
             <span class="sticky-cart-cta">
                 <span>View Cart</span>

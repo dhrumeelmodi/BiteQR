@@ -19,11 +19,29 @@
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
-            <h1 class="h4 fw-bold mb-0">Guest Details</h1>
-            <p class="small text-muted mb-0">Table <strong class="text-teal">@Model.TableNumber</strong> &bull; Enter your details to send your order straight to our kitchen</p>
+            <h1 class="h4 fw-bold mb-0">@(Model.IsTakeaway ? "Takeaway Order Details" : "Guest Details")</h1>
+            @if (Model.IsTakeaway)
+            {
+                <p class="small text-muted mb-0"><strong class="text-teal"><i class="fa-solid fa-bag-shopping me-1" aria-hidden="true"></i>Takeaway</strong> &bull; Enter your details to confirm your pickup order</p>
+            }
+            else
+            {
+                <p class="small text-muted mb-0">Table <strong class="text-teal">@Model.TableNumber</strong> &bull; Enter your details to send your order straight to our kitchen</p>
+            }
         </div>
         <a href="/Customer/Cart" class="btn btn-outline-teal btn-sm">Back to Cart</a>
     </div>
+
+    @if (Model.IsTakeaway)
+    {
+        <div class="alert alert-success border rounded-4 p-3 mb-4 d-flex align-items-start gap-3">
+            <span class="badge rounded-pill bg-teal px-3 py-2 flex-shrink-0"><i class="fa-solid fa-bag-shopping me-1" aria-hidden="true"></i>Takeaway</span>
+            <div class="small">
+                <strong class="d-block text-dark mb-1">Confirm Takeaway Pickup</strong>
+                <span class="text-muted">Your dishes will be freshly prepared and packed for takeaway. Please share your name and mobile number so we can call you when your order is ready at the counter.</span>
+            </div>
+        </div>
+    }
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -61,7 +79,7 @@
                     </div>
 
                     <button type="submit" id="btn-place-order" class="btn btn-teal btn-lg w-100">
-                        <i class="fa-solid fa-check-circle me-2" aria-hidden="true"></i>Place Order &bull; @Model.CurrencySymbol@Model.GrandTotal.ToString("N2")
+                        <i class="fa-solid fa-check-circle me-2" aria-hidden="true"></i>@(Model.IsTakeaway ? "Confirm Takeaway Order" : "Place Order") &bull; @Model.CurrencySymbol@Model.GrandTotal.ToString("N2")
                     </button>
                 </form>
             </div>

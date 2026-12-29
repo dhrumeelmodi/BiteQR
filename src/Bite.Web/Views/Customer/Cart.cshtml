@@ -20,7 +20,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
             <h1 class="h4 fw-bold mb-0">Your Order Cart</h1>
-            <p class="small text-muted mb-0">@Model.RestaurantName &bull; Table <strong class="text-teal">@Model.TableNumber</strong></p>
+            <p class="small text-muted mb-0">@Model.RestaurantName &bull; @(Model.IsTakeaway ? Html.Raw("<strong class=\"text-teal\"><i class=\"fa-solid fa-bag-shopping me-1\" aria-hidden=\"true\"></i>Takeaway Order</strong>") : Html.Raw($"Table <strong class=\"text-teal\">{System.Net.WebUtility.HtmlEncode(Model.TableNumber)}</strong>"))</p>
         </div>
         <a href="/Customer/Menu" class="btn btn-outline-teal btn-sm">
             <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Add More Dishes

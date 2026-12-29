@@ -24,6 +24,7 @@ public sealed class CartSummaryViewModel
     public string? LogoPath { get; set; }
     public string TableNumber { get; set; } = string.Empty;
     public string TableLabel { get; set; } = string.Empty;
+    public bool IsTakeaway { get; set; }
     public string CurrencySymbol { get; set; } = "₹";
     public decimal TaxRatePercent { get; set; } = 5.00m;
     public List<CartLineItem> Items { get; set; } = [];
@@ -37,6 +38,7 @@ public sealed class CustomerMenuViewModel
 {
     public string TableNumber { get; set; } = string.Empty;
     public string TableLabel { get; set; } = string.Empty;
+    public bool IsTakeaway { get; set; }
     public PublicMenuDto Menu { get; set; } = new();
     public int CartCount { get; set; }
     public decimal CartTotal { get; set; }

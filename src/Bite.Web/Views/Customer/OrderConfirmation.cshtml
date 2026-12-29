@@ -10,6 +10,7 @@
         .Where(p => !string.IsNullOrWhiteSpace(p));
     var fullAddress = string.Join(", ", addressParts);
     var orderedIst = Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.OrderedAt, "dd MMM yyyy, hh:mm tt") + " IST";
+    var isTakeaway = string.Equals(Model.TableNumber, "TAKEAWAY", StringComparison.OrdinalIgnoreCase);
     var rawReviewUrl = brand.GoogleReviewUrl?.Trim();
     var hasGoogleReview = !string.IsNullOrWhiteSpace(rawReviewUrl)
         && Uri.TryCreate(rawReviewUrl, UriKind.Absolute, out var reviewUri)
@@ -30,8 +31,18 @@
     <div class="card border-0 receipt-card p-4 p-md-5 mx-auto d-print-none" style="max-width:700px;">
         <div class="text-center mb-4">
             <div class="text-success mb-2"><i class="fa-solid fa-circle-check fa-3x" aria-hidden="true"></i></div>
-            <h1 class="h3 fw-bold mb-1">Order Placed Successfully!</h1>
-            <p class="text-muted mb-2">Thank you, <strong>@Model.CustomerName</strong>. Our kitchen has received your order for <strong>Table @Model.TableNumber</strong>.</p>
+            <h1 class="h3 fw-bold mb-1">@(isTakeaway ? "Takeaway Order Placed!" : "Order Placed Successfully!")</h1>
+            @if (isTakeaway)
+            {
+                <div class="mb-2">
+                    <span class="badge rounded-pill bg-teal px-3 py-2"><i class="fa-solid fa-bag-shopping me-1" aria-hidden="true"></i>TAKEAWAY ORDER</span>
+                </div>
+                <p class="text-muted mb-2">Thank you, <strong>@Model.CustomerName</strong>. Our kitchen has received your <strong>Takeaway</strong> order and will pack it fresh for pickup.</p>
+            }
+            else
+            {
+                <p class="text-muted mb-2">Thank you, <strong>@Model.CustomerName</strong>. Our kitchen has received your order for <strong>Table @Model.TableNumber</strong>.</p>
+            }
             @if (!string.IsNullOrWhiteSpace(brand.GstNumber))
             {
                 <div class="small text-muted mb-2">GSTIN: <strong class="font-mono-num text-dark">@brand.GstNumber</strong></div>
@@ -43,7 +54,7 @@
 
         <div class="row g-3 rounded-4 p-3 mb-4 small border" style="background:var(--color-surface-2);">
             <div class="col-12 col-sm-6 col-md-3"><span class="text-muted d-block">Order number</span><strong class="font-mono-num text-break">@Model.OrderNumber</strong></div>
-            <div class="col-6 col-md-3"><span class="text-muted d-block">Table</span><strong>@Model.TableNumber</strong></div>
+            <div class="col-6 col-md-3"><span class="text-muted d-block">@(isTakeaway ? "Order Type" : "Table")</span><strong>@(isTakeaway ? "TAKEAWAY" : Model.TableNumber)</strong></div>
             <div class="col-6 col-md-3"><span class="text-muted d-block">Ordered (IST)</span><strong>@Bite.Shared.Utilities.TimeZoneHelper.FormatIst(Model.OrderedAt, "dd MMM, hh:mm tt")</strong></div>
             <div class="col-12 col-sm-6 col-md-3"><span class="text-muted d-block">Grand Total</span><strong class="tabular-nums">₹@Model.GrandTotal.ToString("N2")</strong></div>
         </div>

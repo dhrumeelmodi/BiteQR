@@ -421,6 +421,7 @@ public sealed class CreateOrderRequestDto
 {
     public int RestaurantId { get; set; }
     public int TableId { get; set; }
+    public bool IsTakeaway { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public string MobileNumber { get; set; } = string.Empty;
     public string? Email { get; set; }

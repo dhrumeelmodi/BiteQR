@@ -70,7 +70,39 @@ public sealed class OpenMenuController : Controller
             return View("Paused");
         }
 
-        return View(payload.Menu);
+        // Bind Takeaway ordering session so guests on /menu can select items, checkout, and place Takeaway orders.
+        // Clear cart only if switching FROM a verified physical dining table INTO Takeaway mode.
+        var hadPhysicalTable = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId).HasValue;
+        if (hadPhysicalTable)
+        {
+            HttpContext.Session.Remove(AppConstants.CustomerSessionCart);
+            HttpContext.Session.Remove(AppConstants.CustomerSessionLastOrderNumber);
+        }
+        HttpContext.Session.SetInt32(AppConstants.CustomerSessionRestaurantId, restaurantId);
+        HttpContext.Session.SetInt32(AppConstants.CustomerSessionIsTakeaway, 1);
+        HttpContext.Session.Remove(AppConstants.CustomerSessionTableId);
+        HttpContext.Session.SetString(AppConstants.CustomerSessionTableNumber, "TAKEAWAY");
+        HttpContext.Session.SetString(AppConstants.CustomerSessionTableLabel, "Takeaway Order");
+
+        var cart = Bite.Web.Helpers.SessionExtensions.GetJson<List<Bite.Web.Models.CartLineItem>>(HttpContext.Session, AppConstants.CustomerSessionCart) ?? [];
+        var vm = new Bite.Web.Models.CustomerMenuViewModel
+        {
+            TableNumber = "TAKEAWAY",
+            TableLabel = "Takeaway Order",
+            IsTakeaway = true,
+            Menu = payload.Menu,
+            CartCount = cart.Sum(i => i.Quantity),
+            CartTotal = cart.Sum(i => i.LineTotal),
+            CartQuantities = cart.GroupBy(i => i.FoodItemId).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity)),
+            CartPreferences = cart.GroupBy(i => i.FoodItemId).ToDictionary(g => g.Key, g => g.First().Preference),
+            CartVariants = cart.Where(i => !string.IsNullOrWhiteSpace(i.Variant))
+                              .GroupBy(i => i.FoodItemId)
+                              .ToDictionary(g => g.Key, g => g.First().Variant!),
+            CartNotes = cart.Where(i => !string.IsNullOrWhiteSpace(i.CookingRequest))
+                            .GroupBy(i => i.FoodItemId)
+                            .ToDictionary(g => g.Key, g => g.First().CookingRequest!)
+        };
+        return View("~/Views/Customer/Menu.cshtml", vm);
     }
 
     // ─── ADMIN OPEN MENU MANAGEMENT ──────────────────────────────────────────

@@ -42,7 +42,7 @@ public sealed class OrderService : IOrderService
         var customerName = request.CustomerName?.Trim() ?? string.Empty;
         var mobile = MobileNormalizer.Normalize(request.MobileNumber);
         var errors = new List<string>();
-        if (request.TableId <= 0) errors.Add("A verified dining table is required.");
+        if (!request.IsTakeaway && request.TableId <= 0) errors.Add("A verified dining table is required.");
         if (customerName.Length < 2)
             errors.Add("Customer full name is required (at least 2 letters).");
         else if (!ValidationPatterns.PersonNameRegex().IsMatch(customerName))
@@ -74,6 +74,18 @@ public sealed class OrderService : IOrderService
             return ApiResponse<OrderDto>.Fail("Restaurant not found.", ErrorCodes.NotFound, correlationId: correlationId);
         }
         var taxRate = restSet.FirstOrDefault.GetDecimal("TaxRatePercent", 5.00m);
+        if (request.IsTakeaway)
+        {
+            var settingsSet = await _db.ExecuteReaderAsync("sp_Setting_GetAll", [DbParam.In("p_RestaurantId", request.RestaurantId)], cancellationToken).ConfigureAwait(false);
+            var openRow = settingsSet.Rows.FirstOrDefault(r => string.Equals(r.GetString("SettingKey"), "OpenMenuEnabled", StringComparison.OrdinalIgnoreCase));
+            var rawEnabled = openRow?.GetNullableString("SettingValue")?.Trim();
+            var isOpenEnabled = openRow is null || rawEnabled is null or "1" || string.Equals(rawEnabled, "true", StringComparison.OrdinalIgnoreCase);
+            if (!isOpenEnabled)
+            {
+                return ApiResponse<OrderDto>.Fail("Online takeaway ordering is currently paused.", ErrorCodes.ValidationFailed, correlationId: correlationId);
+            }
+        }
+
         var orderNumber = OrderNumberGenerator.Generate(_appSettings.OrderPrefix);
 
         long createdOrderId;
@@ -81,6 +93,18 @@ public sealed class OrderService : IOrderService
         {
             createdOrderId = await _db.ExecuteTransactionAsync(async tx =>
             {
+                // 0. Resolve authoritative TableId (virtual TAKEAWAY counter when IsTakeaway = true)
+                var resolvedTableId = request.TableId;
+                if (request.IsTakeaway)
+                {
+                    var twRes = await tx.ExecuteNonQueryAsync("sp_Table_GetOrCreateTakeaway",
+                    [
+                        DbParam.In("p_RestaurantId", request.RestaurantId),
+                        DbParam.Out("p_TableId", DbType.Int32)
+                    ], cancellationToken).ConfigureAwait(false);
+                    resolvedTableId = twRes.GetOutput<int>("p_TableId");
+                }
+
                 // 1. Create or retrieve customer
                 var custRes = await tx.ExecuteNonQueryAsync("sp_Customer_CreateOrGet",
                 [
@@ -97,7 +121,7 @@ public sealed class OrderService : IOrderService
                 [
                     DbParam.In("p_OrderNumber", orderNumber),
                     DbParam.In("p_RestaurantId", request.RestaurantId),
-                    DbParam.In("p_TableId", request.TableId),
+                    DbParam.In("p_TableId", resolvedTableId),
                     DbParam.In("p_CustomerId", customerId),
                     DbParam.In("p_TaxRatePercent", taxRate, DbType.Decimal),
                     DbParam.In("p_SpecialInstructions", string.IsNullOrWhiteSpace(request.SpecialInstructions) ? null : request.SpecialInstructions.Trim()),
@@ -144,9 +168,10 @@ public sealed class OrderService : IOrderService
                 customerMobile = loaded.Data.CustomerMobile,
                 customerEmail = loaded.Data.CustomerEmail,
                 tableNumber = loaded.Data.TableNumber,
+                isTakeaway = request.IsTakeaway,
                 grandTotal = loaded.Data.GrandTotal
             });
-            await _audit.LogAsync(request.RestaurantId, null, "Customer", "ORDER_CREATED", "Order", loaded.Data.OrderNumber, correlationId, request.ClientIpAddress, orderDetailsJson, cancellationToken);
+            await _audit.LogAsync(request.RestaurantId, null, "Customer", request.IsTakeaway ? "TAKEAWAY_ORDER_CREATED" : "ORDER_CREATED", "Order", loaded.Data.OrderNumber, correlationId, request.ClientIpAddress, orderDetailsJson, cancellationToken);
             loaded.Message = "Order placed successfully!";
             loaded.CorrelationId = correlationId;
         }

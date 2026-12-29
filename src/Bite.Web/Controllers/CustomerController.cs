@@ -91,13 +91,15 @@ public sealed class CustomerController : Controller
         }
 
         var previousTableId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId);
-        if (previousTableId.HasValue && previousTableId.Value != response.Data.TableId)
+        var wasTakeaway = HttpContext.Session.GetInt32(AppConstants.CustomerSessionIsTakeaway) == 1;
+        if (wasTakeaway || (previousTableId.HasValue && previousTableId.Value != response.Data.TableId))
         {
-            // Clear cart & previous order context when switching tables via a new QR scan
+            // Clear cart & previous order context when switching tables or from Takeaway via a new QR scan
             HttpContext.Session.Remove(AppConstants.CustomerSessionCart);
             HttpContext.Session.Remove(AppConstants.CustomerSessionLastOrderNumber);
         }
 
+        HttpContext.Session.Remove(AppConstants.CustomerSessionIsTakeaway);
         HttpContext.Session.SetInt32(AppConstants.CustomerSessionTableId, response.Data.TableId);
         HttpContext.Session.SetInt32(AppConstants.CustomerSessionRestaurantId, response.Data.RestaurantId);
         HttpContext.Session.SetString(AppConstants.CustomerSessionTableNumber, response.Data.TableNumber);
@@ -111,10 +113,11 @@ public sealed class CustomerController : Controller
     public async Task<IActionResult> Menu(CancellationToken ct)
     {
         var tableId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId);
+        var isTakeaway = HttpContext.Session.GetInt32(AppConstants.CustomerSessionIsTakeaway) == 1;
         var restaurantId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionRestaurantId);
-        if (!tableId.HasValue || !restaurantId.HasValue)
+        if ((!tableId.HasValue && !isTakeaway) || !restaurantId.HasValue)
         {
-            ViewData["ErrorMessage"] = "Please scan the QR code placed on your dining table to view the menu and place an order.";
+            ViewData["ErrorMessage"] = "Please scan the QR code placed on your dining table or open our public menu to place a takeaway order.";
             return View("InvalidQr");
         }
 
@@ -129,8 +132,9 @@ public sealed class CustomerController : Controller
         var cart = GetCart();
         return View(new CustomerMenuViewModel
         {
-            TableNumber = HttpContext.Session.GetString(AppConstants.CustomerSessionTableNumber) ?? "",
-            TableLabel = HttpContext.Session.GetString(AppConstants.CustomerSessionTableLabel) ?? "",
+            TableNumber = isTakeaway ? "TAKEAWAY" : (HttpContext.Session.GetString(AppConstants.CustomerSessionTableNumber) ?? ""),
+            TableLabel = isTakeaway ? "Takeaway Order" : (HttpContext.Session.GetString(AppConstants.CustomerSessionTableLabel) ?? ""),
+            IsTakeaway = isTakeaway,
             Menu = menuResponse.Data,
             CartCount = cart.Sum(i => i.Quantity),
             CartTotal = cart.Sum(i => i.LineTotal),
@@ -162,10 +166,11 @@ public sealed class CustomerController : Controller
     public async Task<IActionResult> UpdateCart([FromBody] CartUpdateAjaxRequest request, CancellationToken ct)
     {
         var tableId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId);
+        var isTakeaway = HttpContext.Session.GetInt32(AppConstants.CustomerSessionIsTakeaway) == 1;
         var restaurantId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionRestaurantId);
-        if (!tableId.HasValue || !restaurantId.HasValue)
+        if ((!tableId.HasValue && !isTakeaway) || !restaurantId.HasValue)
         {
-            return BadRequest(ApiResponse.Fail("Your table session expired. Please scan the table QR code again.", ErrorCodes.InvalidQrToken));
+            return BadRequest(ApiResponse.Fail("Your session expired. Please scan the table QR code or reopen the menu link.", ErrorCodes.InvalidQrToken));
         }
 
         if (request is null || request.FoodItemId <= 0)
@@ -345,12 +350,13 @@ public sealed class CustomerController : Controller
     public async Task<IActionResult> PlaceOrder([FromBody] CheckoutPlaceOrderAjaxRequest? request, CancellationToken ct)
     {
         var tableId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionTableId);
+        var isTakeaway = HttpContext.Session.GetInt32(AppConstants.CustomerSessionIsTakeaway) == 1;
         var restaurantId = HttpContext.Session.GetInt32(AppConstants.CustomerSessionRestaurantId);
         var cart = GetCart();
 
-        if (!tableId.HasValue || !restaurantId.HasValue)
+        if ((!tableId.HasValue && !isTakeaway) || !restaurantId.HasValue)
         {
-            return BadRequest(ApiResponse.Fail("Table session expired. Please rescan your table QR code.", ErrorCodes.InvalidQrToken));
+            return BadRequest(ApiResponse.Fail("Your session expired. Please rescan your table QR code or reopen the menu link.", ErrorCodes.InvalidQrToken));
         }
 
         if (cart.Count == 0)
@@ -436,7 +442,8 @@ public sealed class CustomerController : Controller
             new CreateOrderRequestDto
             {
                 RestaurantId = restaurantId.Value,
-                TableId = tableId.Value,
+                TableId = isTakeaway ? 0 : tableId!.Value,
+                IsTakeaway = isTakeaway,
                 CustomerName = customerName,
                 MobileNumber = mobile,
                 Email = email,
@@ -519,15 +526,20 @@ public sealed class CustomerController : Controller
         return BuildCartSummary(menuRes.Data.Restaurant, GetCart());
     }
 
-    private CartSummaryViewModel BuildCartSummary(RestaurantInfoDto restaurant, List<CartLineItem> cart) => new()
+    private CartSummaryViewModel BuildCartSummary(RestaurantInfoDto restaurant, List<CartLineItem> cart)
     {
-        RestaurantName = restaurant.Name,
-        LogoPath = restaurant.LogoPath,
-        TableNumber = HttpContext.Session.GetString(AppConstants.CustomerSessionTableNumber) ?? string.Empty,
-        TableLabel = HttpContext.Session.GetString(AppConstants.CustomerSessionTableLabel) ?? string.Empty,
-        CurrencySymbol = restaurant.CurrencySymbol,
-        TaxRatePercent = restaurant.TaxRatePercent,
-        Items = cart
-    };
+        var isTakeaway = HttpContext.Session.GetInt32(AppConstants.CustomerSessionIsTakeaway) == 1;
+        return new CartSummaryViewModel
+        {
+            RestaurantName = restaurant.Name,
+            LogoPath = restaurant.LogoPath,
+            TableNumber = isTakeaway ? "TAKEAWAY" : (HttpContext.Session.GetString(AppConstants.CustomerSessionTableNumber) ?? string.Empty),
+            TableLabel = isTakeaway ? "Takeaway Order" : (HttpContext.Session.GetString(AppConstants.CustomerSessionTableLabel) ?? string.Empty),
+            IsTakeaway = isTakeaway,
+            CurrencySymbol = restaurant.CurrencySymbol,
+            TaxRatePercent = restaurant.TaxRatePercent,
+            Items = cart
+        };
+    }
 }
 
