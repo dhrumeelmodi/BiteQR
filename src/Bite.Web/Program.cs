@@ -225,6 +225,11 @@ app.UseAuthorization();
 
 // Clean route-segment QR entry points (ZERO query strings!)
 app.MapControllerRoute(
+    name: "open_menu",
+    pattern: "menu",
+    defaults: new { controller = "OpenMenu", action = "Public" });
+
+app.MapControllerRoute(
     name: "qr_landing",
     pattern: "m/{token}",
     defaults: new { controller = "Customer", action = "ScanQr" });

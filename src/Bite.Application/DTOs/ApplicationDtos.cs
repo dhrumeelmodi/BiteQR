@@ -852,3 +852,28 @@ public sealed class QueueBoardDto
     public List<QueueEntryDto> Entries { get; set; } = [];
 }
 
+// ---------------------- OPEN MENU (PUBLIC SHAREABLE MENU) ----------------------
+public sealed class OpenMenuRequestDto
+{
+    public int RestaurantId { get; set; }
+}
+
+public sealed class OpenMenuSettingsDto
+{
+    public int RestaurantId { get; set; }
+    public bool IsEnabled { get; set; } = true;
+}
+
+public sealed class UpdateOpenMenuSettingsRequestDto
+{
+    public int RestaurantId { get; set; }
+    public bool IsEnabled { get; set; }
+    public int? AdminUserId { get; set; }
+}
+
+public sealed class OpenMenuResponseDto
+{
+    public bool IsEnabled { get; set; } = true;
+    public PublicMenuDto? Menu { get; set; }
+}
+

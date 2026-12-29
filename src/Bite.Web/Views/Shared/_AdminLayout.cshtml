@@ -81,6 +81,9 @@
                 <a class="nav-link admin-nav-link @(controller == "FoodItems" ? "active" : "")" href="/FoodItems/Index">
                     <i class="fa-solid fa-utensils fa-fw" aria-hidden="true"></i><span>Food Menu Items</span>
                 </a>
+                <a class="nav-link admin-nav-link @(controller == "OpenMenu" ? "active" : "")" href="/OpenMenu/Index">
+                    <i class="fa-solid fa-book-open fa-fw" aria-hidden="true"></i><span>Open Menu (Share)</span>
+                </a>
 
                 <div class="nav-section-label mt-3">Account &amp; Help</div>
                 <a class="nav-link admin-nav-link @(controller == "Account" && action == "Profile" ? "active" : "")" href="/Account/Profile">

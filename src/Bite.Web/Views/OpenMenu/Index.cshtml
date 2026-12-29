@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "Open Menu (Share)";
+    Layout = "_AdminLayout";
+    var isEnabled = ViewData["IsEnabled"] is bool b ? b : true;
+    var openMenuUrl = ViewData["OpenMenuUrl"] as string ?? "";
+    var openMenuQrDataUri = ViewData["OpenMenuQrDataUri"] as string ?? "";
+    var whatsAppShareUrl = ViewData["WhatsAppShareUrl"] as string ?? "#";
+    var restaurantName = ViewData["RestaurantName"] as string ?? "Bite";
+}
+
+<div class="row g-3">
+    <!-- Left Card: Shareable QR Code -->
+    <div class="col-12 col-lg-5 min-w-0">
+        <div class="card border-0 p-3 p-sm-4 text-center h-100">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1 flex-wrap">
+                <span class="small text-teal fw-bold text-uppercase" style="letter-spacing:0.06em;">Public Share QR</span>
+                <span id="om-status-badge" class="badge rounded-pill @(isEnabled ? "bg-success" : "bg-secondary")">@(isEnabled ? "Live" : "Paused")</span>
+            </div>
+            <h2 class="h5 fw-bold mb-2">Open Menu QR Code</h2>
+            <p class="small text-muted mb-3">
+                Share this link or QR on WhatsApp, Instagram, Google Maps, or flyers so anyone can view <strong>@restaurantName</strong>'s full menu — no table scan needed.
+            </p>
+
+            @if (!string.IsNullOrEmpty(openMenuQrDataUri))
+            {
+                <div class="p-3 bg-white border rounded-4 d-inline-block mx-auto mb-3" style="max-width:100%;">
+                    <img src="@openMenuQrDataUri" alt="Public Open Menu QR Code" width="200" height="200" class="img-fluid" style="max-width:200px;width:100%;height:auto;" />
+                </div>
+                <div class="small font-mono-num text-muted mb-3" id="om-url-text" style="overflow-wrap:anywhere;">@openMenuUrl</div>
+                <div class="d-grid gap-2">
+                    <a href="@openMenuUrl" target="_blank" rel="noopener noreferrer" class="btn btn-teal" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-arrow-up-right-from-square me-2" aria-hidden="true"></i>Open Live Menu Preview
+                    </a>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <a href="/OpenMenu/PrintQr" target="_blank" rel="noopener" class="btn btn-outline-teal flex-grow-1" style="min-height:42px;display:inline-flex;align-items:center;justify-content:center;">
+                            <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print Standee
+                        </a>
+                        <a href="/OpenMenu/DownloadQr" class="btn btn-outline-secondary flex-grow-1" style="min-height:42px;display:inline-flex;align-items:center;justify-content:center;">
+                            <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Download PNG
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Card: Visibility Toggle & Quick Share -->
+    <div class="col-12 col-lg-7 min-w-0">
+        <div class="card border-0 p-3 p-sm-4 mb-3">
+            <h2 class="h5 fw-bold mb-2">Open Menu Controls</h2>
+            <p class="small text-muted mb-3">
+                Visitors opening this link can browse categories, dish photos, prices, Jain/custom options, and recipe videos in <strong>view-only mode</strong> (ordering still requires scanning a verified Table QR).
+            </p>
+
+            <div class="border rounded-4 p-3 bg-light mb-3">
+                <div class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" id="om-toggle-enabled" @(isEnabled ? "checked" : "") autocomplete="off" />
+                    <label class="form-check-label fw-semibold" for="om-toggle-enabled">Enable Public Open Menu</label>
+                </div>
+                <div class="small text-muted">Turn OFF to temporarily pause public browsing at <code>/menu</code>.</div>
+            </div>
+
+            <label for="om-share-input" class="form-label fw-semibold small">Shareable Menu Link</label>
+            <div class="input-group mb-3">
+                <input id="om-share-input" type="text" class="form-control font-mono-num" value="@openMenuUrl" readonly />
+                <button type="button" id="btn-copy-open-menu" class="btn btn-teal" data-url="@openMenuUrl" style="min-height:44px;">
+                    <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>Copy</span>
+                </button>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <a href="@whatsAppShareUrl" target="_blank" rel="noopener noreferrer" class="btn btn-success flex-grow-1" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Share on WhatsApp
+                </a>
+                <a href="/Account/Profile" class="btn btn-outline-secondary flex-grow-1" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="fa-solid fa-star text-warning me-2" aria-hidden="true"></i>Google Review Link
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-0 p-3 p-sm-4">
+            <h3 class="h6 fw-bold mb-2"><i class="fa-solid fa-lightbulb text-warning me-1" aria-hidden="true"></i>Where to Share This Link</h3>
+            <ul class="small text-muted mb-0 ps-3 d-flex flex-column gap-1">
+                <li><strong>Google Business / Maps:</strong> Paste into your profile's <em>Menu link</em> field.</li>
+                <li><strong>Instagram Bio / WhatsApp Business:</strong> Add directly to your bio or auto-reply greeting.</li>
+                <li><strong>Walk-In Flyers / Counter Standee:</strong> Print the standee card so passersby can preview prices and dishes.</li>
+                <li><strong>Always Up to Date:</strong> Any price, photo, dietary mode, or availability edit reflects automatically.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/admin/open-menu-admin.js" asp-append-version="true"></script>
+}
+

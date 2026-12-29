@@ -160,6 +160,13 @@ public interface IQueueService
     Task<ApiResponse<QueueBoardDto>> UpdateStatusAsync(QueueUpdateStatusRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
 }
 
+public interface IOpenMenuService
+{
+    Task<ApiResponse<OpenMenuSettingsDto>> GetSettingsAsync(int restaurantId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<OpenMenuSettingsDto>> UpdateSettingsAsync(UpdateOpenMenuSettingsRequestDto request, string? correlationId, CancellationToken cancellationToken = default);
+    Task<ApiResponse<OpenMenuResponseDto>> GetPublicOpenMenuAsync(int restaurantId, CancellationToken cancellationToken = default);
+}
+
 public interface IDashboardService
 {
     Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(DashboardRequestDto request, CancellationToken cancellationToken = default);
